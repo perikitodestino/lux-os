@@ -3,6 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { promisify } from "node:util";
 
 import { unknownStatus, type AudioPort, type HardwareStatus, type Jack, type Presence } from "../lib/status";
+import { findAudioCardIndex, readPipeWireCard, type Route } from "./audio-hardware";
 
 const exec = promisify(execFile);
 const commandOptions = {
@@ -24,21 +25,6 @@ async function probeCamera(): Promise<Presence> {
   return "unknown";
 }
 
-interface Route {
-  device?: number;
-  devices?: number[];
-  direction?: string;
-  available?: string;
-}
-
-interface AudioObject {
-  id: number;
-  info?: {
-    props?: Record<string, string | number>;
-    params?: { Route?: Route[]; EnumRoute?: Route[] };
-  };
-}
-
 function jackState(routes: Route[], profile: number, direction: string): Jack {
   const matching = routes.filter((route) =>
     route.direction === direction && (route.device === profile || route.devices?.includes(profile)),
@@ -49,14 +35,12 @@ function jackState(routes: Route[], profile: number, direction: string): Jack {
 }
 
 async function probeAudio(): Promise<Pick<HardwareStatus, "microphone" | "speaker">> {
-  const cardId = process.env.LUX_AUDIO_CARD ?? "Device";
   try {
     const [cards, pcm] = await Promise.all([
       readFile("/proc/asound/cards", "utf8"),
       readFile("/proc/asound/pcm", "utf8"),
     ]);
-    const card = [...cards.matchAll(/^\s*(\d+)\s+\[([^\]]+)\]/gm)]
-      .find((match) => match[2].trim() === cardId)?.[1];
+    const card = findAudioCardIndex(cards);
     if (card === undefined) {
       return { microphone: { state: "missing", jack: "unknown" }, speaker: { state: "missing", jack: "unknown" } };
     }
@@ -67,16 +51,10 @@ async function probeAudio(): Promise<Pick<HardwareStatus, "microphone" | "speake
       speaker: { state: devices.some((line) => /\bplayback [1-9]/.test(line)) ? "available" : "missing", jack: "unknown" },
     } satisfies Record<string, AudioPort>;
     try {
-      const { stdout } = await exec("pw-dump", [], commandOptions);
-      const objects = JSON.parse(stdout) as AudioObject[];
-      const adapter = objects.find(({ info }) => String(info?.props?.["api.alsa.card"]) === card);
+      const { adapter, node } = await readPipeWireCard(card);
       const params = adapter?.info?.params;
-      const getJack = (mediaClass: string, direction: string) => {
-        const node = objects.find(({ info }) =>
-          adapter && info?.props?.["media.class"] === mediaClass &&
-          String(info?.props?.["device.id"]) === String(adapter.id),
-        );
-        const profile = Number(node?.info?.props?.["card.profile.device"]);
+      const getJack = (mediaClass: "Audio/Sink" | "Audio/Source", direction: string) => {
+        const profile = Number(node(mediaClass)?.info?.props?.["card.profile.device"]);
         if (!Number.isFinite(profile)) return "unknown";
         const current = jackState(params?.Route ?? [], profile, direction);
         return current === "unknown" ? jackState(params?.EnumRoute ?? [], profile, direction) : current;

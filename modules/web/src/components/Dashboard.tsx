@@ -52,7 +52,7 @@ export default function Dashboard({ initialStatus }: { initialStatus: HardwareSt
   const sections: Section[] = [
     { id: "camera", title: "Cámara", ...camera },
     {
-      id: "audio", title: "Audio", description: "Estado de la tarjeta de sonido de Lux.",
+      id: "audio", title: "Audio", description: "Estado y volumen de la tarjeta de sonido de Lux.", href: "/audio/",
       details: [describeAudio("Micrófono", hardware.microphone), describeAudio("Altavoces", hardware.speaker)],
     },
     { id: "sensors", title: "Sensores", description: "Lecturas de los sensores conectados." },

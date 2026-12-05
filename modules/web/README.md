@@ -6,6 +6,8 @@ La vista inicia la cámara a demanda, comparte una sola captura entre las pesta�
 
 La portada consulta `/api/status` cada tres segundos. La detección CSI enumera el sensor sin abrir el vídeo. El estado de la Pico indica si aparece por USB y el de conversación si su servicio está activo. El audio distingue los puertos de captura y reproducción de la tarjeta ALSA `Device` (configurable con `LUX_AUDIO_CARD`). El estado de los jacks solo se puede mostrar cuando PipeWire lo conoce. El adaptador Unitek de Lux expone la entrada y la salida, pero informa disponibilidad desconocida en ambos jacks.
 
+La sección Audio ajusta el volumen de salida (0–100 %) y el silencio de esa misma tarjeta a través de PipeWire. El ajuste se aplica a lo que salga por sus altavoces.
+
 Desde esta carpeta:
 
 ```sh

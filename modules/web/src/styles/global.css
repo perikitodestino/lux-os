@@ -239,6 +239,14 @@ a.section-card .card-status { color: var(--accent); }
   color: var(--quiet);
 }
 
+.audio-panel { max-width: 720px; border: 1px solid var(--line); border-radius: 18px; background: #131d25; }
+.audio-title { display: flex; align-items: center; gap: 16px; }
+.audio-title p { margin: 4px 0 0; color: var(--muted); }
+.audio-controls { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; margin-top: 24px; }
+.audio-controls output { font-variant-numeric: tabular-nums; color: var(--accent); }
+.audio-controls input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+.audio-controls button { justify-self: start; margin-top: 8px; }
+
 @media (max-width: 950px) {
   .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
