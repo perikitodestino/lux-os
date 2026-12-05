@@ -1,6 +1,8 @@
 # Lux OS web dashboard
 
-Panel local de Lux en Astro con React y TypeScript. La portada tiene seis tarjetas y Cámara abre su propia página. La captura de la cámara y las órdenes al robot se incorporarán desde sus módulos.
+Panel local de Lux en Astro con React y TypeScript. La portada tiene seis tarjetas y Cámara muestra el directo de la cámara CSI mediante `rpicam-vid`. **Hacer foto** descarga un JPEG del directo. El movimiento y el reconocimiento facial aparecen desactivados.
+
+La vista inicia la cámara a demanda, comparte una sola captura entre las pestañas abiertas y libera el sensor al cerrar la última vista. El vídeo se sirve como MJPEG de 640×480 a 15 FPS. La vista cuadrada respeta la proporción de la imagen. Solo se toma una foto cuando se pulsa el botón y la descarga se guarda en el navegador.
 
 Desde esta carpeta:
 
