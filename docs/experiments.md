@@ -19,6 +19,8 @@ Al cerrar una prueba, actualiza su ficha con los pines, la alimentación, el res
 
 Se probó encender y apagar **GP16** en la Pico WH y el usuario confirmó que se iluminaba el indicador que esperaba en la placa de pines. Se ejecutó un «hello world» en Morse y se detuvo a petición del usuario. La prueba sirvió para comprobar el GPIO y el flujo de MicroPython y Thonny. GP16 se reutilizó en las pruebas de sensores.
 
+Se ejecutó «HELLO WORLD» en Morse por **GP20** como comprobación del LED verde con **220 Ω** en serie. La Pico confirmó que completó la secuencia y LuxOS volvió a quedar activo. Queda la confirmación visual del LED.
+
 ### Ultrasonidos y divisor de tensión
 
 - **Montaje.** `Echo` en **GP16**, `Trig` en **GP18** y alimentación del módulo desde VBUS. El divisor de Eco usó dos resistencias de **10 kΩ** iguales, con unos **2,5 V nominales** a la entrada de la Pico al partir de una salida de 5 V.
