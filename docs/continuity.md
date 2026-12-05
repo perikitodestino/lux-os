@@ -15,6 +15,7 @@ Para trabajar en LuxOS en Windows, abre el proyecto `D:\Pico\LuxOS` en Codex. El
 | Estado medido y fecha de comprobación | `docs/current-state.md` |
 | Elección confirmada y razón | `docs/decisions.md` |
 | Pedido, recepción, mediciones y material | `docs/hardware.md` |
+| Montaje, observaciones y reproducción de una prueba de banco | `docs/experiments.md` |
 | Trabajo abierto e incidencias | `docs/backlog.md` |
 | Instalación, dependencias, arquitectura | La guía técnica correspondiente |
 | Aprendizaje duradero o contexto difícil de reconstruir | Una nota temática en Engram, con referencia al documento, archivo o commit |

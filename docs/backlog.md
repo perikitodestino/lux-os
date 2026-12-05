@@ -20,7 +20,7 @@ Para reproducirla, distingue transcripción del segundo turno, historial enviado
 | --- | --- |
 | Desplazamiento | Confirmar recepción de TT, ruedas, soportes y Cytron. Cotejar alimentación, presentar las dos plantas y probar un canal antes de montar cuatro motores. Después definir protocolo de control, parada al perder órdenes y conducción con GameSir. |
 | Pan/tilt y seguimiento | Confirmar el material de la montura y los servos. Verificar centro, límites seguros y alimentación de cada eje sin la cámara cargada. Integrar giro manual y después seguimiento facial si se retoma. |
-| Sensores | Elegir el siguiente sensor según el reto de aprendizaje. Mantener las demos DHT11, LCD y ultrasónico separadas hasta que haya una función que justifique integrarlas. |
+| Sensores | El [PIR HC-SR501](experiments.md#pir-de-movimiento--hc-sr501) es la prueba de banco en curso. El registro recoge el montaje y lo que queda por comprobar. |
 | Activación por voz | Aplazada tras retirar el ensayo. Si el usuario la recupera, validar activación por nombre, falsas activaciones y convivencia con audio. La conversación actual usa el botón. |
 | Mensajes de voz | La implementación Windows y el reproductor están versionados. Confirmar envío físico desde la GUI con el micrófono y la salida elegidos cuando haga falta. |
 | Reinstalación | Guías y scripts disponibles. Una reconstrucción limpia en otro equipo o tarjeta sigue siendo una validación independiente. |

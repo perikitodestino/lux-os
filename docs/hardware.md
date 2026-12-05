@@ -9,7 +9,7 @@
 | Tarjeta de sonido USB Unitek, micrófono y altavoces pequeños | Reproducción probada. Entrada USB de Lux usada para conversación. El BlackShark del PC se usa para la herramienta de notas de voz. |
 | Cámara CSI | Directo y foto disponibles en el panel. El soporte motorizado es otra tarea. |
 | GameSir G7 Pro 8K | Mando que el usuario quiere usar para conducir. La ruta PC → Pi → Pico se propuso y queda por implementar y probar. |
-| Kit Freenove y protoboard | Material de aprendizaje. Se probó LED en GP16, ultrasónico con Echo GP16 y Trig GP18, y DHT11 con datos en GP16. Se retiraron el ultrasónico y el LCD de ese montaje. El servo de plástico se apartó tras las dificultades de recorrido. |
+| Kit Freenove y protoboard | Material de aprendizaje. Los montajes, pines y resultados de cada sensor se documentan en el [registro de experimentos](experiments.md). |
 
 ## Pedidos y montaje
 
@@ -28,9 +28,3 @@
 La disposición escogida es de dos niveles ligeros. La primera propuesta de **250 × 160 mm abajo**, **220 × 140 mm arriba** y **50 mm entre pisos** es una referencia de trabajo. Cartón firme sirve para presentar componentes y la lámina de madera fina sigue en consideración.
 
 Antes de cortar, usa las ruedas, soportes y tornillos reales para dibujar la huella y la altura. Reserva acceso a bornes, USB, alimentación y apagado. Coloca el conjunto con la batería en su posición prevista y comprueba despeje de las ruedas, la abertura de la cámara y el espacio para los conectores. La alimentación de motores y la de la Pi se dimensionan para sus cargas reales. El plan de tracción y el tipo de cableado se documentarán al probarlos con el driver y los motores que lleguen.
-
-## Aprendizajes de banco
-
-- El divisor de Eco usó dos resistencias de **10 kΩ**. El ultrasónico reaccionó a la mano, con lecturas dispersas frente a paredes oblicuas o distantes. Quedó como prueba de aprendizaje.
-- El LCD1602 I²C de la prueba se detectaba en `0x27`. Con VBUS se vieron bloques y se midieron unos **4,8 V** en las líneas I²C. Se dejó apartado a la espera de una forma de adaptar niveles entre ese módulo y la Pico.
-- El servo se alimentó con 5 V del hub USB y masa común con la Pico. Una sesión de calibración acabó sin recorrido útil acordado. Para el soporte pan/tilt se consideraron SG92R y una montura de dos ejes.

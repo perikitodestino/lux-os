@@ -1,0 +1,81 @@
+# Experimentos de LuxOS
+
+Registro de las pruebas en la protoboard, la Pico y la Pi 5. Cada ficha conserva el montaje conocido, lo que se observó y el punto desde el que se puede retomar. El [estado actual](current-state.md) describe los servicios y periféricos de Lux. Las pruebas que tienen código propio viven en `experiments/`.
+
+Al cerrar una prueba, actualiza su ficha con los pines, la alimentación, el resultado y un enlace al script si existe. Deja aquí lo aprendido cuando una función pase a Lux y apunta a la documentación del módulo que la incorpora.
+
+## En curso
+
+### PIR de movimiento · HC-SR501
+
+- **Montaje confirmado por el usuario.** HC-SR501 en la protoboard, alimentado a **5 V**, con `OUT` a **GP8** en la **Pico WH original**. La Pico se conecta por USB a la Pi 5. En la comprobación del otro chat apareció como `/dev/ttyACM0` y el proceso de Lux tenía abierto el dispositivo.
+- **Resultado hasta ahora.** Montaje declarado y ruta de prueba revisada. Queda por ejecutar la lectura digital y observar tanto la transición a `1` con movimiento como el regreso a `0`. El repositorio todavía carece de un script para esta prueba.
+- **Cómo retomarla.** El lugar previsto para el script MicroPython es `experiments/pir/`. Desde la Pi 5, comprobar quién tiene abierto el USB de la Pico antes de acceder al REPL. Si `lux-os.service` lo tiene en exclusiva, liberarlo durante la prueba y restaurarlo al terminar. Se planteó ejecutar la lectura en RAM y conservar el [firmware del botón](../pico/main.py). Anotar los niveles observados y cuánto dura el estado alto con los ajustes físicos que tenga el módulo.
+
+## Electrónica de la Pico
+
+### GPIO, LED y Morse
+
+Se probó encender y apagar **GP16** en la Pico WH y el usuario confirmó que se iluminaba el indicador que esperaba en la placa de pines. Se ejecutó un «hello world» en Morse y se detuvo a petición del usuario. La prueba sirvió para comprobar el GPIO y el flujo de MicroPython y Thonny. GP16 se reutilizó en las pruebas de sensores.
+
+### Ultrasonidos y divisor de tensión
+
+- **Montaje.** `Echo` en **GP16**, `Trig` en **GP18** y alimentación del módulo desde VBUS. El divisor de Eco usó dos resistencias de **10 kΩ** iguales, con unos **2,5 V nominales** a la entrada de la Pico al partir de una salida de 5 V.
+- **Observado.** Al acercar la mano la distancia bajaba y seguía el movimiento. Sin la mano se repetían lecturas alrededor de 175–180 cm en una de las orientaciones. A ciertas distancias y ángulos aparecían saltos y «Sin eco válido». Esos datos demuestran una reacción a objetos, con precisión sin caracterizar.
+- **Estado.** La prueba se cerró y el sensor y el divisor se retiraron. En una nueva prueba, medir contra una superficie plana a una distancia conocida permite comparar el eco antes de atribuir los saltos a una causa.
+
+### LCD1602 I²C de Freenove
+
+- **Montaje.** Módulo marcado `1602IIC`, dirección **`0x27`**, **I²C0** con SDA en **GP4** y SCL en **GP5**. El primer programa falló al importar `I2C_LCD`, que no estaba disponible en la Pico.
+- **Observado.** A **3,3 V** encendían la luz de fondo y el indicador del módulo, pero no se logró mostrar texto. Con VBUS y solo alimentación aparecieron bloques negros nítidos. Las líneas I²C del módulo alimentado a 5 V medían alrededor de **4,8 V**.
+- **Estado.** Pantalla apartada hasta disponer de una forma de adaptar niveles para ese montaje. El escaneo I²C y la aparición de bloques son las comprobaciones que se consiguieron.
+
+### DHT11 y panel de temperatura · Pico Clima
+
+- **Montaje.** DHT11 con datos en **GP16** y palanca de habilitación en **GP17**. El usuario dejó ON a la izquierda y OFF a la derecha. La Pico WH sirve las lecturas por Wi-Fi. El PC las consulta y registra en SQLite. El panel Astro/React muestra temperatura, humedad e histórico.
+- **Observado.** Hubo mediciones reales. La Pico dejó de pedir medidas al DHT11 con la palanca en OFF y retomó el muestreo al volver a ON. El usuario comprobó el cambio casi al momento en la web. El panel recibe eventos del servidor y actualiza la vista sin recargarla.
+- **Estado.** Experimento independiente archivado bajo [experiments/dht11](../experiments/dht11/README.md). La Pico de Lux pasó a servir el botón por USB. El proyecto original de Windows se conserva como copia de trabajo previa a la integración en el repositorio.
+
+#### Arranque del experimento en Windows
+
+Con Node.js 24 o superior y pnpm, arranca desde `experiments/dht11/` con estos comandos.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start
+```
+
+El panel abre en `http://127.0.0.1:4321`. `pnpm start` arranca el panel y el colector. Cerrar la pestaña deja la recogida en marcha mientras siga el proceso. Tras reiniciar Windows se vuelve a iniciar con `pnpm start`. `pnpm dev` sirve el frontend en desarrollo con acceso al mismo historial local.
+
+El [firmware](../experiments/dht11/pico/main.py) usa `wifi_config.py` con `SSID` y `PASSWORD`, configurado localmente en la Pico. Arranca al encender la placa y sirve `/dht11` y `/status` en el puerto `8080`. PC y Pico deben poder comunicarse en la misma red. Una vez instalado, el USB puede quedar solo como fuente de alimentación. Si cambia la IP, actualiza `ip` en el `data/device.json` del experimento. El colector vuelve a leerlo al consultar y la IP también aparece en la consola serie de la Pico al reiniciar. Desde Thonny, Ctrl+C interrumpe el programa y reiniciar la placa vuelve a iniciarlo.
+
+El colector registra una lectura cada diez minutos en `data/readings.sqlite`, comprueba la palanca aproximadamente cada segundo y reintenta una lectura fallida a los 30 segundos. El historial persiste entre arranques. La recogida depende de que el PC esté encendido y el colector en marcha.
+
+### Servo de plástico y montura para cámara
+
+Se probó un servo de banco con **5 V del hub USB** y masa común con la Pico. El servo se movió al corregir la alimentación, pero las pruebas de centro y recorrido, incluido recolocar la paleta, quedaron sin una calibración repetible. Se retiró ese servo. El soporte de dos ejes y la opción SG92R quedaron como punto de partida para otra prueba. El seguimiento facial y los mandos en el panel forman parte del [trabajo pendiente](backlog.md).
+
+### Pulsador y LED de grabación
+
+Se hicieron pruebas de pulsación y LED con la Pico conectada al PC y después a la Pi. Se consolidó el montaje de **GP14** con pulsador a GND y **GP15** con LED verde y resistencia de **220 Ω**. Se pasó de reflejar directamente el botón a encender el LED cuando la Pi confirma la grabación. El resultado se incorporó al [firmware del botón](../pico/main.py) y al [modo de conversación](conversation-usage.md).
+
+## Audio y conversación en la Pi
+
+### Altavoces, entrada USB y Piper
+
+Se comprobó la reproducción de audio por la tarjeta **Unitek Y-247A** y los altavoces del kit. Piper reprodujo el mismo texto con Davefx y Sharvard. El usuario eligió **`es_ES-sharvard-medium`**, que pasó a la configuración de Lux. Whisper.cpp transcribió una muestra en español de 8 segundos por la entrada USB en unos 4,6 segundos en una prueba inicial. Esa medición es una referencia de aquel montaje. El [plan conversacional](conversation-prototype-plan.md) conserva el diseño original y la [guía de recuperación](recovery.md) indica las versiones e instalación.
+
+### Voz de escritorio en Rust
+
+El [prototipo Rust](../experiments/desktop-voice/) envía texto desde una interfaz Windows por SSH al script [lux-dice](../experiments/desktop-voice/lux-dice), que se lanza bajo demanda en la Pi. Se compiló la versión release y se abrió la ventana. La orden SSH equivalente sí reprodujo voz. El último clic de envío desde la GUI quedó sin verificación completa. La herramienta posterior de [mensajes de voz](../tools/voice-messenger/README.md) envía audio grabado y tiene su propia guía.
+
+### Conversación y activación por nombre
+
+- El prototipo de pulsador, ALSA, Whisper, respuesta de texto, memoria conversacional y Piper llegó a una prueba de voz completa. Su código se integró en [modules/conversation](../modules/conversation/). El [plan original](conversation-prototype-plan.md) queda como referencia histórica.
+- Se probó activar diciendo «Lux», la prueba falló y el usuario pidió restaurar la conversación con el botón físico. El ensayo queda retirado. Cualquier reanudación debe comprobar detección del nombre, falsas activaciones y convivencia con reproducción. Los asuntos de personalidad y la historia cortada se mantienen en el [trabajo pendiente](backlog.md).
+
+## Cámara y pruebas del panel
+
+- **Cámara CSI.** Se comprobó una captura en la Pi y más tarde el usuario recibió y vio una foto tomada desde el panel. El resultado se integró en la [vista de cámara](../modules/web/README.md), con directo MJPEG y captura a demanda. Pendientes las pruebas con montaje pan/tilt y seguimiento.
+- **Entorno web.** Sin un servicio permanente se hizo una prueba temporal en la Pi con Astro **7.4.14**, React **19.3.1**, `@astrojs/react` **7.1.9** y `@astrojs/node` **11.1.15**. Compiló con salida de servidor y respondió en localhost con un componente React y una ruta JSON. El proyecto temporal se cerró. El panel definitivo se documenta en el [entorno web](web-environment.md).

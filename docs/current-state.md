@@ -19,12 +19,11 @@ Comprobación de referencia del **5 de diciembre de 2026**. El código comprobad
 - **Audio.** La sección Audio expone volumen y silencio de la salida USB. `tools/voice-messenger/` envía una grabación WAV del micrófono del PC por SSH para reproducirla en Lux. Su alcance es el de una nota de voz.
 - **Funciones en espera.** Sensores y tracción tienen espacio para integrarse. El sistema todavía se está usando sobre la mesa.
 
-## Experimentos y herramientas
+## Herramientas y referencias
 
 | Ubicación | Uso |
 | --- | --- |
-| `experiments/dht11/` | GP16 y palanca física, panel de temperatura/humedad, últimas lecturas e histórico a intervalos. Fue una prueba de concurrencia y reactividad del panel. La Pico de Lux sirve ahora el botón por USB. |
-| `experiments/desktop-voice/` | Interfaz Rust que llama por SSH al TTS `lux-dice`. Hubo una prueba de voz con Piper y una compilación del cliente. El botón de envío de esa GUI quedó sin verificación completa en la prueba inicial. |
+| [Registro de experimentos](experiments.md) | Pruebas de banco, resultados y pasos para retomarlas, incluido Pico Clima y el prototipo Rust de voz. |
 | `tools/voice-messenger/` | Aplicación Windows de notas de voz, con guía propia. |
 | `pico/deploy_pico.py` | Cargador puntual con copia de retorno y comprobación del firmware. |
 | [Inventario inicial](inventory.md) | Origen de la instalación y de los servicios antiguos. |
