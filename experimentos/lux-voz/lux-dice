@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+if [ "$#" -eq 0 ]; then
+    printf '%s\n' 'Uso: lux-dice "Texto que quieres que diga Lux"' >&2
+    exit 2
+fi
+
+root="$HOME/.local/share/lux-tts"
+voice=${LUX_TTS_VOICE:-es_ES-davefx-medium}
+wav=$(mktemp "${TMPDIR:-/tmp}/lux-tts-XXXXXX.wav")
+trap 'rm -f -- "$wav"' EXIT
+
+"$root/venv/bin/python" -m piper --data-dir "$root/voices" -m "$voice" -f "$wav" -- "$*"
+pw-play --volume=0.60 "$wav"

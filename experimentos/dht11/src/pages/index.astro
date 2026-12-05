@@ -1,0 +1,19 @@
+---
+import '@fontsource-variable/inter';
+import Dashboard from '../components/Dashboard.jsx';
+import '../styles/dashboard.css';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <meta name="theme-color" content="#eef3ef" />
+    <meta name="description" content="Temperatura y humedad medidas con una Raspberry Pi Pico WH y un DHT11." />
+    <title>Pico Clima</title>
+  </head>
+  <body>
+    <Dashboard client:load />
+  </body>
+</html>

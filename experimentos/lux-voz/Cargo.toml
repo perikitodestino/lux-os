@@ -1,0 +1,7 @@
+[package]
+name = "lux-voz"
+version = "1.0.0"
+edition = "2024"
+
+[dependencies]
+eframe = { version = "0.33.3", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
