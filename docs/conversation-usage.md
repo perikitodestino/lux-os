@@ -4,10 +4,10 @@ El botón de la Pico WH va de GP14 a GND. El LED verde va de GP15 a GND con su r
 
 ## En la Pi
 
-El servicio de usuario lux-conversacion ejecuta lux.py con Python y pyserial. Reutiliza Whisper base, Piper y PipeWire. El programa de la Pico usa MicroPython. El instalador deploy_pico.py copia el main.py anterior a ~/.local/share/lux-conversacion/backups antes de verificar e instalar el nuevo.
+El servicio de usuario `lux-os.service` ejecuta `main.py` con Python. El lanzador carga la conversación si está activada en `~/.config/lux-os/config.toml`. La conversación usa pyserial y los módulos de grabación, Whisper y reproducción con Piper y PipeWire. La Pico usa MicroPython. El instalador `pico/deploy_pico.py` copia su `main.py` anterior a `~/.local/share/lux-conversacion/backups` antes de instalar el nuevo.
 
-- Estado del servicio con systemctl --user status lux-conversacion.
-- Eventos de la prueba con journalctl _SYSTEMD_USER_UNIT=lux-conversacion.service -n 40.
+- Estado del servicio con `systemctl --user status lux-os.service`.
+- Eventos de la prueba con `journalctl _SYSTEMD_USER_UNIT=lux-os.service -n 40`.
 - Para cambiar el modelo, crea ~/.config/lux-conversacion/model con el identificador de modelo.
 - Lee la clave desde ~/.config/lux-conversacion/openai.key. Usa un fichero accesible solo por el usuario de Lux. El servicio relee la clave en cada turno.
 - Los diálogos simulados se guardan en dialogo-pruebas.sqlite3. La memoria real utiliza dialogo.sqlite3.

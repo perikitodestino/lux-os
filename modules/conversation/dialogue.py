@@ -193,7 +193,7 @@ class Dialogue:
         self.real = Memory(data / "dialogo.sqlite3")
         self.demo = Memory(data / "dialogo-pruebas.sqlite3")
         self.simulated = simulated
-        self.identity = (APP / "identidad.txt").read_text(encoding="utf-8").strip()
+        self.identity = (APP / "identity.txt").read_text(encoding="utf-8").strip()
         self.hardware = (APP / "hardware.txt").read_text(encoding="utf-8").strip()
         self.fish = None
         self.answers_in_fish = []

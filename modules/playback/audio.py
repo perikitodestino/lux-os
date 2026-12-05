@@ -1,0 +1,32 @@
+import logging
+from pathlib import Path
+import subprocess
+import time
+import wave
+
+
+LOG = logging.getLogger("lux.reproduccion")
+TTS = Path.home() / ".local/share/lux-tts"
+
+
+def speak(phrase, scratch, released_at=None, *, voice="es_ES-sharvard-medium", volume=0.60):
+    output = scratch / "respuesta.wav"
+    start = time.monotonic()
+    subprocess.run(
+        [str(TTS / "venv/bin/python"), "-m", "piper", "--data-dir", str(TTS / "voices"),
+         "-m", voice, "-f", str(output), "--", phrase],
+        check=True, timeout=max(30, len(phrase) / 35), stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    LOG.info("Piper generó el archivo en %.2f s", time.monotonic() - start)
+    if released_at is not None:
+        LOG.info("Reproducción a %.2f s desde la suelta", time.monotonic() - released_at)
+    play(output, volume=volume)
+
+
+def play(output, *, volume=0.60):
+    with wave.open(str(output), "rb") as clip:
+        duration = clip.getnframes() / clip.getframerate()
+    LOG.info("Reproduciendo %.1f s de audio", duration)
+    subprocess.run(["pw-play", f"--volume={volume}", str(output)], check=True, timeout=duration + 20)
+    LOG.info("Reproducción terminada")

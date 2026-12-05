@@ -26,7 +26,7 @@ def main():
     parser.add_argument("port")
     parser.add_argument("--restore", type=Path)
     args = parser.parse_args()
-    source = (args.restore or ROOT / "pico_main.py").read_bytes()
+    source = (args.restore or ROOT / "main.py").read_bytes()
     with serial.Serial(args.port, 115200, timeout=3, write_timeout=3) as dev:
         dev.write(b"\x03\x03")
         time.sleep(0.25)

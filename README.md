@@ -1,33 +1,35 @@
 # Lux OS
 
-Software de Lux, el robot casero basado en Raspberry Pi 5 y Pico WH. El PC es el puesto de desarrollo y Git registra las versiones que se despliegan en ambas placas.
+Aplicación de Lux para Raspberry Pi 5. La Pico WH ejecuta su propio firmware MicroPython y se comunica con la Pi por USB. El repositorio de Windows contiene la fuente de las dos placas.
 
-| Carpeta | Contenido |
-| --- | --- |
-| `pi5/` | Conversación activa. Grabación, Whisper, diálogo y memoria, Piper y reproducción. |
-| `pico/` | Firmware del botón y LED, e instalador que guarda y verifica una copia al desplegar. |
-| `deploy/` | Unidad de usuario de systemd que lanza Lux en la Pi 5. |
-| `tests/` | Pruebas de regresión de audio, botón y memoria. |
-| `experimentos/` | Estación DHT11 y herramienta de voz en Rust. Se lanzan por separado cuando se necesitan. |
-| `docs/` | Inventario, instrucciones de conversación y notas de diseño. |
+```text
+main.py                         Arranque y selección de módulos en la Pi
+config.example.toml             Configuración que se adapta al equipo
+modules/
+  conversation/                 Pulsador, turnos, OpenAI y memoria
+  listening/                    Grabación ALSA y transcripción Whisper
+  playback/                     Reproducción WAV y síntesis Piper
+  sensors/                      Espacio para módulos como camera/camera.py
+  web/                          Espacio para el futuro servidor
+pico/
+  main.py                       Firmware de la Pico
+  deploy_pico.py                Instalación y verificación del firmware
+deploy/                         Servicio e instalación de dependencias
+tests/                          Pruebas de regresión
+experiments/                    Proyectos anteriores y herramientas de desarrollo
+docs/                           Instalación, recuperación, arquitectura e inventario
+```
 
-El inventario explica [qué corre hoy y dónde](docs/inventario.md), cómo inspeccionarlo desde la Pi y qué falta para instalar Lux en un segundo robot.
+Consulta la [guía de instalación y recuperación](docs/recovery.md) si formateas la Pi. El [inventario](docs/inventory.md) documenta la instalación original y la [arquitectura](docs/architecture.md) explica cómo integrar otro módulo.
 
-## Flujo de trabajo
-
-1. Los cambios se hacen en este repositorio. Los prototipos que queramos conservar viven en `experimentos/`.
-2. Se ejecutan las pruebas y, cuando corresponda, se valida el cambio en el hardware.
-3. Se registra el cambio en Git. Conviene dejar anotado el commit desplegado en la Pi 5 y el firmware instalado en la Pico.
-
-Para correr las pruebas desde la raíz en Linux, con Python y pyserial instalados:
+## Ejecutar y comprobar
 
 ```sh
-PYTHONPATH=pi5 python3 tests/verificar.py
+python3 main.py --config config.example.toml --list
+python3 main.py --module conversation
+python3 main.py --say "Hola, soy Lux"
+python3 main.py --play /ruta/al/audio.wav
+python3 -m unittest discover -s tests -v
 ```
 
-En Windows PowerShell, con pyserial instalado en el Python que ejecuta las pruebas:
-
-```powershell
-$env:PYTHONPATH = 'pi5'
-python tests/verificar.py
-```
+Para las pruebas, ejecuta desde la raíz con Python 3.11 o posterior y pyserial. La conversación en vivo requiere los dispositivos y dependencias de la [guía de recuperación](docs/recovery.md).

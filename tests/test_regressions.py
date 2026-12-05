@@ -6,8 +6,9 @@ import unittest
 from unittest.mock import Mock
 import wave
 
-from dialogo import Dialogue
-from lux import ButtonController, Capture
+from modules.conversation.dialogue import Dialogue
+from modules.conversation.service import ButtonController
+from modules.listening.audio import Capture
 
 
 class Tests(unittest.TestCase):

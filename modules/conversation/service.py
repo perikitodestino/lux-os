@@ -1,111 +1,28 @@
-import argparse
-from array import array
 from concurrent.futures import ThreadPoolExecutor
 import logging
-import math
 from pathlib import Path
 import re
-import signal
 import subprocess
-from tempfile import TemporaryDirectory
 import time
 import wave
 
 import serial
 
-from dialogo import Dialogue
+from modules.listening.audio import Capture, has_voice, transcribe
+from modules.playback.audio import speak
 
-LOG = logging.getLogger("lux")
-SHARE = Path.home() / ".local/share"
-STT = SHARE / "lux-stt"
-TTS = SHARE / "lux-tts"
+from .dialogue import Dialogue
+
+
+LOG = logging.getLogger("lux.conversacion")
 LINE = re.compile(rb"LUX1 (\d{1,12}) ([01])")
 
 
-class Capture:
-    def __init__(self, device):
-        self.temp = TemporaryDirectory(prefix="lux-voz-")
-        self.path = Path(self.temp.name) / "micro.wav"
-        self.samples = self.path.with_suffix(".pcm")
-        self.errors = Path(self.temp.name) / "arecord.log"
-        try:
-            with self.errors.open("wb") as error_file:
-                self.process = subprocess.Popen(
-                    ["arecord", "-q", "-D", device, "-c", "1", "-r", "16000", "-f",
-                     "S16_LE", "-t", "raw", str(self.samples)],
-                    stdout=subprocess.DEVNULL, stderr=error_file)
-        except OSError:
-            self.temp.cleanup()
-            raise
-
-    def ready(self):
-        return self.samples.exists() and self.samples.stat().st_size >= 2
-
-    def stop(self):
-        stopping = self.process.poll() is None
-        if stopping:
-            self.process.send_signal(signal.SIGINT)
-        try:
-            self.process.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            self.process.kill()
-            self.process.wait()
-        status = self.process.returncode
-        if status not in {0, 130, -signal.SIGINT}:
-            error = self.errors.read_text(errors="replace").strip()
-            # ALSA can return EINTR while handling our SIGINT during a PCM read.
-            if not (stopping and status == 1 and error.endswith("Interrupted system call")):
-                raise RuntimeError(error or "Error de captura")
-        if self.ready():
-            with self.samples.open("rb") as samples, wave.open(str(self.path), "wb") as clip:
-                clip.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
-                while chunk := samples.read(65536):
-                    clip.writeframesraw(chunk)
-
-    def cleanup(self):
-        try:
-            self.stop()
-        finally:
-            self.temp.cleanup()
-
-
-def has_voice(path):
-    if not path.exists():
-        return False
-    try:
-        with wave.open(str(path)) as clip:
-            if clip.getnframes() < clip.getframerate() * 0.30:
-                return False
-            while chunk := clip.readframes(800):
-                samples = array("h", chunk)
-                rms = math.sqrt(sum(x * x for x in samples) / len(samples))
-                if rms >= 115 and max(map(abs, samples)) >= 225:
-                    return True
-    except (EOFError, wave.Error):
-        return False
-    return False
-
-
-def speak(phrase, scratch, released_at):
-    output = scratch / "respuesta.wav"
-    start = time.monotonic()
-    subprocess.run(
-        [str(TTS / "venv/bin/python"), "-m", "piper", "--data-dir", str(TTS / "voices"),
-         "-m", "es_ES-sharvard-medium", "-f", str(output), "--", phrase],
-        check=True, timeout=max(30, len(phrase) / 35), stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    with wave.open(str(output), "rb") as clip:
-        duration = clip.getnframes() / clip.getframerate()
-    LOG.info("Piper generó %.1f s de audio en %.2f s. Reproducción a %.2f s desde la suelta.",
-             duration, time.monotonic() - start, time.monotonic() - released_at)
-    subprocess.run(["pw-play", "--volume=0.60", str(output)], check=True, timeout=duration + 20)
-    LOG.info("Reproducción terminada")
-
-
 class TurnWorker:
-    def __init__(self):
+    def __init__(self, audio_settings, whisper_threads):
         self.dialogue = None
+        self.audio_settings = audio_settings
+        self.whisper_threads = whisper_threads
 
     def __call__(self, capture, released_at):
         try:
@@ -113,15 +30,7 @@ class TurnWorker:
             if not has_voice(capture.path):
                 LOG.info("Pulsación sin audio suficiente")
                 return
-            start = time.monotonic()
-            subprocess.run(
-                [str(STT / "whisper.cpp/build/bin/whisper-cli"), "-m", str(STT / "models/ggml-base.bin"),
-                 "-l", "es", "-t", "4", "-nt", "-np", "-otxt", "-of",
-                 str(capture.path.with_suffix("")), "-f", str(capture.path)],
-                check=True, timeout=240, stdout=subprocess.DEVNULL,
-            )
-            phrase = re.sub(r"\s+", " ", capture.path.with_suffix(".txt").read_text(encoding="utf-8")).strip()
-            LOG.info("Whisper %.2f s. Texto reconocido: %d caracteres", time.monotonic() - start, len(phrase))
+            phrase = transcribe(capture.path, self.whisper_threads)
             if not phrase or re.fullmatch(r"[\[(].*[\])]", phrase):
                 return
 
@@ -135,7 +44,7 @@ class TurnWorker:
                 LOG.warning("Diálogo fallido: %s", error)
                 answer = "No he podido pedir una respuesta. Puedes decir reintenta."
             try:
-                speak(answer, capture.path.parent, released_at)
+                speak(answer, capture.path.parent, released_at, **self.audio_settings)
             except subprocess.TimeoutExpired as error:
                 program = Path(error.cmd[0]).name
                 raise RuntimeError(f"{program} superó su plazo de {error.timeout:.1f} s") from None
@@ -202,26 +111,20 @@ class ButtonController:
         return False
 
 
-def serve(port, audio_device):
-    stopping = False
-
-    def stop(_signal, _frame):
-        nonlocal stopping
-        stopping = True
-
-    signal.signal(signal.SIGTERM, stop)
-    signal.signal(signal.SIGINT, stop)
+def run(settings, config, stop):
+    port = settings["pico_port"]
+    audio_device = settings.get("audio_device", "plughw:CARD=Device,DEV=0")
     with ThreadPoolExecutor(max_workers=1) as pool:
-        worker = TurnWorker()
+        worker = TurnWorker(config.get("playback", {}), settings.get("whisper_threads", 4))
         controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at))
         try:
-            while not stopping:
+            while not stop.is_set():
                 try:
                     with serial.Serial(port, 115200, timeout=0.06, write_timeout=0.5, exclusive=True) as usb:
                         LOG.info("Pico conectada: %s", port)
                         last_packet = time.monotonic()
                         pending = bytearray()
-                        while not stopping:
+                        while not stop.is_set():
                             chunk = usb.read(usb.in_waiting or 1)
                             pending.extend(chunk)
                             while b"\n" in pending:
@@ -244,20 +147,7 @@ def serve(port, audio_device):
                         controller.disconnect()
                     except RuntimeError as cleanup:
                         LOG.warning("Al cerrar la captura: %s", cleanup)
-                    time.sleep(0.7)
+                    stop.wait(0.7)
                 controller.completed()
         finally:
             controller.disconnect()
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Lux por pulsador USB")
-    parser.add_argument("--port", required=True)
-    parser.add_argument("--audio", default="plughw:CARD=Device,DEV=0")
-    args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    serve(args.port, args.audio)
-
-
-if __name__ == "__main__":
-    main()
