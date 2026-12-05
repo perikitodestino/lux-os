@@ -1,0 +1,14 @@
+---
+import { Camera } from "lucide-react";
+import Shell from "../layouts/Shell.astro";
+---
+
+<Shell title="Cámara">
+  <a class="back-link" href="/">Volver a módulos</a>
+  <h1>Cámara</h1>
+  <section class="camera-panel" aria-label="Estado de la cámara">
+    <span class="card-icon"><Camera size={34} strokeWidth={1.6} aria-hidden="true" /></span>
+    <h2>Vista aún sin conectar</h2>
+    <p>Aquí irá la imagen de la cámara cuando se conecte al panel.</p>
+  </section>
+</Shell>

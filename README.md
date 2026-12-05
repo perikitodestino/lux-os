@@ -10,7 +10,7 @@ modules/
   listening/                    Grabación ALSA y transcripción Whisper
   playback/                     Reproducción WAV y síntesis Piper
   sensors/                      Espacio para módulos como camera/camera.py
-  web/                          Espacio para el futuro servidor
+  web/                          Panel Astro, React y TypeScript
 pico/
   main.py                       Firmware de la Pico
   deploy_pico.py                Instalación y verificación del firmware

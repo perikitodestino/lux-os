@@ -1,0 +1,20 @@
+---
+import Shell from "../layouts/Shell.astro";
+import SectionCard, { type Section } from "../components/SectionCard";
+
+const sections: Section[] = [
+  { id: "camera", title: "Cámara", description: "Abre el panel de la cámara de Lux.", href: "/camera/" },
+  { id: "audio", title: "Audio", description: "Ajustes de micrófono, altavoces y volumen." },
+  { id: "sensors", title: "Sensores", description: "Lecturas de los sensores conectados." },
+  { id: "drive", title: "Movimiento", description: "Controles de conducción y motores." },
+  { id: "voice", title: "Conversación", description: "Voz y comportamiento de Lux." },
+  { id: "settings", title: "Configuración", description: "Ajustes generales del equipo." },
+];
+---
+
+<Shell title="Inicio">
+  <h1>Módulos</h1>
+  <div class="section-grid" aria-label="Módulos de Lux">
+    {sections.map((section) => <SectionCard {...section} />)}
+  </div>
+</Shell>
