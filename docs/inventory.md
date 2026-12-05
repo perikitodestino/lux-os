@@ -1,8 +1,8 @@
 # Inventario inicial de Lux
 
-Inventario histórico de la instalación antes de migrar al lanzador modular. Para reconstruir la versión actual del repositorio, consulta [Instalación y recuperación](recovery.md).
+Inventario histórico de la instalación antes de migrar al lanzador modular. Consulta el [estado actual](current-state.md) para saber qué se ejecuta hoy y [recuperación](recovery.md) para reinstalar.
 
-## Qué está en marcha
+## Qué estaba en marcha antes de la migración
 
 | Equipo | Programa | Función y forma de arrancar |
 | --- | --- | --- |

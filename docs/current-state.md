@@ -1,0 +1,32 @@
+# Estado actual de Lux OS
+
+Comprobación de referencia del **5 de diciembre de 2026**. El código comprobado de la aplicación procede de `549597f` en `main`. La situación física puede cambiar al desconectar dispositivos o después de una prueba.
+
+| Componente | Evidencia |
+| --- | --- |
+| Pi 5 | SSH respondió. Las unidades de usuario `lux-os.service` y `lux-web.service` estaban activas y habilitadas. `lux-conversacion.service` estaba inactiva y deshabilitada. |
+| Código instalado | Los SHA-256 de `main.py`, `identity.txt`, `hardware.txt`, `dialogue.py`, `service.py`, el controlador web de volumen y la copia de `pico/main.py` instalada **en la Pi** coincidieron con Windows. |
+| Pico | Un dispositivo USB serie y el panel marcó la Pico disponible. El firmware activo se comprobó previamente durante su instalación y mediante el botón. El cotejo de esta fecha se hizo sobre la copia en la Pi. |
+| Voz | `main.py --list` mostró conversación activa. La última demostración de conversación fue con el botón físico. La comprobación de esta fecha consultó el servicio y cotejó código. |
+| Panel | `/api/status` respondió en la Pi, puerto 4321. Cámara, Pico, entrada y salida de audio disponibles. La tarjeta USB informa estado desconocido de ambos jacks. El endpoint de estado distingue la enumeración del dispositivo de la presencia física de un conector. |
+| Entorno web | La Pi ejecuta Node v24.23.0. El panel Astro/React/TypeScript se construye para Node con `modules/web/pnpm-lock.yaml`. |
+
+## Capacidad disponible
+
+- **Conversación con pulsación mantenida.** La Pico informa GP14 por USB. La Pi concede el LED verde de GP15 al iniciar la captura. Al soltar, encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan.
+- **Memoria de Lux.** `modules/conversation/dialogue.py` compone el prompt con identidad, información del robot, recuerdos y diálogo. Usa SQLite con FTS5, ocho turnos recientes, fragmentos anteriores y comandos explícitos para guardar, recuperar, corregir u olvidar. El modo pez conserva un contexto breve en RAM. La memoria de Lux vive en la Pi y la memoria de trabajo de Codex está en Engram en Windows.
+- **Cámara.** La tarjeta se habilita según la detección de CSI. La vista pide un flujo MJPEG a demanda y permite descargar una foto. El usuario recibió y vio una foto de prueba. Movimiento y reconocimiento facial figuran desactivados.
+- **Audio.** La sección Audio expone volumen y silencio de la salida USB. `tools/voice-messenger/` envía una grabación WAV del micrófono del PC por SSH para reproducirla en Lux. Su alcance es el de una nota de voz.
+- **Funciones en espera.** Sensores y tracción tienen espacio para integrarse. El sistema todavía se está usando sobre la mesa.
+
+## Experimentos y herramientas
+
+| Ubicación | Uso |
+| --- | --- |
+| `experiments/dht11/` | GP16 y palanca física, panel de temperatura/humedad, últimas lecturas e histórico a intervalos. Fue una prueba de concurrencia y reactividad del panel. La Pico de Lux sirve ahora el botón por USB. |
+| `experiments/desktop-voice/` | Interfaz Rust que llama por SSH al TTS `lux-dice`. Hubo una prueba de voz con Piper y una compilación del cliente. El botón de envío de esa GUI quedó sin verificación completa en la prueba inicial. |
+| `tools/voice-messenger/` | Aplicación Windows de notas de voz, con guía propia. |
+| `pico/deploy_pico.py` | Cargador puntual con copia de retorno y comprobación del firmware. |
+| [Inventario inicial](inventory.md) | Origen de la instalación y de los servicios antiguos. |
+
+Guía de reinstalación en [Recuperación](recovery.md). El [trabajo pendiente](backlog.md) indica cuáles de estas funciones requieren otra prueba o desarrollo.

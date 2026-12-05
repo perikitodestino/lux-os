@@ -20,7 +20,9 @@ experiments/                    Proyectos anteriores y herramientas de desarroll
 docs/                           Instalación, recuperación, arquitectura e inventario
 ```
 
-Consulta la [guía de instalación y recuperación](docs/recovery.md) si formateas la Pi. El [inventario](docs/inventory.md) documenta la instalación original y la [arquitectura](docs/architecture.md) explica cómo integrar otro módulo.
+- Para retomar el trabajo, abre [AGENTS.md](AGENTS.md), el [estado actual](docs/current-state.md) y el [trabajo pendiente](docs/backlog.md).
+- Las [decisiones](docs/decisions.md) explican las elecciones del proyecto y [hardware y compras](docs/hardware.md) recoge piezas, pedidos y montaje.
+- La [guía de recuperación](docs/recovery.md) sirve para reinstalar la Pi. El [inventario inicial](docs/inventory.md) documenta la instalación original y la [arquitectura](docs/architecture.md) explica cómo integrar otro módulo.
 
 ## Ejecutar y comprobar
 
