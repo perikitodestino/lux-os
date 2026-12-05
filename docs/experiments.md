@@ -19,7 +19,7 @@ Al cerrar una prueba, actualiza su ficha con los pines, la alimentación, el res
 
 Se probó encender y apagar **GP16** en la Pico WH y el usuario confirmó que se iluminaba el indicador que esperaba en la placa de pines. Se ejecutó un «hello world» en Morse y se detuvo a petición del usuario. La prueba sirvió para comprobar el GPIO y el flujo de MicroPython y Thonny. GP16 se reutilizó en las pruebas de sensores.
 
-Se ejecutó «HELLO WORLD» en Morse por **GP20** como comprobación del LED verde con **220 Ω** en serie. La Pico confirmó que completó la secuencia y LuxOS volvió a quedar activo. Queda la confirmación visual del LED.
+Se ejecutó «HELLO WORLD» en Morse por **GP20** como comprobación del LED verde con **220 Ω** en serie. La Pico confirmó que completó la secuencia y LuxOS volvió a quedar activo. El usuario vio encenderse el indicador GP20 de la Freenove en la primera ejecución. Se repitió la secuencia tras revisar el cableado del LED externo y la Pico volvió a confirmar que la completó. Queda la confirmación visual del LED externo.
 
 ### Ultrasonidos y divisor de tensión
 
