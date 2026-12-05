@@ -76,6 +76,21 @@ h1 {
   letter-spacing: -.055em;
 }
 
+.dashboard-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 26px;
+}
+
+.dashboard-heading h1 { margin: 0; }
+.system-status { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: .875rem; }
+.system-status > span { display: inline-flex; align-items: center; gap: 7px; }
+.system-status [data-active="true"] .status-dot { color: var(--accent); }
+.card-details { display: grid; gap: 4px; padding: 0; margin: 10px 0 0; list-style: none; color: var(--muted); font-size: .875rem; }
+
 .section-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

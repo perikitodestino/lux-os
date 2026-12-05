@@ -4,6 +4,8 @@ Panel local de Lux en Astro con React y TypeScript. La portada tiene seis tarjet
 
 La vista inicia la cámara a demanda, comparte una sola captura entre las pestañas abiertas y libera el sensor al cerrar la última vista. El vídeo se sirve como MJPEG de 640×480 a 15 FPS. La vista cuadrada respeta la proporción de la imagen. Solo se toma una foto cuando se pulsa el botón y la descarga se guarda en el navegador.
 
+La portada consulta `/api/status` cada tres segundos. La detección CSI enumera el sensor sin abrir el vídeo. El estado de la Pico indica si aparece por USB y el de conversación si su servicio está activo. El audio distingue los puertos de captura y reproducción de la tarjeta ALSA `Device` (configurable con `LUX_AUDIO_CARD`). El estado de los jacks solo se puede mostrar cuando PipeWire lo conoce. El adaptador Unitek de Lux expone la entrada y la salida, pero informa disponibilidad desconocida en ambos jacks.
+
 Desde esta carpeta:
 
 ```sh
