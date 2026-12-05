@@ -22,8 +22,8 @@ with serial.Serial(args.port, 115200, timeout=3, write_timeout=3, exclusive=True
         dev.write(b"\x01")
         if b"raw REPL" not in dev.read_until(b">"):
             raise RuntimeError("The Pico did not enter raw REPL.")
-        print("PIR test started (40 seconds).", flush=True)
-        dev.timeout = 45
+        print("PIR test started (60 seconds).", flush=True)
+        dev.timeout = 65
         print(raw(dev, source), flush=True)
     finally:
         dev.write(b"\x03\x03")
