@@ -6,6 +6,8 @@ La instalación de Lux se comprobó en Raspberry Pi OS de 64 bits, basado en Deb
 
 El repositorio contiene el código de Lux y el instalador de dependencias. El instalador recupera **Whisper.cpp v1.9.6**, el modelo multilingüe **ggml-base**, **Piper 1.9.0** con su entorno Python y la voz **es_ES-sharvard-medium**. Fija el código de Whisper y la revisión de la voz, y comprueba por SHA-256 el modelo de Whisper, la voz y su JSON. Conserva las rutas que usaba Lux antes de la reorganización.
 
+Para recuperar las herramientas de Astro y React en esta misma Pi, consulta el [entorno web](web-environment.md). La conversación no depende de Node.js.
+
 | Componente | Ruta en la Pi |
 | --- | --- |
 | Código de Lux OS | `~/.local/share/lux-os/` |
