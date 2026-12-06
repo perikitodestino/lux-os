@@ -1,7 +1,10 @@
 from concurrent.futures import Future
 from importlib.util import find_spec
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Event
 import unittest
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, MagicMock, Mock, call, patch
 
 
 @unittest.skipUnless(find_spec("websockets"), "Install the GPT-Live voice requirements")
@@ -39,3 +42,25 @@ class LiveButtonTests(unittest.TestCase):
         button.completed()
         button.event(1, True)
         submit.assert_called_once()
+
+
+@unittest.skipUnless(find_spec("websockets"), "Install the GPT-Live voice requirements")
+class LivePlaybackTests(unittest.IsolatedAsyncioTestCase):
+    async def test_live_volume_does_not_change_piper_notices(self):
+        from modules.conversation import live
+
+        with TemporaryDirectory() as temp:
+            config = Path(temp)
+            (config / "openai.key").write_text("unused test key", encoding="utf-8")
+            notices = [config / "on.wav", config / "off.wav"]
+            peer = MagicMock()
+            with (
+                patch.object(live, "CONFIG", config),
+                patch.object(live, "connection", return_value=peer),
+                patch.object(live, "start_session", new_callable=AsyncMock),
+                patch.object(live, "play_notice", new_callable=AsyncMock) as announce,
+                patch.object(live, "stream_audio", new_callable=AsyncMock, return_value=True) as stream,
+            ):
+                await live.button_session({}, notices, {"volume": 0.60, "live_volume": 0.75}, Event(), Event())
+                stream.assert_awaited_once_with(peer.__aenter__.return_value, 0.75)
+                self.assertEqual(announce.await_args_list, [call(notices[0], 0.60), call(notices[1], 0.60)])

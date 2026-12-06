@@ -141,15 +141,15 @@ async def stream_audio(socket, volume):
             await asyncio.gather(sender, reader, return_exceptions=True)
 
 
-async def conversation(settings, activation, volume):
+async def conversation(settings, activation, notice_volume, live_volume):
     key = (CONFIG / "openai.key").read_text(encoding="utf-8").strip()
     async with connection(key) as socket:
         await start_session(socket, session_config(settings))
         LOG.info("Sesión GPT-Live lista")
         closed = False
         try:
-            await play_notice(activation, volume)
-            closed = await stream_audio(socket, volume)
+            await play_notice(activation, notice_volume)
+            closed = await stream_audio(socket, live_volume)
         finally:
             if not closed:
                 await close_session(socket)
@@ -168,13 +168,15 @@ async def until_stopped(work, *stops):
         await asyncio.gather(task, return_exceptions=True)
 
 
-async def button_session(settings, notices, volume, cancel, stop):
+async def button_session(settings, notices, playback, cancel, stop):
+    notice_volume = playback.get("volume", 0.60)
+    live_volume = playback.get("live_volume", notice_volume)
     try:
-        await until_stopped(conversation(settings, notices[0], volume), cancel, stop)
+        await until_stopped(conversation(settings, notices[0], notice_volume, live_volume), cancel, stop)
     except (OSError, EOFError, WebSocketException, RuntimeError) as error:
         LOG.warning("Conversación GPT-Live interrumpida: %s", error)
     if not stop.is_set():
-        await until_stopped(play_notice(notices[1], volume), stop)
+        await until_stopped(play_notice(notices[1], notice_volume), stop)
 
 
 class LiveButton:
@@ -221,6 +223,6 @@ def run(settings, config, stop):
 
         def listen(cancel):
             ready.result()
-            asyncio.run(button_session(settings, notices, playback.get("volume", 0.60), cancel, stop))
+            asyncio.run(button_session(settings, notices, playback, cancel, stop))
 
         run_button(settings["pico_port"], stop, LiveButton(lambda cancel: pool.submit(listen, cancel)))

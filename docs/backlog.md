@@ -4,7 +4,7 @@
 
 GPT-Live 1.1 está disponible en Configuración junto con pulsación mantenida. El encendido y el modo tienen preferencias separadas. La Pi abrió y cerró una sesión real con audio sintético. El [ensayo](experiments/gpt-live-voice.md) recoge la comprobación y el [modo de conversación](conversation-usage.md) describe el botón y la memoria disponible.
 
-Queda probar el botón, el micrófono y los altavoces del montaje habitual. Mide el tiempo hasta «Activado», conversa varios turnos, interrumpe una respuesta y pulsa para parar mientras Lux habla. Si el micrófono recoge el altavoz, comprueba la cancelación de eco de PipeWire. La recuperación de memoria entre sesiones se puede evaluar después. La facturación activa incluye las pausas. [Coste de las sesiones de voz](https://developers.openai.com/api/docs/guides/voice-latency-cost)
+El usuario ya confirmó apertura, conversación y cierre con el botón y el sonido del montaje habitual. Queda valorar el nuevo volumen de GPT-Live y comprobar la interrupción durante una respuesta. La recuperación de memoria entre sesiones se puede evaluar después. La facturación activa incluye las pausas. [Coste de las sesiones de voz](https://developers.openai.com/api/docs/guides/voice-latency-cost)
 
 ## Personalidad y system prompt
 

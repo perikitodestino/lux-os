@@ -24,3 +24,5 @@ La Pi puede cargar un perfil personal desde `~/.config/lux-conversacion/profile.
 
 - **Pulsación mantenida.** Pulsa y espera a que se encienda el LED, habla y suelta para recibir la respuesta. En este modo Lux puede guardar recuerdos, abrir una nueva conversación o activar el modo pez.
 - **GPT-Live 1.1.** Pulsa y suelta. Después de «Activado» puedes hablar varios turnos. Una segunda pulsación corta el micrófono y el audio de salida. Piper dice «Desactivado» al cerrar. GPT-Live mantiene el hilo durante esa sesión y usa el perfil local cuando existe. El historial SQLite pertenece al modo de pulsación mantenida.
+
+En `[playback]` de `~/.config/lux-os/config.toml`, `live_volume` ajusta solo la voz de GPT-Live. Los avisos de Piper usan `volume`. Si falta `live_volume`, ambas pistas usan `volume`.

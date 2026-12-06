@@ -17,7 +17,7 @@ Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con 
 
 La conversación por botón se controla desde **Configuración** y tiene su propia unidad, `lux-voice.service`. Se desplegó con la preferencia apagada. La API devolvió `enabled=false` y `running=false`, incluso después de intentar arrancar la unidad desde systemd. En el navegador se comprobó que la página muestra el estado guardado y que el interruptor envía el estado contrario con una respuesta simulada. La prueba de encendido con el hardware queda para cuando el usuario elija activarlo.
 
-Configuración incorpora GPT-Live 1.1. Se comprobó el ciclo de una sesión de audio sintético de la Pi a OpenAI y se guardó GPT-Live como modo en el navegador. La preferencia de encendido sigue apagada. La conversación con el botón físico y el audio USB queda pendiente del usuario. [Ensayo GPT-Live](experiments/gpt-live-voice.md)
+Configuración incorpora GPT-Live 1.1. Se comprobó una sesión de audio sintético y el usuario confirmó la conversación y el cierre con el botón y el audio USB. Después de esa prueba el servicio estaba apagado. Se ajustó la pista de GPT-Live a `0.75` y los avisos de Piper conservan `0.60`. [Ensayo GPT-Live](experiments/gpt-live-voice.md)
 
 ## Capacidad disponible
 

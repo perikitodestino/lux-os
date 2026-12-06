@@ -2,7 +2,7 @@
 
 **Alcance.** Voz a voz en la Pi 5 mediante WebSocket, con audio PCM mono a 24 kHz y control de sesión en GP14.
 
-**Estado.** Sesión de OpenAI verificada con audio sintético. El panel guarda GPT-Live como modo con la voz apagada. Sigue pendiente el ensayo con micrófono, altavoces y botón real.
+**Estado.** El usuario confirmó apertura, conversación y cierre con el montaje habitual. La salida de GPT-Live se ajustó después de que el usuario la oyera más baja que los avisos locales.
 
 ## Registro
 
@@ -10,4 +10,4 @@ El 6 de diciembre de 2026 se generó una pregunta con Piper y se convirtió a PC
 
 El [módulo Live](../../modules/conversation/live.py) comparte el lector USB con la pulsación mantenida. El [servicio de voz](../../deploy/lux-voice.service) ejecuta un solo modo según Configuración. Las pruebas del botón simulan la pulsación, la suelta, la segunda pulsación y la desconexión. En Playwright se eligió GPT-Live y se recargó el panel para comprobar que la elección persistía con la voz apagada.
 
-En la prueba física, espera el aviso «Activado», conversa e interrumpe una respuesta. Pulsa de nuevo mientras Lux habla y comprueba que se corta la voz y suena «Desactivado». Si la salida se cuela en la entrada USB, revisa el eco acústico entre el micro y los altavoces.
+Con el botón, el micro y los altavoces reales, el usuario confirmó que podía iniciar y cerrar la sesión y conversar varios turnos. Percibió la respuesta como inmediata y la voz del modelo más baja que los avisos de Piper. El ajuste de la pista del modelo pasó de `0.60` a `0.75`, y se comprobó con una prueba de regresión que ambos avisos siguen usando `0.60`. Queda valorar el nuevo nivel al oído y probar el corte durante una respuesta.
