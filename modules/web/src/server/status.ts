@@ -83,7 +83,7 @@ async function probePico(): Promise<Presence> {
 
 async function probeConversation(): Promise<HardwareStatus["conversation"]> {
   try {
-    const { stdout } = await exec("systemctl", ["--user", "show", "lux-os.service", "-p", "ActiveState", "--value"], commandOptions);
+    const { stdout } = await exec("systemctl", ["--user", "show", "lux-voice.service", "-p", "ActiveState", "--value"], commandOptions);
     const state = stdout.trim();
     return state === "active" ? "active" : /^[a-z]+$/.test(state) ? "inactive" : "unknown";
   } catch {

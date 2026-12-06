@@ -1,11 +1,15 @@
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import importlib
+import json
 import logging
 from pathlib import Path
 import signal
+import subprocess
 from threading import Event
 import tomllib
+
+from modules.conversation.preference import read_preference, write_preference
 
 
 DEFAULT_CONFIG = Path.home() / ".config/lux-os/config.toml"
@@ -14,6 +18,26 @@ DEFAULT_CONFIG = Path.home() / ".config/lux-os/config.toml"
 def load_config(path):
     with path.open("rb") as source:
         return tomllib.load(source)
+
+
+def control_conversation(config_path, settings, change):
+    if change in {"status", "check"}:
+        preference = read_preference(config_path)
+        enabled = settings.get("enabled", False) if preference is None else preference
+        if change == "check":
+            raise SystemExit(0 if enabled else 1)
+        print(json.dumps({"enabled": enabled}))
+        return
+
+    import fcntl
+
+    with config_path.with_name("conversation-control.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        enabled = change == "on"
+        write_preference(config_path, enabled)
+        command = "start" if enabled else "stop"
+        subprocess.run(["systemctl", "--user", command, "lux-voice.service"], check=True, timeout=30)
+    print(json.dumps({"enabled": enabled}))
 
 
 def run_modules(selected, config):
@@ -53,16 +77,20 @@ def main():
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--list", action="store_true", help="Mostrar los módulos sin iniciarlos")
+    action.add_argument("--conversation", choices=("status", "check", "on", "off"), help="Consultar o cambiar la preferencia de voz")
     action.add_argument("--module", action="append", metavar="NAME", help="Ejecutar solo los módulos elegidos")
+    action.add_argument("--exclude-module", action="append", metavar="NAME", help="Omitir un módulo gestionado por otro servicio")
     action.add_argument("--say", metavar="TEXT", help="Decir una frase con Piper")
     action.add_argument("--play", type=Path, metavar="WAV", help="Reproducir un archivo WAV")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     config = load_config(args.config)
     modules = config.get("modules", {})
-    if args.list:
-        for name, config in modules.items():
-            print(f"{name}: {'activo' if config.get('enabled', False) else 'inactivo'}")
+    conversation = modules.get("conversation")
+    if args.conversation:
+        if conversation is None or (args.conversation in {"on", "off"} and args.config != DEFAULT_CONFIG):
+            parser.error("El ajuste de voz requiere el módulo de conversación y la configuración instalada.")
+        control_conversation(args.config, conversation, args.conversation)
         return
     playback = config.get("playback", {})
     if args.say is not None:
@@ -78,17 +106,28 @@ def main():
 
         play(args.play, volume=playback.get("volume", 0.60))
         return
+    excluded = set(args.exclude_module or [])
+    preference = read_preference(args.config) if conversation is not None and "conversation" not in excluded else None
+    if preference is not None:
+        conversation["enabled"] = preference
+    if args.list:
+        for name, settings in modules.items():
+            print(f"{name}: {'activo' if settings.get('enabled', False) else 'inactivo'}")
+        return
     if args.module and (unknown := set(args.module) - modules.keys()):
         parser.error(f"Módulos desconocidos: {', '.join(sorted(unknown))}")
+    if preference is False and args.module and "conversation" in args.module:
+        parser.error("La conversación está desactivada en Configuración.")
     selected = {
         name: config for name, config in modules.items()
         if name in args.module
     } if args.module else {
         name: config for name, config in modules.items()
-        if config.get("enabled", False)
+        if name not in excluded and config.get("enabled", False)
     }
     if not selected:
-        parser.error("No hay módulos seleccionados")
+        logging.info("No hay módulos activos")
+        return
     run_modules(selected, config)
 
 

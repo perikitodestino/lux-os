@@ -59,16 +59,17 @@ Formatear la tarjeta de la Pi 5 deja el firmware de la Pico en su propia memoria
    python3 pico/deploy_pico.py /dev/serial/by-id/EL_ENLACE_DE_TU_PICO
    ```
 
-5. Activa el servicio de usuario. Si estás migrando la instalación antigua, para y deshabilita `lux-conversacion.service` antes de iniciar `lux-os.service`; ambos usan el mismo puerto USB y micrófono.
+5. Instala las unidades de Lux y de conversación. Si estás migrando desde la unidad antigua `lux-conversacion.service`, detenla y deshabilítala para liberar el puerto USB y el micrófono. Al migrar desde una versión anterior de `lux-os.service`, detén esa unidad antes de arrancar la nueva unidad de voz.
 
    ```sh
    install -D -m 644 deploy/lux-os.service ~/.config/systemd/user/lux-os.service
+   install -D -m 644 deploy/lux-voice.service ~/.config/systemd/user/lux-voice.service
    sudo loginctl enable-linger "$USER"
    systemctl --user daemon-reload
-   systemctl --user enable --now lux-os.service
-   journalctl _SYSTEMD_USER_UNIT=lux-os.service -b -n 40 --no-pager
+   systemctl --user enable --now lux-os.service lux-voice.service
+   journalctl _SYSTEMD_USER_UNIT=lux-voice.service -b -n 40 --no-pager
    ```
 
-6. Mantén pulsado el botón, espera el LED, habla y suelta. Comprueba que se reproduce la respuesta y que el servicio vuelve a quedar esperando. Para probar Piper con una frase propia, usa `python3 main.py --say "Lux listo"` cuando esté en espera.
+6. Cuando quieras usar la conversación, actívala en **Configuración → Conversación por botón**. Mantén pulsado el botón, espera el LED, habla y suelta. Para probar Piper con una frase propia, usa `python3 main.py --say "Lux listo"`.
 
 Fuentes de los componentes externos. [Whisper.cpp](https://github.com/ggml-org/whisper.cpp/tree/96ec4d9823e9d0211944172da35f9f29134af990) · [Modelo Whisper](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin) · [Piper 1.9.0](https://pypi.org/project/piper-tts/1.9.0/) · [Voz de Lux](https://huggingface.co/rhasspy/piper-voices/tree/0e65c26a78e9a841beb05f417d0240aca74d38cb/es/es_ES/sharvard/medium)

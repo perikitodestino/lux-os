@@ -1,0 +1,15 @@
+[Unit]
+Description=Lux OS conversation
+After=pipewire.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/lux-os
+ExecCondition=/usr/bin/python3 %h/.local/share/lux-os/main.py --conversation check
+ExecStart=/usr/bin/python3 -u %h/.local/share/lux-os/main.py --module conversation
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

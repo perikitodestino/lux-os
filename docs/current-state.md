@@ -15,6 +15,8 @@ Comprobación de referencia del **5 de diciembre de 2026**. El código comprobad
 
 Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con la carga del perfil personal opcional desde la configuración privada de la Pi. Se cotejaron los tres archivos instalados con el repositorio y se verificó que el servicio de conversación volviera a conectar con la Pico. Luna pasó los seis casos de texto del [ensayo de voz](experiments/conversation-tone.md), Piper sintetizó el saludo y el usuario oyó la reproducción de prueba. Sigue pendiente un turno con el botón y el micrófono para valorar el tono con el historial real.
 
+La conversación por botón se controla desde **Configuración** y tiene su propia unidad, `lux-voice.service`. Se desplegó con la preferencia apagada. La API devolvió `enabled=false` y `running=false`, incluso después de intentar arrancar la unidad desde systemd. En el navegador se comprobó que la página muestra el estado guardado y que el interruptor envía el estado contrario con una respuesta simulada. La prueba de encendido con el hardware queda para cuando el usuario elija activarlo.
+
 ## Capacidad disponible
 
 - **Conversación con pulsación mantenida.** La Pico informa GP14 por USB. La Pi concede el LED verde de GP15 al iniciar la captura. Al soltar, encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan.

@@ -5,7 +5,7 @@ After=pipewire.service
 [Service]
 Type=simple
 WorkingDirectory=%h/.local/share/lux-os
-ExecStart=/usr/bin/python3 -u %h/.local/share/lux-os/main.py
+ExecStart=/usr/bin/python3 -u %h/.local/share/lux-os/main.py --exclude-module conversation
 Restart=on-failure
 RestartSec=2
 

@@ -19,19 +19,22 @@ LINE = re.compile(rb"LUX1 (\d{1,12}) ([01])")
 
 
 class TurnWorker:
-    def __init__(self, audio_settings, whisper_threads):
+    def __init__(self, audio_settings, whisper_threads, stop):
         self.dialogue = None
         self.audio_settings = audio_settings
         self.whisper_threads = whisper_threads
+        self.stop = stop
 
     def __call__(self, capture, released_at):
         try:
             capture.stop()
+            if self.stop.is_set():
+                return
             if not has_voice(capture.path):
                 LOG.info("Pulsación sin audio suficiente")
                 return
             phrase = transcribe(capture.path, self.whisper_threads)
-            if not phrase or re.fullmatch(r"[\[(].*[\])]", phrase):
+            if self.stop.is_set() or not phrase or re.fullmatch(r"[\[(].*[\])]", phrase):
                 return
 
             start = time.monotonic()
@@ -43,6 +46,8 @@ class TurnWorker:
             except Exception as error:
                 LOG.warning("Diálogo fallido: %s", error)
                 answer = "No he podido pedir una respuesta. Puedes decir reintenta."
+            if self.stop.is_set():
+                return
             try:
                 speak(answer, capture.path.parent, released_at, **self.audio_settings)
             except subprocess.TimeoutExpired as error:
@@ -115,7 +120,7 @@ def run(settings, config, stop):
     port = settings["pico_port"]
     audio_device = settings.get("audio_device", "plughw:CARD=Device,DEV=0")
     with ThreadPoolExecutor(max_workers=1) as pool:
-        worker = TurnWorker(config.get("playback", {}), settings.get("whisper_threads", 4))
+        worker = TurnWorker(config.get("playback", {}), settings.get("whisper_threads", 4), stop)
         controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at))
         try:
             while not stop.is_set():

@@ -14,6 +14,6 @@ En una sesión SSH normal, la Pi incluye `~/.local/bin` en la ruta de búsqueda.
 
 La comprobación inicial de Astro y React en la Pi quedó en la [ficha del entorno web](experiments/astro-web-environment.md).
 
-El panel de Lux ya está en [modules/web](../modules/web/README.md). Sus dependencias se versionan en `package.json` y `pnpm-lock.yaml`. La unidad `lux-web.service` arranca el panel compilado y `lux-os.service` arranca la conversación.
+El panel de Lux ya está en [modules/web](../modules/web/README.md). Sus dependencias se versionan en `package.json` y `pnpm-lock.yaml`. La unidad `lux-web.service` arranca el panel compilado. La conversación por botón usa `lux-voice.service` y se controla desde Configuración.
 
 Referencias. [Node.js](https://nodejs.org/dist/v24.23.0/) · [pnpm](https://pnpm.io/installation) · [Integración de React](https://docs.astro.build/en/guides/integrations-guide/react/) · [Adaptador de Node.js](https://docs.astro.build/en/guides/integrations-guide/node/)

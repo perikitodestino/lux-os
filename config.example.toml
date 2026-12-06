@@ -1,5 +1,5 @@
 [modules.conversation]
-enabled = true
+enabled = false
 entrypoint = "modules.conversation.service:run"
 pico_port = "/dev/ttyACM0"
 audio_device = "plughw:CARD=Device,DEV=0"

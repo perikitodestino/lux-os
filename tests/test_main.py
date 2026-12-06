@@ -1,9 +1,15 @@
+import io
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 from threading import Barrier
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from main import run_modules
+from main import control_conversation, main, run_modules
+from modules.conversation.preference import read_preference, write_preference
 
 
 class ModuleTests(unittest.TestCase):
@@ -31,3 +37,50 @@ class ModuleTests(unittest.TestCase):
         ]):
             run_modules(entries, config)
         self.assertCountEqual(reached, [(value["entrypoint"], config) for value in entries.values()])
+
+
+class ConversationPreferenceTests(unittest.TestCase):
+    def setUp(self):
+        folder = self.enterContext(TemporaryDirectory())
+        self.config = Path(folder) / "config.toml"
+        self.config.write_text(
+            '[modules.conversation]\nenabled = true\nentrypoint = "modules.conversation.service:run"\n',
+            encoding="utf-8",
+        )
+
+    def launch(self, *args):
+        with patch("sys.argv", ["main.py", "--config", str(self.config), *args]):
+            main()
+
+    def test_persistent_off_blocks_boot_and_an_explicit_voice_start(self):
+        write_preference(self.config, False)
+        with patch("main.run_modules") as run:
+            self.launch()
+            with self.assertRaises(SystemExit) as check:
+                self.launch("--conversation", "check")
+            self.assertEqual(check.exception.code, 1)
+            with self.assertRaises(SystemExit) as start:
+                self.launch("--module", "conversation")
+            self.assertEqual(start.exception.code, 2)
+        run.assert_not_called()
+
+    def test_core_leaves_voice_to_its_own_service(self):
+        write_preference(self.config, True)
+        with patch("main.run_modules") as run:
+            self.launch("--exclude-module", "conversation")
+            run.assert_not_called()
+            self.launch("--module", "conversation")
+            self.assertEqual(set(run.call_args.args[0]), {"conversation"})
+
+    @unittest.skipUnless(os.name == "posix", "systemd control runs on the Pi")
+    def test_voice_changes_use_only_the_voice_service_and_save_before_stopping(self):
+        with patch("main.subprocess.run") as systemctl, patch("sys.stdout", new_callable=io.StringIO):
+            control_conversation(self.config, {}, "on")
+            self.assertTrue(read_preference(self.config))
+            self.assertEqual(systemctl.call_args.args[0], ["systemctl", "--user", "start", "lux-voice.service"])
+
+            systemctl.side_effect = subprocess.CalledProcessError(1, "systemctl")
+            with self.assertRaises(subprocess.CalledProcessError):
+                control_conversation(self.config, {}, "off")
+            self.assertFalse(read_preference(self.config))
+            self.assertEqual(systemctl.call_args.args[0], ["systemctl", "--user", "stop", "lux-voice.service"])
