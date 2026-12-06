@@ -13,6 +13,12 @@ El servicio de usuario `lux-os.service` ejecuta `main.py` con Python. El lanzado
 - Los diálogos simulados se guardan en dialogo-pruebas.sqlite3. La memoria real utiliza dialogo.sqlite3.
 - Para restaurar el programa anterior de la Pico, para el servicio y ejecuta deploy_pico.py con el puerto USB y --restore seguido de la copia que corresponda.
 
+## Editar cómo habla Lux
+
+El tono y la identidad viven en [identity.txt](../modules/conversation/identity.txt) y el estado del robot en [hardware.txt](../modules/conversation/hardware.txt). Edita estos archivos en el repositorio de Windows y copia los cambios a `~/.local/share/lux-os/modules/conversation/` en la Pi. Reinicia `lux-os.service` con `systemctl --user restart lux-os.service` para que se lean en el siguiente turno.
+
+La Pi puede cargar un perfil personal desde `~/.config/lux-conversacion/profile.txt`. Este archivo UTF-8 es opcional, se guarda fuera del repositorio y tiene permisos `600`. La conversación normal puede usar sus datos cuando sean pertinentes. El modo pez conserva la identidad y el estado del robot y omite el perfil personal. Reinicia el mismo servicio si editas el perfil.
+
 ## Hablar
 
 Pulsa y espera a que se encienda el LED antes de hablar. Suelta y espera la respuesta. Como comandos, prueba «recuerda que mi color es verde», «qué recuerdas de mi color», «corrige mi color a azul», «olvida mi color», «nueva conversación», «activa el modo pez» o «sal del modo pez».

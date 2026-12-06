@@ -11,6 +11,10 @@ Comprobación de referencia del **5 de diciembre de 2026**. El código comprobad
 | Panel | `/api/status` respondió en la Pi, puerto 4321. Cámara, Pico, entrada y salida de audio disponibles. La tarjeta USB informa estado desconocido de ambos jacks. El endpoint de estado distingue la enumeración del dispositivo de la presencia física de un conector. |
 | Entorno web | La Pi ejecuta Node v24.23.0. El panel Astro/React/TypeScript se construye para Node con `modules/web/pnpm-lock.yaml`. |
 
+## Voz · 6 de diciembre de 2026
+
+Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con la carga del perfil personal opcional desde la configuración privada de la Pi. Se cotejaron los tres archivos instalados con el repositorio y se verificó que el servicio de conversación volviera a conectar con la Pico. Luna pasó los seis casos de texto del [ensayo de voz](experiments.md#tono-y-saludo-de-lux), Piper sintetizó el saludo y el usuario oyó la reproducción de prueba. Sigue pendiente un turno con el botón y el micrófono para valorar el tono con el historial real.
+
 ## Capacidad disponible
 
 - **Conversación con pulsación mantenida.** La Pico informa GP14 por USB. La Pi concede el LED verde de GP15 al iniciar la captura. Al soltar, encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan.

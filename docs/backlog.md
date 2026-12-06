@@ -1,12 +1,10 @@
 # Trabajo pendiente
 
-## Siguiente chat de voz · personalidad y system prompt
+## Personalidad y system prompt
 
-Lux es un personaje y un compañero con historia propia. El usuario quiere trabajar el lore y cómo habla en un chat dedicado. El robot debe saber qué capacidades tiene, responder al contenido de la pregunta y atribuirse únicamente acciones que su software realiza. Si propone algo que requiere que el usuario o Codex actúe, debe decirlo como propuesta. El nombre es **Lux**, aunque Whisper escriba a veces «Luz». Evita que una transcripción aproximada convierta un saludo normal en una corrección repetitiva.
+La primera revisión del tono está desplegada. Lux recibe pautas de español hablado sin emojis, cercanía y respuestas acordes con sus capacidades. El prompt cubre «Luz» como transcripción del nombre y usa el perfil personal solo cuando aporta a la respuesta. El [ensayo de voz](experiments.md#tono-y-saludo-de-lux) registra las primeras comprobaciones en la Pi.
 
-Punto de entrada en `modules/conversation/identity.txt`, `hardware.txt` y `dialogue.py`. Los dos textos se leen al iniciar `Dialogue` y forman parte de las instrucciones junto a hechos, fragmentos e historial. `hardware.txt` conserva una descripción anterior que todavía dice que la tracción sigue sin decidirse. La versión que se proponga debe reflejar las capacidades desplegadas y las compras confirmadas, con el nivel de detalle útil para hablar.
-
-Casos para comprobar con respuestas de texto antes de desplegar voz. Saludo «¿sigues ahí, Lux?», charla casual, conversación sobre el lore, sugerencia sobre el proyecto y petición de conducir o accionar un servo aún sin implementar. Después de un cambio de texto, verificar qué archivos están desplegados y probar un turno completo con el botón y la voz de Piper. El chat dedicado decide qué parte del lore entra en la identidad.
+Queda por probar cómo se siente el tono en turnos habituales con el botón, con el historial real, y decidir qué parte del lore entra en la identidad. El [modo de conversación](conversation-usage.md#editar-cómo-habla-lux) indica qué archivos editar y cómo recargar el servicio. Para el siguiente ajuste conserva los casos de saludo, charla casual, cambio de tema, pregunta sobre el perfil y petición de una acción pendiente de integrar.
 
 ## Incidencia de historia interrumpida y retomada
 

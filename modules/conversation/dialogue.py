@@ -195,6 +195,10 @@ class Dialogue:
         self.simulated = simulated
         self.identity = (APP / "identity.txt").read_text(encoding="utf-8").strip()
         self.hardware = (APP / "hardware.txt").read_text(encoding="utf-8").strip()
+        try:
+            self.profile = (config / "profile.txt").read_text(encoding="utf-8").strip()
+        except FileNotFoundError:
+            self.profile = ""
         self.fish = None
         self.answers_in_fish = []
 
@@ -267,11 +271,14 @@ class Dialogue:
             facts, evidence, summary, history = "", "", "", self.answers_in_fish[-16:]
         else:
             facts, evidence, summary, history = memory.context(phrase)
-        instructions = "\n\n".join([
-            self.identity, "Estado del dispositivo:\n" + self.hardware,
+        sections = [self.identity, "Estado del dispositivo:\n" + self.hardware]
+        if self.profile and not self.fish:
+            sections.append("Perfil de tu compañero\n" + self.profile)
+        sections.extend([
             "Recuerdos confirmados:\n" + facts, "Fragmentos históricos:\n" + evidence,
             "Resumen extractivo del hilo:\n" + summary,
         ])
+        instructions = "\n\n".join(sections)
         messages = history + [{"role": "user", "content": phrase}]
         if key:
             model_file = self.config / "model"

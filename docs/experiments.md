@@ -117,6 +117,12 @@ El [prototipo Rust](../experiments/desktop-voice/) envía texto desde una interf
 - El prototipo de pulsador, ALSA, Whisper, respuesta de texto, memoria conversacional y Piper llegó a una prueba de voz completa. Su código se integró en [modules/conversation](../modules/conversation/). El [plan original](conversation-prototype-plan.md) queda como referencia histórica.
 - Se probó activar diciendo «Lux», la prueba falló y el usuario pidió restaurar la conversación con el botón físico. El ensayo queda retirado. Cualquier reanudación debe comprobar detección del nombre, falsas activaciones y convivencia con reproducción. Los asuntos de personalidad y la historia cortada se mantienen en el [trabajo pendiente](backlog.md).
 
+### Tono y saludo de Lux
+
+El 6 de diciembre de 2026 se ejecutó [Dialogue](../modules/conversation/dialogue.py) en la Pi con Luna y bases temporales. La primera versión omitió los emojis y seguía usando el nombre de su interlocutor como muletilla. Una revisión de [identity.txt](../modules/conversation/identity.txt) aclaró cuándo usar el perfil personal y cómo responder a «Luz» incluso si el historial contiene saludos que corrigen el nombre. Las seis pruebas de [regresión](../tests/) pasaron en la Pi.
+
+Con el ajuste, las dos variantes del saludo devolvieron «Sí, aquí estoy». También se comprobaron charla casual, una orden de movimiento que Lux aún no puede ejecutar, un cambio de tema después de una historia simulada y una pregunta explícita sobre el perfil. Las seis respuestas llegaron sin emojis. Piper sintetizó el saludo y la reproducción lanzada desde la Pi se oyó en el altavoz. Se verificó el arranque del servicio y la conexión con la Pico tras el despliegue. Queda por probar el turno con el botón y el micrófono de uso normal.
+
 ## Cámara y pruebas del panel
 
 - **Cámara CSI.** Se comprobó una captura en la Pi y más tarde el usuario recibió y vio una foto tomada desde el panel. El resultado se integró en la [vista de cámara](../modules/web/README.md), con directo MJPEG y captura a demanda. Pendientes las pruebas con montaje pan/tilt y seguimiento.

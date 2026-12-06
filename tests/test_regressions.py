@@ -1,4 +1,5 @@
 from concurrent.futures import Future
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -100,6 +101,24 @@ class Tests(unittest.TestCase):
             restarted.reply("¿Sabes el soporte?")
             self.assertNotIn("soporte: metálico", seen[-1][0])
             self.assertNotIn("es metálico", str(seen[-1]))
+
+    def test_profile_is_available_only_in_normal_mode(self):
+        with TemporaryDirectory() as target:
+            path = Path(target)
+            profile = "Tu compañero se llama Alex."
+            (path / "profile.txt").write_text(profile, encoding="utf-8")
+            simulate = Mock(return_value="Respuesta de control.")
+            lux = Dialogue(path, path, simulate)
+
+            with closing(lux.real.db), closing(lux.demo.db):
+                lux.reply("¿Sabes cómo me llamo?")
+                self.assertIn(profile, simulate.call_args.args[0])
+                lux.reply("Activa el modo pez")
+                lux.reply("¿Sabes cómo me llamo?")
+                self.assertNotIn(profile, simulate.call_args.args[0])
+                lux.reply("Sal del modo pez")
+                lux.reply("¿Sabes cómo me llamo?")
+                self.assertIn(profile, simulate.call_args.args[0])
 
 
 if __name__ == "__main__":
