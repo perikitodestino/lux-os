@@ -68,8 +68,9 @@ Se ejecutó «HELLO WORLD» en Morse por **GP20** como comprobación del LED ver
 ### LCD1602 I²C de Freenove
 
 - **Montaje.** Módulo marcado `1602IIC`, dirección **`0x27`**, **I²C0** con SDA en **GP4** y SCL en **GP5**. El primer programa falló al importar `I2C_LCD`, que no estaba disponible en la Pico.
-- **Observado.** A **3,3 V** encendían la luz de fondo y el indicador del módulo, pero no se logró mostrar texto. Con VBUS y solo alimentación aparecieron bloques negros nítidos. Las líneas I²C del módulo alimentado a 5 V medían alrededor de **4,8 V**.
-- **Estado.** Pantalla apartada hasta disponer de una forma de adaptar niveles para ese montaje. El escaneo I²C y la aparición de bloques son las comprobaciones que se consiguieron.
+- **Primera prueba.** A **3,3 V** se confirmó el texto leyendo la memoria de la LCD. En la foto solo se distinguía bien al realzar el contraste. Con VBUS y solo alimentación aparecieron bloques negros nítidos. En esa prueba se midieron alrededor de **4,8 V** en las líneas I²C del módulo alimentado a 5 V.
+- **Reprueba del 6 de diciembre de 2026.** El usuario conectó el módulo a VBUS, GND, GP4 y GP5 con la Pico WH por USB al PC. Se ejecutó una prueba en RAM desde COM3 que manejó el PCF8574 directamente, sin depender de `I2C_LCD`. El controlador devolvió las dos filas del mensaje exactas al leer su memoria. Quedó pendiente la confirmación visual con esa alimentación.
+- **Restauración.** Al terminar se reinició MicroPython y se comprobó que la Pico volvió a emitir `LUX1` con su programa del pulsador. La prueba dejó el texto en la memoria de la pantalla mientras siguiera alimentada.
 
 ### DHT11 y panel de temperatura · Pico Clima
 
