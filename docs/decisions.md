@@ -10,6 +10,6 @@
 | Panel | Astro, React y TypeScript/TSX. Portada de seis módulos, disponibilidad según estado del dispositivo y una sección de cámara funcional con vídeo y foto. El ajuste de volumen pertenece a Audio. |
 | Diseño físico | Dos pisos y material ligero. Exploración de una lámina fina de madera o contrachapado y prototipo posible en cartón firme. Ruedas TT normales y fijaciones metálicas en el pedido de tracción. |
 | Compras | Priorizar un conjunto coherente, el coste total y la logística. El usuario eligió el driver Cytron MDD3A, que compró en Neven7. Las alternativas anteriores quedan en [Alternativas de tracción](drivetrain-options.md). |
-| Continuidad | Documentos versionados para código, estado, compras y recuperación. Engram conserva el contexto de trabajo por tema para los chats de Codex. |
+| Continuidad | Documentos versionados para código, estado, compras y recuperación. El [índice de experimentos](experiments.md) permite localizar una ficha de banco por tema o componente sin cargar todo el historial. Engram conserva el contexto de trabajo por tema para los chats de Codex. |
 
 El reparto de pines de tracción, la alimentación final, las medidas de corte y el montaje de la cámara se resuelven cuando se presenten las piezas reales. Para su estado actual, abre [Hardware y compras](hardware.md).

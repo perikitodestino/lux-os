@@ -21,7 +21,7 @@ docs/                           Instalación, recuperación, arquitectura e inve
 ```
 
 - Para retomar el trabajo, abre [AGENTS.md](AGENTS.md), el [estado actual](docs/current-state.md) y el [trabajo pendiente](docs/backlog.md).
-- Las [decisiones](docs/decisions.md) explican las elecciones del proyecto, [hardware y compras](docs/hardware.md) recoge piezas, pedidos y montaje, y el [registro de experimentos](docs/experiments.md) guarda las pruebas de banco.
+- Las [decisiones](docs/decisions.md) explican las elecciones del proyecto, [hardware y compras](docs/hardware.md) recoge piezas, pedidos y montaje, y el [índice de experimentos](docs/experiments.md) enlaza las fichas de pruebas de banco.
 - La [guía de recuperación](docs/recovery.md) sirve para reinstalar la Pi. El [inventario inicial](docs/inventory.md) documenta la instalación original y la [arquitectura](docs/architecture.md) explica cómo integrar otro módulo.
 
 ## Ejecutar y comprobar

@@ -8,6 +8,8 @@ Para trabajar en LuxOS en Windows, abre el proyecto `D:\Pico\LuxOS` en Codex. El
 2. Comprueba qué parte aplica al código actual, al último despliegue o al material que ha llegado. El historial de Git fecha el código y las decisiones reproducibles. La Pi, la Pico y las observaciones físicas acreditan el estado que dependa de ellas.
 3. Si el chat se abrió desde el perfil de Windows, busca explícitamente en `lux-os` para recuperar el mismo proyecto. Una búsqueda de comprobación desde PowerShell es `engram search personalidad --project lux-os`.
 
+Cuando la pregunta sea sobre una prueba, filtra el [índice de experimentos](experiments.md) y empieza por las primeras líneas de la ficha que coincida. Las notas temáticas de Engram pueden enlazar directamente a esa ficha para facilitar el siguiente chat.
+
 ## Registrar avances
 
 | Información | Destino |
@@ -15,7 +17,7 @@ Para trabajar en LuxOS en Windows, abre el proyecto `D:\Pico\LuxOS` en Codex. El
 | Estado medido y fecha de comprobación | `docs/current-state.md` |
 | Elección confirmada y razón | `docs/decisions.md` |
 | Pedido, recepción, mediciones y material | `docs/hardware.md` |
-| Montaje, observaciones y reproducción de una prueba de banco | `docs/experiments.md` |
+| Montaje, observaciones y reproducción de una prueba de banco | Ficha en `docs/experiments/`, enlazada desde el [índice](experiments.md) |
 | Trabajo abierto e incidencias | `docs/backlog.md` |
 | Instalación, dependencias, arquitectura | La guía técnica correspondiente |
 | Aprendizaje duradero o contexto difícil de reconstruir | Una nota temática en Engram, con referencia al documento, archivo o commit |

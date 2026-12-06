@@ -12,7 +12,7 @@ pnpm --version
 
 En una sesión SSH normal, la Pi incluye `~/.local/bin` en la ruta de búsqueda. Si lanzas un comando SSH sin sesión de login o creas un servicio, añade explícitamente `$HOME/.local/bin` a su `PATH`.
 
-La comprobación inicial de Astro y React en la Pi quedó en el [registro de experimentos](experiments.md#cámara-y-pruebas-del-panel).
+La comprobación inicial de Astro y React en la Pi quedó en la [ficha del entorno web](experiments/astro-web-environment.md).
 
 El panel de Lux ya está en [modules/web](../modules/web/README.md). Sus dependencias se versionan en `package.json` y `pnpm-lock.yaml`. La unidad `lux-web.service` arranca el panel compilado y `lux-os.service` arranca la conversación.
 

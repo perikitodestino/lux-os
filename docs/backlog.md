@@ -2,7 +2,7 @@
 
 ## Personalidad y system prompt
 
-La primera revisión del tono está desplegada. Lux recibe pautas de español hablado sin emojis, cercanía y respuestas acordes con sus capacidades. El prompt cubre «Luz» como transcripción del nombre y usa el perfil personal solo cuando aporta a la respuesta. El [ensayo de voz](experiments.md#tono-y-saludo-de-lux) registra las primeras comprobaciones en la Pi.
+La primera revisión del tono está desplegada. Lux recibe pautas de español hablado sin emojis, cercanía y respuestas acordes con sus capacidades. El prompt cubre «Luz» como transcripción del nombre y usa el perfil personal solo cuando aporta a la respuesta. El [ensayo de voz](experiments/conversation-tone.md) registra las primeras comprobaciones en la Pi.
 
 Queda por probar cómo se siente el tono en turnos habituales con el botón, con el historial real, y decidir qué parte del lore entra en la identidad. El [modo de conversación](conversation-usage.md#editar-cómo-habla-lux) indica qué archivos editar y cómo recargar el servicio. Para el siguiente ajuste conserva los casos de saludo, charla casual, cambio de tema, pregunta sobre el perfil y petición de una acción pendiente de integrar.
 
@@ -18,7 +18,7 @@ Para reproducirla, distingue transcripción del segundo turno, historial enviado
 | --- | --- |
 | Desplazamiento | Confirmar recepción de TT, ruedas, soportes y Cytron. Cotejar alimentación, presentar las dos plantas y probar un canal antes de montar cuatro motores. Después definir protocolo de control, parada al perder órdenes y conducción con GameSir. |
 | Pan/tilt y seguimiento | Confirmar el material de la montura y los servos. Verificar centro, límites seguros y alimentación de cada eje sin la cámara cargada. Integrar giro manual y después seguimiento facial si se retoma. |
-| Sensores | El [PIR HC-SR501](experiments.md#pir-de-movimiento--hc-sr501) detectó gestos en banco. Queda por correlacionar disparos con una escena quieta y elegir qué sensores combinar en Lux. |
+| Sensores | El [PIR HC-SR501](experiments/pir-hc-sr501.md) detectó gestos en banco. Queda por correlacionar disparos con una escena quieta y elegir qué sensores combinar en Lux. |
 | Activación por voz | Aplazada tras retirar el ensayo. Si el usuario la recupera, validar activación por nombre, falsas activaciones y convivencia con audio. La conversación actual usa el botón. |
 | Mensajes de voz | La implementación Windows y el reproductor están versionados. Confirmar envío físico desde la GUI con el micrófono y la salida elegidos cuando haga falta. |
 | Reinstalación | Guías y scripts disponibles. Una reconstrucción limpia en otro equipo o tarjeta sigue siendo una validación independiente. |

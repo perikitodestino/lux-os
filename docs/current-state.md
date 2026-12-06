@@ -13,7 +13,7 @@ Comprobación de referencia del **5 de diciembre de 2026**. El código comprobad
 
 ## Voz · 6 de diciembre de 2026
 
-Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con la carga del perfil personal opcional desde la configuración privada de la Pi. Se cotejaron los tres archivos instalados con el repositorio y se verificó que el servicio de conversación volviera a conectar con la Pico. Luna pasó los seis casos de texto del [ensayo de voz](experiments.md#tono-y-saludo-de-lux), Piper sintetizó el saludo y el usuario oyó la reproducción de prueba. Sigue pendiente un turno con el botón y el micrófono para valorar el tono con el historial real.
+Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con la carga del perfil personal opcional desde la configuración privada de la Pi. Se cotejaron los tres archivos instalados con el repositorio y se verificó que el servicio de conversación volviera a conectar con la Pico. Luna pasó los seis casos de texto del [ensayo de voz](experiments/conversation-tone.md), Piper sintetizó el saludo y el usuario oyó la reproducción de prueba. Sigue pendiente un turno con el botón y el micrófono para valorar el tono con el historial real.
 
 ## Capacidad disponible
 
@@ -27,7 +27,7 @@ Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con 
 
 | Ubicación | Uso |
 | --- | --- |
-| [Registro de experimentos](experiments.md) | Pruebas de banco, resultados y pasos para retomarlas, incluido Pico Clima y el prototipo Rust de voz. |
+| [Índice de experimentos](experiments.md) | Acceso a las fichas de banco, incluidas las de Pico Clima y el prototipo Rust de voz. |
 | `tools/voice-messenger/` | Aplicación Windows de notas de voz, con guía propia. |
 | `pico/deploy_pico.py` | Cargador puntual con copia de retorno y comprobación del firmware. |
 | [Inventario inicial](inventory.md) | Origen de la instalación y de los servicios antiguos. |
