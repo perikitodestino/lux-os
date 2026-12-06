@@ -14,6 +14,7 @@ Para recuperar las herramientas de Astro y React en esta misma Pi, consulta el [
 | Configuración de módulos | `~/.config/lux-os/config.toml` |
 | Whisper | `~/.local/share/lux-stt/whisper.cpp` y `models/ggml-base.bin` dentro de `lux-stt` |
 | Piper | `~/.local/share/lux-tts/venv` y `voices/` dentro de `lux-tts` |
+| Entorno del servicio de voz | `~/.local/share/lux-os/voice-env`, creado por `deploy/install-dependencies.sh` con `websockets` fijado en `deploy/voice-requirements.txt` |
 | Clave y selección opcional de modelo | `~/.config/lux-conversacion/openai.key` y `model` |
 | Diálogo y recuerdos | `~/.local/share/lux-conversacion/dialogo.sqlite3` |
 
@@ -40,7 +41,7 @@ Formatear la tarjeta de la Pi 5 deja el firmware de la Pico en su propia memoria
    ```sh
    cd ~/.local/share/lux-os
    bash deploy/install-dependencies.sh
-   python3 -m unittest discover -s tests -v
+   voice-env/bin/python -m unittest discover -s tests -v
    ```
 
 4. Restaura los datos que hayas guardado. Para una configuración nueva, copia el ejemplo y pon en `pico_port` el enlace que corresponda a tu Pico. Comprueba el nombre del micrófono con `arecord -l`. La instalación actual usa `plughw:CARD=Device,DEV=0`. La clave de OpenAI debe estar en `~/.config/lux-conversacion/openai.key` con modo `600`.
@@ -70,6 +71,6 @@ Formatear la tarjeta de la Pi 5 deja el firmware de la Pico en su propia memoria
    journalctl _SYSTEMD_USER_UNIT=lux-voice.service -b -n 40 --no-pager
    ```
 
-6. Cuando quieras usar la conversación, actívala en **Configuración → Conversación por botón**. Mantén pulsado el botón, espera el LED, habla y suelta. Para probar Piper con una frase propia, usa `python3 main.py --say "Lux listo"`.
+6. Elige el modo y activa la conversación desde **Configuración**. En pulsación mantenida, espera el LED, habla y suelta. En GPT-Live, una pulsación inicia la sesión y otra la cierra. Para probar Piper con una frase propia, usa `python3 main.py --say "Lux listo"`.
 
 Fuentes de los componentes externos. [Whisper.cpp](https://github.com/ggml-org/whisper.cpp/tree/96ec4d9823e9d0211944172da35f9f29134af990) · [Modelo Whisper](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin) · [Piper 1.9.0](https://pypi.org/project/piper-tts/1.9.0/) · [Voz de Lux](https://huggingface.co/rhasspy/piper-voices/tree/0e65c26a78e9a841beb05f417d0240aca74d38cb/es/es_ES/sharvard/medium)

@@ -25,11 +25,13 @@ export const PATCH: APIRoute = async ({ request, url }) => {
     return failure("Se esperaba un ajuste en JSON.", 415);
   }
   const change = await request.json().catch(() => null);
-  if (typeof change?.enabled !== "boolean") return failure("Envía un estado de conversación.", 400);
+  const enabled = typeof change?.enabled === "boolean" && change.mode === undefined;
+  const mode = (change?.mode === "classic" || change?.mode === "live") && change.enabled === undefined;
+  if (!enabled && !mode) return failure("Envía el encendido o el modo de conversación.", 400);
 
   try {
-    const state = await controlConversation(change.enabled);
-    if (state.enabled !== change.enabled || state.running !== state.enabled) {
+    const state = await controlConversation(enabled ? { enabled: change.enabled } : { mode: change.mode });
+    if ((enabled && (state.enabled !== change.enabled || state.running !== state.enabled)) || (mode && state.mode !== change.mode)) {
       return failure("El servicio todavía no está en el estado solicitado.", 503);
     }
     return Response.json(state, { headers });

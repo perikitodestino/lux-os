@@ -15,5 +15,6 @@ Busca una prueba por su nombre, componente o GPIO. Cada ficha empieza con su alc
 | Audio | [Voz de escritorio en Rust](experiments/rust-desktop-tts.md) | Rust, TTS, SSH, lux-dice, Windows | Envío de texto desde Windows para sintetizar en la Pi. |
 | Voz | [Conversación y activación por nombre](experiments/voice-wake-word.md) | wake word, activación por nombre, Lux, Whisper, ALSA, botón | Prototipo conversacional e intento de activación por nombre. |
 | Voz | [Tono y saludo de Lux](experiments/conversation-tone.md) | system prompt, Luna, Piper, tono, saludo, Lux, Luz, emojis, perfil | Pruebas de personalidad, perfil y respuesta oral. |
+| Voz | [GPT-Live 1.1](experiments/gpt-live-voice.md) | GPT-Live, voz a voz, GP14, WebSocket, PCM, Piper | Sesión de voz nativa y elección de modo. |
 | Cámara | [Cámara CSI](experiments/csi-camera.md) | CSI, cámara, foto, MJPEG, vídeo, pan/tilt | Captura de fotos y vista de cámara en el panel. |
 | Web | [Entorno web](experiments/astro-web-environment.md) | Astro, React, Node, SSR, panel | Ensayo temporal de compilación y respuesta local. |

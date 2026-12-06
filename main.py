@@ -9,7 +9,7 @@ import subprocess
 from threading import Event
 import tomllib
 
-from modules.conversation.preference import read_preference, write_preference
+from modules.conversation.preference import MODES, read_mode, read_preference, write_mode, write_preference
 
 
 DEFAULT_CONFIG = Path.home() / ".config/lux-os/config.toml"
@@ -20,24 +20,37 @@ def load_config(path):
         return tomllib.load(source)
 
 
+def conversation_enabled(config_path, settings):
+    preference = read_preference(config_path)
+    return settings.get("enabled", False) if preference is None else preference
+
+
 def control_conversation(config_path, settings, change):
     if change in {"status", "check"}:
-        preference = read_preference(config_path)
-        enabled = settings.get("enabled", False) if preference is None else preference
+        enabled = conversation_enabled(config_path, settings)
         if change == "check":
             raise SystemExit(0 if enabled else 1)
-        print(json.dumps({"enabled": enabled}))
+        print(json.dumps({"enabled": enabled, "mode": read_mode(config_path)}))
         return
 
     import fcntl
 
     with config_path.with_name("conversation-control.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        enabled = change == "on"
-        write_preference(config_path, enabled)
-        command = "start" if enabled else "stop"
-        subprocess.run(["systemctl", "--user", command, "lux-voice.service"], check=True, timeout=30)
-    print(json.dumps({"enabled": enabled}))
+        mode = read_mode(config_path)
+        if change in MODES:
+            enabled = conversation_enabled(config_path, settings)
+            if change != mode:
+                write_mode(config_path, change)
+                mode = change
+                if enabled:
+                    subprocess.run(["systemctl", "--user", "try-restart", "lux-voice.service"], check=True, timeout=30)
+        else:
+            enabled = change == "on"
+            write_preference(config_path, enabled)
+            command = "start" if enabled else "stop"
+            subprocess.run(["systemctl", "--user", command, "lux-voice.service"], check=True, timeout=30)
+    print(json.dumps({"enabled": enabled, "mode": mode}))
 
 
 def run_modules(selected, config):
@@ -77,7 +90,7 @@ def main():
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--list", action="store_true", help="Mostrar los módulos sin iniciarlos")
-    action.add_argument("--conversation", choices=("status", "check", "on", "off"), help="Consultar o cambiar la preferencia de voz")
+    action.add_argument("--conversation", choices=("status", "check", "on", "off", *MODES), help="Consultar o cambiar la preferencia de voz")
     action.add_argument("--module", action="append", metavar="NAME", help="Ejecutar solo los módulos elegidos")
     action.add_argument("--exclude-module", action="append", metavar="NAME", help="Omitir un módulo gestionado por otro servicio")
     action.add_argument("--say", metavar="TEXT", help="Decir una frase con Piper")
@@ -88,7 +101,7 @@ def main():
     modules = config.get("modules", {})
     conversation = modules.get("conversation")
     if args.conversation:
-        if conversation is None or (args.conversation in {"on", "off"} and args.config != DEFAULT_CONFIG):
+        if conversation is None or (args.conversation not in {"check", "status"} and args.config != DEFAULT_CONFIG):
             parser.error("El ajuste de voz requiere el módulo de conversación y la configuración instalada.")
         control_conversation(args.config, conversation, args.conversation)
         return
@@ -125,6 +138,8 @@ def main():
         name: config for name, config in modules.items()
         if name not in excluded and config.get("enabled", False)
     }
+    if "conversation" in selected and read_mode(args.config) == "live":
+        conversation["entrypoint"] = "modules.conversation.live:run"
     if not selected:
         logging.info("No hay módulos activos")
         return

@@ -9,15 +9,19 @@ LOG = logging.getLogger("lux.reproduccion")
 TTS = Path.home() / ".local/share/lux-tts"
 
 
-def speak(phrase, scratch, released_at=None, *, voice="es_ES-sharvard-medium", volume=0.60):
-    output = scratch / "respuesta.wav"
-    start = time.monotonic()
+def synthesize(phrase, output, *, voice="es_ES-sharvard-medium"):
     subprocess.run(
         [str(TTS / "venv/bin/python"), "-m", "piper", "--data-dir", str(TTS / "voices"),
          "-m", voice, "-f", str(output), "--", phrase],
         check=True, timeout=max(30, len(phrase) / 35), stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+
+
+def speak(phrase, scratch, released_at=None, *, voice="es_ES-sharvard-medium", volume=0.60):
+    output = scratch / "respuesta.wav"
+    start = time.monotonic()
+    synthesize(phrase, output, voice=voice)
     LOG.info("Piper generó el archivo en %.2f s", time.monotonic() - start)
     if released_at is not None:
         LOG.info("Reproducción a %.2f s desde la suelta", time.monotonic() - released_at)

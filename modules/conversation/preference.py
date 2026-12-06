@@ -1,6 +1,8 @@
 import os
 from tempfile import NamedTemporaryFile
 
+MODES = ("classic", "live")
+
 
 def read_preference(config_path):
     try:
@@ -13,10 +15,29 @@ def read_preference(config_path):
 
 
 def write_preference(config_path, enabled):
-    path = config_path.with_name("conversation-enabled")
+    write_setting(config_path.with_name("conversation-enabled"), "on" if enabled else "off")
+
+
+def read_mode(config_path):
+    try:
+        mode = config_path.with_name("conversation-mode").read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return "classic"
+    if mode not in MODES:
+        raise ValueError("El modo de conversación debe ser classic o live.")
+    return mode
+
+
+def write_mode(config_path, mode):
+    if mode not in MODES:
+        raise ValueError("Modo de conversación desconocido.")
+    write_setting(config_path.with_name("conversation-mode"), mode)
+
+
+def write_setting(path, value):
     with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as pending:
         try:
-            pending.write("on\n" if enabled else "off\n")
+            pending.write(value + "\n")
             pending.close()
             os.replace(pending.name, path)
         finally:

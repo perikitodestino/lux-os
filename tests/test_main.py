@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from main import control_conversation, main, run_modules
-from modules.conversation.preference import read_preference, write_preference
+from modules.conversation.preference import read_mode, read_preference, write_mode, write_preference
 
 
 class ModuleTests(unittest.TestCase):
@@ -72,6 +72,12 @@ class ConversationPreferenceTests(unittest.TestCase):
             self.launch("--module", "conversation")
             self.assertEqual(set(run.call_args.args[0]), {"conversation"})
 
+    def test_explicit_voice_launch_uses_the_selected_live_entrypoint(self):
+        write_mode(self.config, "live")
+        with patch("main.run_modules") as run:
+            self.launch("--module", "conversation")
+            self.assertEqual(run.call_args.args[0]["conversation"]["entrypoint"], "modules.conversation.live:run")
+
     @unittest.skipUnless(os.name == "posix", "systemd control runs on the Pi")
     def test_voice_changes_use_only_the_voice_service_and_save_before_stopping(self):
         with patch("main.subprocess.run") as systemctl, patch("sys.stdout", new_callable=io.StringIO):
@@ -84,3 +90,12 @@ class ConversationPreferenceTests(unittest.TestCase):
                 control_conversation(self.config, {}, "off")
             self.assertFalse(read_preference(self.config))
             self.assertEqual(systemctl.call_args.args[0], ["systemctl", "--user", "stop", "lux-voice.service"])
+
+    @unittest.skipUnless(os.name == "posix", "systemd control runs on the Pi")
+    def test_changing_mode_while_off_leaves_voice_off(self):
+        write_preference(self.config, False)
+        with patch("main.subprocess.run") as systemctl, patch("sys.stdout", new_callable=io.StringIO):
+            control_conversation(self.config, {}, "live")
+            self.assertEqual(read_mode(self.config), "live")
+            self.assertFalse(read_preference(self.config))
+            systemctl.assert_not_called()

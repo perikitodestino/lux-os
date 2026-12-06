@@ -17,6 +17,8 @@ Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con 
 
 La conversación por botón se controla desde **Configuración** y tiene su propia unidad, `lux-voice.service`. Se desplegó con la preferencia apagada. La API devolvió `enabled=false` y `running=false`, incluso después de intentar arrancar la unidad desde systemd. En el navegador se comprobó que la página muestra el estado guardado y que el interruptor envía el estado contrario con una respuesta simulada. La prueba de encendido con el hardware queda para cuando el usuario elija activarlo.
 
+Configuración incorpora GPT-Live 1.1. Se comprobó el ciclo de una sesión de audio sintético de la Pi a OpenAI y se guardó GPT-Live como modo en el navegador. La preferencia de encendido sigue apagada. La conversación con el botón físico y el audio USB queda pendiente del usuario. [Ensayo GPT-Live](experiments/gpt-live-voice.md)
+
 ## Capacidad disponible
 
 - **Conversación con pulsación mantenida.** La Pico informa GP14 por USB. La Pi concede el LED verde de GP15 al iniciar la captura. Al soltar, encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan.

@@ -8,7 +8,7 @@ La portada consulta `/api/status` cada tres segundos. La detección CSI enumera 
 
 La sección Audio ajusta el volumen de salida (0–100 %) y el silencio de esa misma tarjeta a través de PipeWire. El ajuste se aplica a lo que salga por sus altavoces.
 
-En Configuración, **Conversación por botón** controla `lux-voice.service`. La preferencia queda guardada en la Pi para los siguientes arranques.
+En Configuración, **Conversación** controla `lux-voice.service` y **Modo de voz** elige pulsación mantenida o GPT-Live 1.1. Los dos ajustes quedan guardados por separado en la Pi.
 
 Desde esta carpeta:
 

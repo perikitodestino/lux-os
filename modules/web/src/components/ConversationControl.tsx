@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Speech } from "lucide-react";
 
-import type { ConversationStatus } from "../lib/conversation";
+import type { ConversationChange, ConversationMode, ConversationStatus } from "../lib/conversation";
 
 const endpoint = "/api/settings/conversation";
 
@@ -28,14 +28,14 @@ export default function ConversationControl() {
     return () => controller.abort();
   }, [refresh]);
 
-  async function toggle(enabled: boolean) {
+  async function update(change: ConversationChange) {
     setBusy(true);
     setError("");
     try {
       const response = await fetch(endpoint, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ enabled }),
+        body: JSON.stringify(change),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
@@ -58,14 +58,14 @@ export default function ConversationControl() {
         <div className="audio-title">
           <span className="card-icon"><Speech size={28} aria-hidden="true" /></span>
           <div>
-            <h2 id="conversation-title">Conversación por botón</h2>
+            <h2 id="conversation-title">Conversación</h2>
             <p id="conversation-state" role="status">{stateLabel}</p>
           </div>
         </div>
         {status ? (
           <button type="button" className="settings-switch" role="switch" aria-checked={status.enabled}
             aria-labelledby="conversation-title" aria-describedby="conversation-state" disabled={busy}
-            onClick={() => void toggle(!status.enabled)}>
+            onClick={() => void update({ enabled: !status.enabled })}>
             <span aria-hidden="true" />
           </button>
         ) : !busy && (
@@ -74,6 +74,17 @@ export default function ConversationControl() {
           </button>
         )}
       </div>
+      {status && (
+        <div className="voice-mode">
+          <label htmlFor="voice-mode">Modo de voz</label>
+          <select id="voice-mode" value={status.mode} disabled={busy}
+            onChange={(event) => void update({ mode: event.currentTarget.value as ConversationMode })}>
+            <option value="classic">Pulsación mantenida</option>
+            <option value="live">GPT-Live 1.1</option>
+          </select>
+          <p>{status.mode === "live" ? "Pulsa una vez para hablar y otra para cerrar la conversación." : "Mantén pulsado para hablar y suelta para oír la respuesta."}</p>
+        </div>
+      )}
       {error && <p role="alert" className="settings-error">{error}</p>}
     </section>
   );

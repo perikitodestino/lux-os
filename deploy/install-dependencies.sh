@@ -37,6 +37,8 @@ verify_download "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-
 
 python3 -m venv "$root/lux-tts/venv"
 "$root/lux-tts/venv/bin/python" -m pip install -r "$files/piper-requirements.txt"
+python3 -m venv --system-site-packages "$files/../voice-env"
+"$files/../voice-env/bin/python" -m pip install -r "$files/voice-requirements.txt"
 voice_url="https://huggingface.co/rhasspy/piper-voices/resolve/$voice_revision/es/es_ES/sharvard/medium"
 verify_download "$voice_url/es_ES-sharvard-medium.onnx" \
     "$voice/es_ES-sharvard-medium.onnx" 234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b78c1b62d8608c528a54
