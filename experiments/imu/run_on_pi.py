@@ -29,7 +29,7 @@ def decode(line):
             }
 
 
-def collect(device, source, output):
+def collect(device, source, output, gyro_bias):
     stage = output.with_suffix(".tmp")
     try:
         device.write(b"\x03\x03")
@@ -47,6 +47,10 @@ def collect(device, source, output):
                 raise RuntimeError(f"The Pico stopped the IMU experiment: {line!r}")
             report = decode(line)
             if report is not None:
+                if report["state"] == "live":
+                    report["rotation"] = [
+                        value - bias for value, bias in zip(report["rotation"], gyro_bias)
+                    ]
                 report["timestamp"] = time.time_ns() // 1_000_000
                 stage.write_text(json.dumps(report), encoding="utf-8")
                 stage.replace(output)
@@ -65,13 +69,17 @@ def stop(_signum, _frame):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port")
+    parser.add_argument(
+        "--gyro-bias", nargs=3, type=float, default=(0.0, 0.0, 0.0),
+        metavar=("X", "Y", "Z"), help="Stationary gyro means to subtract, in degrees per second.",
+    )
     args = parser.parse_args()
     source = Path(__file__).with_name("read_imu.py").read_bytes()
     output = Path(os.environ["RUNTIME_DIRECTORY"]) / "latest.json"
     signal.signal(signal.SIGTERM, stop)
     try:
         with serial.Serial(args.port, 115200, timeout=1, write_timeout=3, exclusive=True) as device:
-            collect(device, source, output)
+            collect(device, source, output, args.gyro_bias)
     except KeyboardInterrupt:
         pass
 
