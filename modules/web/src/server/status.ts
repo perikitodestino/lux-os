@@ -4,6 +4,7 @@ import { promisify } from "node:util";
 
 import { unknownStatus, type AudioPort, type HardwareStatus, type Jack, type Presence } from "../lib/status";
 import { findAudioCardIndex, readPipeWireCard, type Route } from "./audio-hardware";
+import { getCameraPresence } from "./camera";
 
 const exec = promisify(execFile);
 const commandOptions = {
@@ -11,19 +12,6 @@ const commandOptions = {
   maxBuffer: 2 * 1024 * 1024,
   env: { ...process.env, LC_ALL: "C" },
 };
-
-async function probeCamera(): Promise<Presence> {
-  try {
-    const { stdout, stderr } = await exec("rpicam-hello", ["--list-cameras"], commandOptions);
-    const list = stdout + stderr;
-    if (/^\s*\d+\s*:\s*\S+/m.test(list)) return "available";
-    if (/no cameras? available/i.test(list)) return "missing";
-  } catch (error) {
-    const result = error as { stdout?: string; stderr?: string };
-    if (/no cameras? available/i.test((result.stdout ?? "") + (result.stderr ?? ""))) return "missing";
-  }
-  return "unknown";
-}
 
 function jackState(routes: Route[], profile: number, direction: string): Jack {
   const matching = routes.filter((route) =>
@@ -92,8 +80,9 @@ async function probeConversation(): Promise<HardwareStatus["conversation"]> {
 }
 
 async function readStatus(): Promise<HardwareStatus> {
-  const [camera, audio, pico, conversation] = await Promise.all([
-    probeCamera(), probeAudio(), probePico(), probeConversation(),
+  const camera = getCameraPresence();
+  const [audio, pico, conversation] = await Promise.all([
+    probeAudio(), probePico(), probeConversation(),
   ]);
   return { camera, ...audio, pico, conversation };
 }

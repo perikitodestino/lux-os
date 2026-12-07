@@ -39,6 +39,10 @@ El panel Audio refleja el volumen y silencio de la salida USB al cambiar desde o
 
 El deslizador de volumen sigue disponible mientras se guarda un ajuste. Las lecturas externas esperan hasta soltar el control y una respuesta atrasada conserva el valor más reciente elegido por el usuario. En Playwright se reprodujo el bloqueo anterior y se comprobó la corrección en el panel desplegado con respuestas demoradas simuladas, además de teclado y silencio.
 
+## Detección de cámara · 7 de diciembre de 2026
+
+Con la cámara CSI desconectada, `rpicam-hello --list-cameras` seguía enumerando el OV5647 y el directo devolvía 503. La portada ahora pide un fotograma antes de habilitar la cámara. Se comprobó en la Pi que la API devuelve `unavailable` y la tarjeta muestra **Sin señal** deshabilitada. El caso con un fotograma válido y el caso de sensor sin enumerar se probaron con comandos simulados. [Ficha de cámara](experiments/csi-camera.md)
+
 ## Capacidad disponible
 
 - **Conversación con pulsación mantenida.** Al terminar la captura, la Pi encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan. Si se habilita el pulsador físico en el firmware, la Pico informa GP14 por USB y la Pi concede el LED verde de GP15 al iniciar la captura.

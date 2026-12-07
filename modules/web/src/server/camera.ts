@@ -1,5 +1,8 @@
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { Buffer } from "node:buffer";
+import { promisify } from "node:util";
+
+import type { CameraPresence, Presence } from "../lib/status";
 
 type Frame = Buffer;
 type Listener = { frame: (frame: Frame) => void; close: () => void };
@@ -8,6 +11,33 @@ const startMarker = Buffer.from([255, 216]);
 const endMarker = Buffer.from([255, 217]);
 const maxFrameBytes = 2 * 1024 * 1024;
 const headers = { "Cache-Control": "no-store" };
+const exec = promisify(execFile);
+const cameraCheckInterval = 15_000;
+let cameraPresence: CameraPresence = "unknown";
+let cameraCheckedUntil = 0;
+let checkingCamera: Promise<void> | undefined;
+
+function rememberCamera(state: CameraPresence) {
+  cameraPresence = state;
+  cameraCheckedUntil = Date.now() + cameraCheckInterval;
+}
+
+async function listCamera(): Promise<Presence> {
+  try {
+    const { stdout, stderr } = await exec("rpicam-hello", ["--list-cameras"], {
+      timeout: 1800,
+      maxBuffer: 2 * 1024 * 1024,
+      env: { ...process.env, LC_ALL: "C" },
+    });
+    const list = stdout + stderr;
+    if (/^\s*\d+\s*:\s*\S+/m.test(list)) return "available";
+    if (/no cameras? available/i.test(list)) return "missing";
+  } catch (error) {
+    const result = error as { stdout?: string; stderr?: string };
+    if (/no cameras? available/i.test((result.stdout ?? "") + (result.stderr ?? ""))) return "missing";
+  }
+  return "unknown";
+}
 
 class CameraSession {
   private readonly child = spawn("rpicam-vid", [
@@ -22,12 +52,16 @@ class CameraSession {
   private stderr = "";
   private idleTimer?: ReturnType<typeof setTimeout>;
   private killTimer?: ReturnType<typeof setTimeout>;
-  private watchdog = setTimeout(() => this.stop(), 6000);
+  private watchdog = setTimeout(() => {
+    rememberCamera("unavailable");
+    this.stop();
+  }, 6000);
   closing = false;
   readonly closed = new Promise<void>((resolve) => {
     this.child.once("close", (code) => {
-      if (code !== 0 && !this.closing) {
-        console.error("rpicam-vid dejó de funcionar", code, this.stderr);
+      if (!this.closing) {
+        rememberCamera("unavailable");
+        if (code !== 0) console.error("rpicam-vid dejó de funcionar", code, this.stderr);
       }
       this.closing = true;
       clearTimeout(this.idleTimer);
@@ -71,6 +105,7 @@ class CameraSession {
       }
       this.lastFrame = this.buffer.subarray(start, end + endMarker.length);
       this.buffer = this.buffer.subarray(end + endMarker.length);
+      rememberCamera("available");
       this.watchdog.refresh();
       for (const listener of this.listeners) listener.frame(this.lastFrame);
     }
@@ -114,6 +149,26 @@ async function getCamera(signal: AbortSignal) {
   const camera = session ??= new CameraSession();
   const frame = await camera.ready(signal);
   if (frame && !signal.aborted && !camera.closing) return { camera, frame };
+  if (!signal.aborted && session === camera) rememberCamera("unavailable");
+}
+
+async function checkCamera() {
+  const state = await listCamera();
+  if (state !== "available" && (!session || session.closing)) {
+    rememberCamera(state);
+    return;
+  }
+  const frame = await getCamera(AbortSignal.timeout(8000));
+  if (!frame) rememberCamera("unavailable");
+}
+
+export function getCameraPresence(): CameraPresence {
+  if (!checkingCamera && Date.now() >= cameraCheckedUntil) {
+    checkingCamera = checkCamera()
+      .catch(() => rememberCamera("unknown"))
+      .finally(() => { checkingCamera = undefined; });
+  }
+  return cameraPresence;
 }
 
 function unavailable() {

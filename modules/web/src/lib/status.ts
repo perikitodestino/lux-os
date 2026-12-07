@@ -1,4 +1,5 @@
 export type Presence = "available" | "missing" | "unknown";
+export type CameraPresence = Presence | "unavailable";
 export type Jack = "plugged" | "unplugged" | "unknown";
 
 export interface AudioPort {
@@ -7,7 +8,7 @@ export interface AudioPort {
 }
 
 export interface HardwareStatus {
-  camera: Presence;
+  camera: CameraPresence;
   microphone: AudioPort;
   speaker: AudioPort;
   pico: Presence;
