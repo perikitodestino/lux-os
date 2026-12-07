@@ -1,0 +1,105 @@
+---
+import Shell from "../layouts/Shell.astro";
+
+const axes = ["X", "Y", "Z"];
+const groups = [
+  { title: "Aceleración", unit: "g", key: "acceleration", digits: 3 },
+  { title: "Velocidad angular", unit: "°/s", key: "rotation", digits: 2 },
+];
+---
+
+<Shell title="Sensores">
+  <a class="back-link" href="/">Volver a módulos</a>
+  <h1>Sensores</h1>
+  <section class="imu" aria-labelledby="imu-title">
+    <header>
+      <div>
+        <h2 id="imu-title">IMU</h2>
+        <p>MPU-6050</p>
+      </div>
+      <p class="imu-status" id="imu-status" role="status">Conectando…</p>
+    </header>
+    <div class="imu-groups">
+      {groups.map(({ title, unit, key, digits }) => (
+        <div class="imu-group">
+          <h3>{title} <span>({unit})</span></h3>
+          <dl>
+            {axes.map((axis, index) => (
+              <div>
+                <dt>{axis}</dt>
+                <dd data-channel={key} data-axis={index} data-digits={digits}>—</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  </section>
+</Shell>
+
+<script>
+  const status = document.querySelector("#imu-status");
+  const cells = document.querySelectorAll<HTMLElement>("[data-channel]");
+  const labels: Record<string, string> = {
+    live: "En directo",
+    missing: "IMU sin respuesta por I²C",
+    identity: "Identificación de sensor inesperada",
+    offline: "Sin lecturas recientes",
+  };
+  const formatters = [2, 3].map((digits) => new Intl.NumberFormat("es", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }));
+
+  function show(sample: { state: string; acceleration?: number[]; rotation?: number[] }) {
+    const label = labels[sample.state] ?? labels.offline;
+    if (status && status.textContent !== label) {
+      status.textContent = label;
+      status.setAttribute("data-live", String(sample.state === "live"));
+    }
+    for (const cell of cells) {
+      const values = cell.dataset.channel === "acceleration" ? sample.acceleration : sample.rotation;
+      const value = values?.[Number(cell.dataset.axis)];
+      const digits = Number(cell.dataset.digits);
+      cell.textContent = typeof value === "number" ? formatters[digits - 2].format(value) : "—";
+    }
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch("/api/sensors/imu", {
+        cache: "no-store", signal: AbortSignal.timeout(2000),
+      });
+      if (!response.ok) throw new Error("IMU unavailable");
+      show(await response.json());
+    } catch {
+      show({ state: "offline" });
+    } finally {
+      setTimeout(refresh, 200);
+    }
+  }
+
+  void refresh();
+</script>
+
+<style>
+  .imu {
+    max-width: 860px;
+    padding: clamp(18px, 3vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #141d25;
+  }
+  header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+  h2 { margin: 0 0 6px; font-size: 1.8rem; }
+  p, h3 span { color: var(--muted); font-weight: normal; }
+  p { margin: 0; }
+  .imu-status { text-align: right; }
+  .imu-status[data-live="true"] { color: var(--accent); }
+  .imu-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 18px; margin-top: 24px; }
+  .imu-group { border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  h3 { margin: 0 0 14px; }
+  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 4px 0 0; font-size: clamp(1.05rem, 3vw, 1.6rem); font-variant-numeric: tabular-nums; }
+</style>

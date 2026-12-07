@@ -55,7 +55,7 @@ export default function Dashboard({ initialStatus }: { initialStatus: HardwareSt
       id: "audio", title: "Audio", description: "Estado y volumen de la tarjeta de sonido de Lux.", href: "/audio/",
       details: [describeAudio("Micrófono", hardware.microphone), describeAudio("Altavoces", hardware.speaker)],
     },
-    { id: "sensors", title: "Sensores", description: "Lecturas de los sensores conectados." },
+    { id: "sensors", title: "Sensores", description: "Lecturas de los sensores conectados.", href: "/sensors/" },
     { id: "drive", title: "Movimiento", description: "Controles de conducción y motores." },
     { id: "voice", title: "Conversación", description: "Habla con Lux desde el panel.", href: "/conversation/" },
     { id: "settings", title: "Configuración", description: "Enciende la conversación y elige su modo de voz.", href: "/settings/" },

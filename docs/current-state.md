@@ -23,13 +23,17 @@ La conversación por botón se controla desde **Configuración** y tiene su prop
 
 Configuración incorpora GPT-Live 1.1. Se comprobó una sesión de audio sintético y el usuario confirmó la conversación y el cierre con el botón y el audio USB. Después de esa prueba el servicio estaba apagado. Se ajustó la pista de GPT-Live a `0.75` y los avisos de Piper conservan `0.60`. [Ensayo GPT-Live](experiments/gpt-live-voice.md)
 
+## Ensayo de IMU · 7 de diciembre de 2026
+
+La sección **Sensores → IMU** está desplegada en la Pi. Se comprobó el enlace desde la portada y la respuesta sin muestras de la API. El ensayo usa el USB de la Pico y ejecuta el lector del MPU-6050 en RAM. La [ficha de la IMU](experiments/imu-mpu6050.md) recoge el cableado, el arranque y el estado de la prueba física.
+
 ## Capacidad disponible
 
 - **Conversación con pulsación mantenida.** La Pico informa GP14 por USB. La Pi concede el LED verde de GP15 al iniciar la captura. Al soltar, encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan.
 - **Memoria de Lux.** `modules/conversation/dialogue.py` compone el prompt con identidad, información del robot, recuerdos y diálogo. Usa SQLite con FTS5, ocho turnos recientes, fragmentos anteriores y comandos explícitos para guardar, recuperar, corregir u olvidar. El modo pez conserva un contexto breve en RAM. La memoria de Lux vive en la Pi y la memoria de trabajo de Codex está en Engram en Windows.
 - **Cámara.** La tarjeta se habilita según la detección de CSI. La vista pide un flujo MJPEG a demanda y permite descargar una foto. El usuario recibió y vio una foto de prueba. Movimiento y reconocimiento facial figuran desactivados.
 - **Audio.** La sección Audio expone volumen y silencio de la salida USB. `tools/voice-messenger/` envía una grabación WAV del micrófono del PC por SSH para reproducirla en Lux. Su alcance es el de una nota de voz.
-- **Funciones en espera.** Sensores y tracción tienen espacio para integrarse. El sistema todavía se está usando sobre la mesa.
+- **Funciones en espera.** La tracción sigue pendiente de integración. El sistema todavía se está usando sobre la mesa.
 
 ## Herramientas y referencias
 
