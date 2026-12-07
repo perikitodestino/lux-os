@@ -2,6 +2,8 @@
 
 La Pi usa el micrófono y los altavoces de la tarjeta USB. Se puede hablar desde el panel con la Pico desconectada. Si se usa el pulsador físico, la Pico WH se conecta a lux.local por USB, el botón va de GP14 a GND y el LED verde va de GP15 a GND con su resistencia en serie.
 
+El pulsador físico está desactivado en el firmware instalado. GP14 queda como entrada sin resistencia interna. Para volver a usarlo, cambia `BUTTON_ENABLED` a `True` en `pico/main.py` y vuelve a instalar el archivo en la Pico.
+
 ## En la Pi
 
 **Configuración → Conversación** controla `lux-voice.service`. Los archivos `~/.config/lux-os/conversation-enabled` y `conversation-mode` guardan el encendido y el modo por separado. Sin ajustes guardados se usa `enabled` de `config.toml` y el modo de pulsación mantenida. Si la voz está apagada, cambiar el modo solo guarda la elección. Si está funcionando, cambiar el modo reinicia esa unidad y cierra cualquier turno abierto.

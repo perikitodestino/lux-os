@@ -3,11 +3,13 @@ from time import ticks_ms, ticks_diff, sleep_ms
 import select
 import sys
 
-button = Pin(14, Pin.IN, Pin.PULL_UP)
+BUTTON_ENABLED = False
+
+button = Pin(14, Pin.IN, Pin.PULL_UP if BUTTON_ENABLED else None)
 led = Pin(15, Pin.OUT, value=0)
 poll = select.poll()
 poll.register(sys.stdin, select.POLLIN)
-raw = pressed = button.value() == 0
+raw = pressed = BUTTON_ENABLED and button.value() == 0
 changed = ticks_ms()
 last_report = ticks_ms() - 300
 last_grant = ticks_ms() - 2000
@@ -16,7 +18,7 @@ line = ""
 
 while True:
     now = ticks_ms()
-    sample = button.value() == 0
+    sample = BUTTON_ENABLED and button.value() == 0
     if sample != raw:
         raw = sample
         changed = now

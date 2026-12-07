@@ -19,6 +19,8 @@ El primer ensayo real de pulsación mantenida transcribió y obtuvo la respuesta
 
 El panel desplegado admite grabación clásica sin mantener pulsado. Se comprobó en navegador con ratón y entrada táctil emulada, con el servicio de voz simulado para las pruebas de grabación. Soltar después del gesto conserva la captura. El panel mantiene la conexión hasta enviar o cancelar el turno.
 
+El pulsador físico se dejó desactivado en la Pico. GP14 queda como entrada sin resistencia interna y la voz se usa desde el panel.
+
 ## Voz · 6 de diciembre de 2026
 
 Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con la carga del perfil personal opcional desde la configuración privada de la Pi. Se cotejaron los tres archivos instalados con el repositorio y se verificó que el servicio de conversación volviera a conectar con la Pico. Luna pasó los seis casos de texto del [ensayo de voz](experiments/conversation-tone.md), Piper sintetizó el saludo y el usuario oyó la reproducción de prueba. Sigue pendiente un turno con el botón y el micrófono para valorar el tono con el historial real.
@@ -33,7 +35,7 @@ La sección **Sensores → IMU** está desplegada en la Pi. La prueba básica ve
 
 ## Capacidad disponible
 
-- **Conversación con pulsación mantenida.** La Pico informa GP14 por USB. La Pi concede el LED verde de GP15 al iniciar la captura. Al soltar, encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan.
+- **Conversación con pulsación mantenida.** Al terminar la captura, la Pi encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan. Si se habilita el pulsador físico en el firmware, la Pico informa GP14 por USB y la Pi concede el LED verde de GP15 al iniciar la captura.
 - **Memoria de Lux.** `modules/conversation/dialogue.py` compone el prompt con identidad, información del robot, recuerdos y diálogo. Usa SQLite con FTS5, ocho turnos recientes, fragmentos anteriores y comandos explícitos para guardar, recuperar, corregir u olvidar. El modo pez conserva un contexto breve en RAM. La memoria de Lux vive en la Pi y la memoria de trabajo de Codex está en Engram en Windows.
 - **Cámara.** La tarjeta se habilita según la detección de CSI. La vista pide un flujo MJPEG a demanda y permite descargar una foto. El usuario recibió y vio una foto de prueba. Movimiento y reconocimiento facial figuran desactivados.
 - **Audio.** La sección Audio expone volumen y silencio de la salida USB. `tools/voice-messenger/` envía una grabación WAV del micrófono del PC por SSH para reproducirla en Lux. Su alcance es el de una nota de voz.
