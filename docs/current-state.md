@@ -35,7 +35,7 @@ La sección **Sensores → IMU** está desplegada en la Pi. La prueba básica ve
 
 ## Mando de audio · 7 de diciembre de 2026
 
-El panel Audio refleja el volumen y silencio de la salida USB al cambiar desde otro control. El encoder HW-040 está activo como [ensayo en RAM](experiments/rotary-audio.md). Se verificaron ambos sentidos y el silencio, y el usuario decide cuándo cerrar el ensayo.
+El panel Audio refleja el volumen y silencio de la salida USB al cambiar desde otro control. El usuario validó y dio por terminado el [ensayo en RAM del encoder HW-040](experiments/rotary-audio.md). Se detuvo el lector temporal, la Pico recuperó su programa habitual y la voz quedó activa en modo clásico.
 
 ## Capacidad disponible
 
