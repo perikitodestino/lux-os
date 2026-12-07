@@ -12,10 +12,11 @@ export default function VolumeControl() {
   const [error, setError] = useState("");
   const pending = useRef(false);
   const editing = useRef(false);
+  const dragPointer = useRef<number | null>(null);
   const revision = useRef(0);
 
   const request = useCallback(async (change?: Change, signal?: AbortSignal) => {
-    revision.current++;
+    const version = ++revision.current;
     pending.current = true;
     setBusy(true);
     setError("");
@@ -27,14 +28,17 @@ export default function VolumeControl() {
       } : { cache: "no-store", signal });
       if (!response.ok) throw new Error();
       const state: Output = await response.json();
-      editing.current = false;
       setOutput(state);
-      setDraft(Math.min(state.volume, 100));
+      if (version === revision.current) {
+        editing.current = false;
+        if (dragPointer.current === null) setDraft(Math.min(state.volume, 100));
+      }
     } catch {
       if (!signal?.aborted) {
-        editing.current = false;
-        setOutput(null);
-        setError("No se pudo acceder a la salida de audio. Comprueba el adaptador USB de Lux.");
+        if (version === revision.current) editing.current = false;
+        if (!change) setOutput(null);
+        setError(change ? "No se pudo aplicar el ajuste de audio."
+          : "No se pudo acceder a la salida de audio. Comprueba el adaptador USB de Lux.");
       }
     } finally {
       if (!signal?.aborted) {
@@ -51,7 +55,7 @@ export default function VolumeControl() {
     async function refresh() {
       const version = revision.current;
       try {
-        if (pending.current || editing.current || document.hidden) return;
+        if (pending.current || editing.current || dragPointer.current !== null || document.hidden) return;
         const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
         if (!response.ok) return;
         const state: Output = await response.json();
@@ -66,16 +70,34 @@ export default function VolumeControl() {
       }
     }
 
+    function releasePointer(event: PointerEvent) {
+      if (event.pointerId === dragPointer.current) dragPointer.current = null;
+    }
+
+    function releaseOnBlur() {
+      dragPointer.current = null;
+    }
+
+    window.addEventListener("pointerup", releasePointer);
+    window.addEventListener("pointercancel", releasePointer);
+    window.addEventListener("blur", releaseOnBlur);
     void request(undefined, controller.signal);
     timer = setTimeout(refresh, 800);
     return () => {
       controller.abort();
       clearTimeout(timer);
+      window.removeEventListener("pointerup", releasePointer);
+      window.removeEventListener("pointercancel", releasePointer);
+      window.removeEventListener("blur", releaseOnBlur);
     };
   }, [request]);
 
   useEffect(() => {
-    if (busy || !output || draft === Math.min(output.volume, 100)) return;
+    if (busy || !output || !editing.current) return;
+    if (draft === Math.min(output.volume, 100)) {
+      editing.current = false;
+      return;
+    }
     const timer = setTimeout(() => void request({ volume: draft }), 250);
     return () => clearTimeout(timer);
   }, [busy, draft, output, request]);
@@ -98,12 +120,15 @@ export default function VolumeControl() {
             max="100"
             step="1"
             value={draft}
-            disabled={busy}
-            onChange={(event) => {
-              const value = event.currentTarget.valueAsNumber;
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return;
+              dragPointer.current = event.pointerId;
               revision.current++;
-              editing.current = value !== Math.min(output.volume, 100);
-              setDraft(value);
+            }}
+            onChange={(event) => {
+              revision.current++;
+              editing.current = true;
+              setDraft(event.currentTarget.valueAsNumber);
             }}
           />
           <button type="button" className="camera-button" disabled={busy || draft !== Math.min(output.volume, 100)}
@@ -117,6 +142,7 @@ export default function VolumeControl() {
           <button type="button" className="camera-button" onClick={() => void request()}>Reintentar</button>
         </>
       )}
+      {output && error && <p className="settings-error" role="alert">{error}</p>}
     </section>
   );
 }

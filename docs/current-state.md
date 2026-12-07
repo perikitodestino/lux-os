@@ -37,6 +37,8 @@ La sección **Sensores → IMU** está desplegada en la Pi. La prueba básica ve
 
 El panel Audio refleja el volumen y silencio de la salida USB al cambiar desde otro control. El usuario validó y dio por terminado el [ensayo en RAM del encoder HW-040](experiments/rotary-audio.md). Se detuvo el lector temporal, la Pico recuperó su programa habitual y la voz quedó activa en modo clásico.
 
+El deslizador de volumen sigue disponible mientras se guarda un ajuste. Las lecturas externas esperan hasta soltar el control y una respuesta atrasada conserva el valor más reciente elegido por el usuario. En Playwright se reprodujo el bloqueo anterior y se comprobó la corrección en el panel desplegado con respuestas demoradas simuladas, además de teclado y silencio.
+
 ## Capacidad disponible
 
 - **Conversación con pulsación mantenida.** Al terminar la captura, la Pi encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan. Si se habilita el pulsador físico en el firmware, la Pico informa GP14 por USB y la Pi concede el LED verde de GP15 al iniciar la captura.
