@@ -17,6 +17,8 @@ La tarjeta **Conversación** admite pulsación mantenida y GPT-Live desde el nav
 
 El primer ensayo real de pulsación mantenida transcribió y obtuvo la respuesta del modelo, pero falló al pasar el ajuste `live_volume` a Piper. Se desplegó la corrección que selecciona las opciones de Piper y pasaron 18 pruebas de Python en la Pi. Un turno con entrada sintética y respuesta de control completó Whisper, Piper y PipeWire. El servicio quedó listo en el modo clásico que estaba seleccionado. Queda repetir un turno con el micrófono real después del arreglo. [Guía de conversación](conversation-usage.md)
 
+El panel desplegado admite grabación clásica sin mantener pulsado. Se comprobó en navegador con ratón y entrada táctil emulada, con el servicio de voz simulado para las pruebas de grabación. Soltar después del gesto conserva la captura. El panel mantiene la conexión hasta enviar o cancelar el turno.
+
 ## Voz · 6 de diciembre de 2026
 
 Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con la carga del perfil personal opcional desde la configuración privada de la Pi. Se cotejaron los tres archivos instalados con el repositorio y se verificó que el servicio de conversación volviera a conectar con la Pico. Luna pasó los seis casos de texto del [ensayo de voz](experiments/conversation-tone.md), Piper sintetizó el saludo y el usuario oyó la reproducción de prueba. Sigue pendiente un turno con el botón y el micrófono para valorar el tono con el historial real.
