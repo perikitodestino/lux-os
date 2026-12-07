@@ -7,7 +7,7 @@ import time
 import wave
 
 from modules.listening.audio import Capture, has_voice, transcribe
-from modules.playback.audio import speak
+from modules.playback.audio import speak, speech_options
 
 from .dialogue import Dialogue
 from .input import run_input
@@ -19,7 +19,7 @@ LOG = logging.getLogger("lux.conversacion")
 class TurnWorker:
     def __init__(self, audio_settings, whisper_threads, stop):
         self.dialogue = None
-        self.audio_settings = audio_settings
+        self.audio_settings = speech_options(audio_settings)
         self.whisper_threads = whisper_threads
         self.stop = stop
 

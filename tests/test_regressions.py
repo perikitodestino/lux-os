@@ -2,17 +2,36 @@ from concurrent.futures import Future
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import wave
 
 from modules.conversation.dialogue import Dialogue
-from modules.conversation.service import ButtonController
+from modules.conversation.service import ButtonController, TurnWorker
 from modules.listening.audio import Capture
 
 
 class Tests(unittest.TestCase):
+    def test_classic_turn_passes_only_piper_options_to_speech(self):
+        clip = Mock(path=Path("micro.wav"))
+        worker = TurnWorker({"voice": "test-voice", "volume": 0.6, "live_volume": 0.75}, 4, Event())
+        worker.dialogue = Mock()
+        worker.dialogue.reply.return_value = "Respuesta de control."
+
+        with (
+            patch("modules.conversation.service.has_voice", return_value=True),
+            patch("modules.conversation.service.transcribe", return_value="Prueba"),
+            patch("modules.playback.audio.synthesize") as synthesize,
+            patch("modules.playback.audio.play") as play,
+        ):
+            worker(clip, 42)
+
+        synthesize.assert_called_once_with("Respuesta de control.", Path("respuesta.wav"), voice="test-voice")
+        play.assert_called_once_with(Path("respuesta.wav"), volume=0.6)
+        clip.temp.cleanup.assert_called_once()
+
     def test_interrupted_alsa_read_preserves_capture(self):
         with TemporaryDirectory() as target:
             capture = Capture.__new__(Capture)

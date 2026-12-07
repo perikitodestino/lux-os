@@ -13,7 +13,9 @@ Comprobación de referencia del **5 de diciembre de 2026**. El código comprobad
 
 ## Voz desde el panel · 7 de diciembre de 2026
 
-La tarjeta **Conversación** admite pulsación mantenida y GPT-Live desde el navegador. La Pi conserva la captura, la reproducción y las preferencias de voz. Se desplegó el panel en la Pi sin la Pico conectada, se completaron las 17 pruebas de Python y se verificó el enlace del panel con ambos controladores mediante captura y sesión simuladas. El servicio de voz quedó apagado según la preferencia del usuario, con GPT-Live seleccionado. Falta hablar con el micrófono real desde el control web. [Guía de conversación](conversation-usage.md)
+La tarjeta **Conversación** admite pulsación mantenida y GPT-Live desde el navegador. La Pi conserva la captura, la reproducción y las preferencias de voz. Se desplegó el panel con la Pico desconectada y se verificó el enlace con ambos controladores mediante captura y sesión simuladas. El usuario confirmó GPT-Live desde la web.
+
+El primer ensayo real de pulsación mantenida transcribió y obtuvo la respuesta del modelo, pero falló al pasar el ajuste `live_volume` a Piper. Se desplegó la corrección que selecciona las opciones de Piper y pasaron 18 pruebas de Python en la Pi. Un turno con entrada sintética y respuesta de control completó Whisper, Piper y PipeWire. El servicio quedó listo en el modo clásico que estaba seleccionado. Queda repetir un turno con el micrófono real después del arreglo. [Guía de conversación](conversation-usage.md)
 
 ## Voz · 6 de diciembre de 2026
 

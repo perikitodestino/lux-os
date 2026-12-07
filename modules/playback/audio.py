@@ -9,6 +9,10 @@ LOG = logging.getLogger("lux.reproduccion")
 TTS = Path.home() / ".local/share/lux-tts"
 
 
+def speech_options(playback):
+    return {name: playback[name] for name in ("voice", "volume") if name in playback}
+
+
 def synthesize(phrase, output, *, voice="es_ES-sharvard-medium"):
     subprocess.run(
         [str(TTS / "venv/bin/python"), "-m", "piper", "--data-dir", str(TTS / "voices"),

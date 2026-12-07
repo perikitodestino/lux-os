@@ -109,10 +109,10 @@ def main():
     if args.say is not None:
         from tempfile import TemporaryDirectory
 
-        from modules.playback.audio import speak
+        from modules.playback.audio import speak, speech_options
 
         with TemporaryDirectory(prefix="lux-speech-") as directory:
-            speak(args.say, Path(directory), **playback)
+            speak(args.say, Path(directory), **speech_options(playback))
         return
     if args.play:
         from modules.playback.audio import play
