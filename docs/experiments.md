@@ -13,6 +13,7 @@ Busca una prueba por su nombre, componente o GPIO. Cada ficha empieza con su alc
 | Movimiento | [Servo de plástico y montura para cámara](experiments/servo-camera-mount.md) | servo, PWM, SG92R, paleta, pan/tilt, cámara | Alimentación y pruebas de centro y recorrido. |
 | Voz | [Pulsador y LED de grabación](experiments/push-to-talk-button.md) | pulsador, botón, LED verde, GP14, GP15, USB | Control físico de la captura. |
 | Audio | [Altavoces, entrada USB y Piper](experiments/usb-audio-piper.md) | Unitek Y-247A, USB, altavoces, micrófono, Piper, Whisper, Sharvard | Pruebas de entrada, salida y selección de voz. |
+| Audio | [Encoder HW-040 como mando de audio](experiments/rotary-audio.md) | encoder, HW-040, GP10, GP11, GP12, volumen, silencio | Prueba temporal de giro y clic con actualización del panel. |
 | Audio | [Voz de escritorio en Rust](experiments/rust-desktop-tts.md) | Rust, TTS, SSH, lux-dice, Windows | Envío de texto desde Windows para sintetizar en la Pi. |
 | Voz | [Conversación y activación por nombre](experiments/voice-wake-word.md) | wake word, activación por nombre, Lux, Whisper, ALSA, botón | Prototipo conversacional e intento de activación por nombre. |
 | Voz | [Tono y saludo de Lux](experiments/conversation-tone.md) | system prompt, Luna, Piper, tono, saludo, Lux, Luz, emojis, perfil | Pruebas de personalidad, perfil y respuesta oral. |

@@ -28,13 +28,20 @@ export const PATCH: APIRoute = async ({ request, url }) => {
     return failure("Se esperaba un ajuste en JSON.", 415);
   }
   const change = await request.json().catch(() => null);
-  const volume = change?.volume;
-  const muted = change?.muted;
-  const hasVolume = Number.isInteger(volume) && volume >= 0 && volume <= 100 && muted === undefined;
-  const hasMute = typeof muted === "boolean" && volume === undefined;
-  if (!hasVolume && !hasMute) return failure("Envía un volumen del 0 al 100 o un estado de silencio.", 400);
+  if (!change || typeof change !== "object" || Object.keys(change).length !== 1) {
+    return failure("Envía un solo ajuste de volumen o silencio.", 400);
+  }
+  const { volume, muted, delta, toggleMute } = change;
   try {
-    return Response.json(await controlVolume(hasVolume ? { volume } : { muted }), { headers });
+    if (Number.isInteger(volume) && volume >= 0 && volume <= 100) {
+      return Response.json(await controlVolume({ volume }), { headers });
+    }
+    if (typeof muted === "boolean") return Response.json(await controlVolume({ muted }), { headers });
+    if (Number.isInteger(delta) && delta !== 0 && Math.abs(delta) <= 100) {
+      return Response.json(await controlVolume({ delta }), { headers });
+    }
+    if (toggleMute === true) return Response.json(await controlVolume({ toggleMute }), { headers });
+    return failure("El ajuste de volumen o silencio no es válido.", 400);
   } catch {
     return failure("No se pudo ajustar la salida de audio de Lux.", 503);
   }

@@ -33,6 +33,10 @@ Configuración incorpora GPT-Live 1.1. Se comprobó una sesión de audio sintét
 
 La sección **Sensores → IMU** está desplegada en la Pi. La prueba básica verificó los seis ejes, la corrección del cero del giroscopio y la detección de giros y pausas sobre la mesa. La placa marcada MPU-6050 se identificó como MPU-6500 (`0x70`). Al cerrar se detuvo `lux-imu`, la API pasó a `offline` y la Pico volvió a emitir la señal del programa habitual. [Ficha de la IMU](experiments/imu-mpu6050.md)
 
+## Mando de audio · 7 de diciembre de 2026
+
+El panel Audio refleja el volumen y silencio de la salida USB al cambiar desde otro control. El encoder HW-040 está activo como [ensayo en RAM](experiments/rotary-audio.md). Se verificaron ambos sentidos y el silencio, y el usuario decide cuándo cerrar el ensayo.
+
 ## Capacidad disponible
 
 - **Conversación con pulsación mantenida.** Al terminar la captura, la Pi encadena ALSA, Whisper.cpp local, modelo de texto y Piper con la voz española `es_ES-sharvard-medium`. PipeWire reproduce la respuesta. Las pulsaciones durante procesamiento o reproducción se descartan. Si se habilita el pulsador físico en el firmware, la Pico informa GP14 por USB y la Pi concede el LED verde de GP15 al iniciar la captura.

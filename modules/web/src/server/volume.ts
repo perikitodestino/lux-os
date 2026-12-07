@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { audioCommand, findAudioCardIndex, readPipeWireCard } from "./audio-hardware";
 
-type VolumeChange = { volume: number } | { muted: boolean };
+type VolumeChange = { volume: number } | { muted: boolean } | { delta: number } | { toggleMute: true };
 
 export async function controlVolume(change?: VolumeChange) {
   const card = findAudioCardIndex(await readFile("/proc/asound/cards", "utf8"));
@@ -13,10 +13,12 @@ export async function controlVolume(change?: VolumeChange) {
   const id = String(sink.id);
 
   if (change) {
-    if ("volume" in change) {
-      await audioCommand("wpctl", ["set-volume", "--limit", "1.0", id, `${change.volume}%`]);
+    if ("volume" in change || "delta" in change) {
+      const value = "volume" in change ? `${change.volume}%`
+        : `${Math.abs(change.delta)}%${change.delta > 0 ? "+" : "-"}`;
+      await audioCommand("wpctl", ["set-volume", "--limit", "1.0", id, value]);
     } else {
-      await audioCommand("wpctl", ["set-mute", id, change.muted ? "1" : "0"]);
+      await audioCommand("wpctl", ["set-mute", id, "toggleMute" in change ? "toggle" : change.muted ? "1" : "0"]);
     }
   }
   const { stdout } = await audioCommand("wpctl", ["get-volume", id]);
