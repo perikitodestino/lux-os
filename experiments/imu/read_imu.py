@@ -1,4 +1,4 @@
-"""Stream MPU-6050 measurements from MicroPython over USB."""
+"""Stream MPU-6050 or MPU-6500 measurements from MicroPython over USB."""
 from machine import I2C, Pin
 from struct import unpack
 from time import sleep_ms
@@ -9,7 +9,7 @@ address = 0x68
 while True:
     try:
         identity = bus.readfrom_mem(address, 0x75, 1)[0]
-        if identity != 0x68:
+        if identity not in (0x68, 0x70):
             print("IMU identity", identity)
             sleep_ms(1000)
             continue
@@ -19,7 +19,7 @@ while True:
         sleep_ms(100)
         while True:
             ax, ay, az, _, gx, gy, gz = unpack(">7h", bus.readfrom_mem(address, 0x3B, 14))
-            print("IMU sample", ax, ay, az, gx, gy, gz)
+            print("IMU sample", identity, ax, ay, az, gx, gy, gz)
             sleep_ms(100)
     except OSError:
         print("IMU missing")

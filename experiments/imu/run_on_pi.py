@@ -13,16 +13,17 @@ def decode(line):
     fields = line.strip().split()
     if fields == [b"IMU", b"missing"]:
         return {"state": "missing"}
-    if fields[:2] == [b"IMU", b"identity"] and len(fields) == 3:
-        return {"state": "identity"}
-    if fields[:2] == [b"IMU", b"sample"] and len(fields) == 8:
+    if fields[:2] == [b"IMU", b"identity"] and len(fields) == 3 and fields[2].isdigit():
+        return {"state": "identity", "identity": int(fields[2])}
+    if fields[:2] == [b"IMU", b"sample"] and len(fields) == 9:
         try:
-            values = [int(value) for value in fields[2:]]
+            identity, *values = map(int, fields[2:])
         except ValueError:
             return None
         if all(-32768 <= value <= 32767 for value in values):
             return {
                 "state": "live",
+                "identity": identity,
                 "acceleration": [value / 16384 for value in values[:3]],
                 "rotation": [value / 131 for value in values[3:]],
             }

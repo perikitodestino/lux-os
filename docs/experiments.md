@@ -4,7 +4,7 @@ Busca una prueba por su nombre, componente o GPIO. Cada ficha empieza con su alc
 
 | Área | Ficha | Términos de búsqueda | Qué se probó |
 | --- | --- | --- | --- |
-| Sensores | [IMU MPU-6050](experiments/imu-mpu6050.md) | HW-123E, I²C, GP4, GP5, acelerómetro, giroscopio | Lecturas en directo desde la Pico en el panel de Lux. |
+| Sensores | [IMU MPU-6500](experiments/imu-mpu6050.md) | MPU-6050, HW-123E, I²C, GP4, GP5, acelerómetro, giroscopio | Identificación del chip y lecturas en directo desde la Pico en el panel de Lux. |
 | Sensores | [PIR de movimiento · HC-SR501](experiments/pir-hc-sr501.md) | PIR, HC-SR501, GP8, GP20, powerboard, hub USB | Detección, masa común y tiempos de retención. |
 | Pico | [GPIO, LED y Morse](experiments/pico-led-morse.md) | GPIO, LED, Morse, GP16, GP20, Thonny | Primeras pruebas de salida y LED externo. |
 | Sensores | [Ultrasonidos y divisor de tensión](experiments/ultrasonic-distance.md) | ultrasonidos, distancia, Echo, Trig, GP16, GP18, 10 kΩ | Lecturas con divisor resistivo en Echo. |

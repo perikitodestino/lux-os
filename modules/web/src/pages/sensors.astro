@@ -15,7 +15,7 @@ const groups = [
     <header>
       <div>
         <h2 id="imu-title">IMU</h2>
-        <p>MPU-6050</p>
+        <p id="imu-model" hidden></p>
       </div>
       <p class="imu-status" id="imu-status" role="status">Conectando…</p>
     </header>
@@ -39,6 +39,7 @@ const groups = [
 
 <script>
   const status = document.querySelector("#imu-status");
+  const model = document.querySelector<HTMLElement>("#imu-model");
   const cells = document.querySelectorAll<HTMLElement>("[data-channel]");
   const labels: Record<string, string> = {
     live: "En directo",
@@ -51,7 +52,12 @@ const groups = [
     maximumFractionDigits: digits,
   }));
 
-  function show(sample: { state: string; acceleration?: number[]; rotation?: number[] }) {
+  function show(sample: { state: string; identity?: number; acceleration?: number[]; rotation?: number[] }) {
+    if (model) {
+      const name = sample.identity === 0x70 ? "MPU-6500" : sample.identity === 0x68 ? "MPU-6050" : "";
+      model.textContent = sample.state === "live" ? name : "";
+      model.hidden = !model.textContent;
+    }
     const label = labels[sample.state] ?? labels.offline;
     if (status && status.textContent !== label) {
       status.textContent = label;

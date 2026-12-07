@@ -25,7 +25,7 @@ Configuración incorpora GPT-Live 1.1. Se comprobó una sesión de audio sintét
 
 ## Ensayo de IMU · 7 de diciembre de 2026
 
-La sección **Sensores → IMU** está desplegada en la Pi. Se comprobó el enlace desde la portada y la respuesta sin muestras de la API. El ensayo usa el USB de la Pico y ejecuta el lector del MPU-6050 en RAM. La [ficha de la IMU](experiments/imu-mpu6050.md) recoge el cableado, el arranque y el estado de la prueba física.
+La sección **Sensores → IMU** está desplegada en la Pi. La API entregó muestras sucesivas de los seis ejes del sensor por el USB de la Pico. La placa marcada MPU-6050 devolvió el identificador de MPU-6500 (`0x70`). El lector está en RAM y se dejó activo mediante la unidad transitoria `lux-imu`. La [ficha de la IMU](experiments/imu-mpu6050.md) recoge montaje, arranque y mediciones.
 
 ## Capacidad disponible
 
