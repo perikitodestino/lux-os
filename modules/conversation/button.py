@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 import re
 import time
 
@@ -12,6 +13,9 @@ LINE = re.compile(rb"LUX1 (\d{1,12}) ([01])")
 def run_button(port, stop, controller):
     try:
         while not stop.is_set():
+            if not Path(port).exists():
+                stop.wait(0.7)
+                continue
             try:
                 with serial.Serial(port, 115200, timeout=0.06, write_timeout=0.5, exclusive=True) as usb:
                     LOG.info("Pico conectada: %s", port)

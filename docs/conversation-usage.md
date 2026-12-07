@@ -1,6 +1,6 @@
 # Lux Conversación
 
-El botón de la Pico WH va de GP14 a GND. El LED verde va de GP15 a GND con su resistencia en serie. La Pico se conecta a lux.local por USB y la Pi usa el micrófono y los altavoces de la tarjeta USB.
+La Pi usa el micrófono y los altavoces de la tarjeta USB. Se puede hablar desde el panel con la Pico desconectada. Si se usa el pulsador físico, la Pico WH se conecta a lux.local por USB, el botón va de GP14 a GND y el LED verde va de GP15 a GND con su resistencia en serie.
 
 ## En la Pi
 
@@ -21,6 +21,8 @@ El tono y la identidad viven en [identity.txt](../modules/conversation/identity.
 La Pi puede cargar un perfil personal desde `~/.config/lux-conversacion/profile.txt`. Este archivo UTF-8 es opcional, se guarda fuera del repositorio y tiene permisos `600`. La conversación normal puede usar sus datos cuando sean pertinentes. El modo pez conserva la identidad y el estado del robot y omite el perfil personal. Al editar el perfil, usa el mismo `try-restart` si la conversación está activa.
 
 ## Hablar
+
+La tarjeta **Conversación** de la portada abre el control web. El panel usa el modo elegido en **Configuración**. En pulsación mantenida, espera a ver **Grabando** antes de hablar. En GPT-Live, **Iniciar conversación** y **Terminar conversación** abren y cierran una sesión. Si se pierde el contacto con la pestaña que inició la captura o sesión, la Pi cierra esa entrada.
 
 - **Pulsación mantenida.** Pulsa y espera a que se encienda el LED, habla y suelta para recibir la respuesta. En este modo Lux puede guardar recuerdos, abrir una nueva conversación o activar el modo pez.
 - **GPT-Live 1.1.** Pulsa y suelta. Después de «Activado» puedes hablar varios turnos. Una segunda pulsación corta el micrófono y el audio de salida. Piper dice «Desactivado» al cerrar. GPT-Live mantiene el hilo durante esa sesión y usa el perfil local cuando existe. El historial SQLite pertenece al modo de pulsación mantenida.

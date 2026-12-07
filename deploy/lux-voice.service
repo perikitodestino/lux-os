@@ -4,6 +4,8 @@ After=pipewire.service
 
 [Service]
 Type=simple
+RuntimeDirectory=lux-voice
+RuntimeDirectoryMode=0700
 WorkingDirectory=%h/.local/share/lux-os
 ExecCondition=/usr/bin/python3 %h/.local/share/lux-os/main.py --conversation check
 ExecStart=%h/.local/share/lux-os/voice-env/bin/python -u %h/.local/share/lux-os/main.py --module conversation

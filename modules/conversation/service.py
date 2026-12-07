@@ -9,8 +9,8 @@ import wave
 from modules.listening.audio import Capture, has_voice, transcribe
 from modules.playback.audio import speak
 
-from .button import run_button
 from .dialogue import Dialogue
+from .input import run_input
 
 
 LOG = logging.getLogger("lux.conversacion")
@@ -68,6 +68,18 @@ class ButtonController:
         self.active_sequence = None
         self.capture = None
         self.turn = None
+        self.error = None
+
+    def state(self):
+        if self.capture:
+            if self.capture.process.poll() is None:
+                return "recording" if self.capture.ready() else "starting"
+            self.error = "No se pudo grabar con el micrófono de Lux."
+            try:
+                self.disconnect()
+            except RuntimeError as error:
+                LOG.warning("Error de captura: %s", error)
+        return "processing" if self.turn is not None else "idle"
 
     def disconnect(self):
         self.previous = None
@@ -82,6 +94,7 @@ class ButtonController:
             try:
                 turn.result()
             except Exception:
+                self.error = "No se pudo completar el turno."
                 LOG.exception("Falló el turno")
             LOG.info("Lux en espera")
 
@@ -106,6 +119,7 @@ class ButtonController:
                 return False
             return self.capture.ready()
         if pressed and not previous[1] and self.turn is None:
+            self.error = None
             self.capture = self.capture_factory(self.audio_device)
             self.active_sequence = sequence
             LOG.info("Grabación iniciada (%s)", sequence)
@@ -115,9 +129,8 @@ class ButtonController:
 
 
 def run(settings, config, stop):
-    port = settings["pico_port"]
     audio_device = settings.get("audio_device", "plughw:CARD=Device,DEV=0")
     with ThreadPoolExecutor(max_workers=1) as pool:
         worker = TurnWorker(config.get("playback", {}), settings.get("whisper_threads", 4), stop)
         controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at))
-        run_button(port, stop, controller)
+        run_input("classic", controller, settings.get("pico_port"), stop)

@@ -10,12 +10,12 @@ from tempfile import TemporaryDirectory
 from threading import Event
 
 from websockets.asyncio.client import connect
-from websockets.exceptions import ConnectionClosed, WebSocketException
+from websockets.exceptions import ConnectionClosed
 
 from modules.playback.audio import synthesize
 
-from .button import run_button
 from .dialogue import CONFIG
+from .input import run_input
 
 
 LOG = logging.getLogger("lux.live")
@@ -121,7 +121,7 @@ async def play_output(socket, output):
             await output.drain()
 
 
-async def stream_audio(socket, volume):
+async def stream_audio(socket, volume, listening):
     pcm = ("--raw", "--rate", str(RATE), "--channels", "1", "--format", "s16", "--latency", "40ms")
     async with (
         audio_process("pw-cat", "--record", *pcm, "-", stdout=asyncio.subprocess.PIPE) as microphone,
@@ -130,18 +130,20 @@ async def stream_audio(socket, volume):
         player.stdin.transport.set_write_buffer_limits(high=FRAME * 3, low=FRAME)
         sender = asyncio.create_task(send_microphone(socket, microphone.stdout))
         reader = asyncio.create_task(play_output(socket, player.stdin))
+        listening.set()
         try:
             done, _ = await asyncio.wait((sender, reader), return_when=asyncio.FIRST_COMPLETED)
             for task in done:
                 task.result()
             return reader in done
         finally:
+            listening.clear()
             sender.cancel()
             reader.cancel()
             await asyncio.gather(sender, reader, return_exceptions=True)
 
 
-async def conversation(settings, activation, notice_volume, live_volume):
+async def conversation(settings, activation, notice_volume, live_volume, listening):
     key = (CONFIG / "openai.key").read_text(encoding="utf-8").strip()
     async with connection(key) as socket:
         await start_session(socket, session_config(settings))
@@ -149,7 +151,7 @@ async def conversation(settings, activation, notice_volume, live_volume):
         closed = False
         try:
             await play_notice(activation, notice_volume)
-            closed = await stream_audio(socket, live_volume)
+            closed = await stream_audio(socket, live_volume, listening)
         finally:
             if not closed:
                 await close_session(socket)
@@ -168,15 +170,14 @@ async def until_stopped(work, *stops):
         await asyncio.gather(task, return_exceptions=True)
 
 
-async def button_session(settings, notices, playback, cancel, stop):
+async def button_session(settings, notices, playback, cancel, stop, listening):
     notice_volume = playback.get("volume", 0.60)
     live_volume = playback.get("live_volume", notice_volume)
     try:
-        await until_stopped(conversation(settings, notices[0], notice_volume, live_volume), cancel, stop)
-    except (OSError, EOFError, WebSocketException, RuntimeError) as error:
-        LOG.warning("Conversación GPT-Live interrumpida: %s", error)
-    if not stop.is_set():
-        await until_stopped(play_notice(notices[1], notice_volume), stop)
+        await until_stopped(conversation(settings, notices[0], notice_volume, live_volume, listening), cancel, stop)
+    finally:
+        if not stop.is_set():
+            await until_stopped(play_notice(notices[1], notice_volume), stop)
 
 
 class LiveButton:
@@ -185,6 +186,15 @@ class LiveButton:
         self.previous = None
         self.session = None
         self.cancel = Event()
+        self.listening = Event()
+        self.error = None
+
+    def state(self):
+        if self.session is None:
+            return "idle"
+        if self.cancel.is_set():
+            return "closing"
+        return "listening" if self.listening.is_set() else "starting"
 
     def disconnect(self):
         self.previous = None
@@ -196,6 +206,7 @@ class LiveButton:
             try:
                 finished.result()
             except Exception:
+                self.error = "No se pudo completar la sesión de GPT-Live."
                 LOG.exception("Falló la sesión GPT-Live")
 
     def event(self, _sequence, pressed):
@@ -203,6 +214,7 @@ class LiveButton:
         if previous is False and pressed:
             self.completed()
             if self.session is None:
+                self.error = None
                 self.cancel = Event()
                 self.session = self.submit(self.cancel)
             else:
@@ -223,6 +235,7 @@ def run(settings, config, stop):
 
         def listen(cancel):
             ready.result()
-            asyncio.run(button_session(settings, notices, playback, cancel, stop))
+            asyncio.run(button_session(settings, notices, playback, cancel, stop, controller.listening))
 
-        run_button(settings["pico_port"], stop, LiveButton(lambda cancel: pool.submit(listen, cancel)))
+        controller = LiveButton(lambda cancel: pool.submit(listen, cancel))
+        run_input("live", controller, settings.get("pico_port"), stop)

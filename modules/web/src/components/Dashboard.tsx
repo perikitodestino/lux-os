@@ -57,7 +57,7 @@ export default function Dashboard({ initialStatus }: { initialStatus: HardwareSt
     },
     { id: "sensors", title: "Sensores", description: "Lecturas de los sensores conectados." },
     { id: "drive", title: "Movimiento", description: "Controles de conducción y motores." },
-    { id: "voice", title: "Conversación", description: "Voz y comportamiento de Lux." },
+    { id: "voice", title: "Conversación", description: "Habla con Lux desde el panel.", href: "/conversation/" },
     { id: "settings", title: "Configuración", description: "Enciende la conversación y elige su modo de voz.", href: "/settings/" },
   ];
 

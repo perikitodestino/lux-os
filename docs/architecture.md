@@ -13,3 +13,5 @@ Los servicios implementan una función `run(settings, config, stop)`. Reciben su
 `lux-os.service` ejecuta el lanzador con `--exclude-module conversation`. La conversación por botón tiene su propia unidad, `lux-voice.service`, y su arranque depende de la preferencia de Configuración. El [panel Astro](../modules/web/README.md) se sirve con Node.js en `lux-web.service`. Si añadimos sensores o motores de la Pico, habrá que compartir el enlace USB con el pulsador a través de un único lector, porque el puerto serie se abre en exclusiva.
 
 La Pi y la Pico tienen puntos de entrada propios. `pico/main.py` arranca en MicroPython y maneja el pulsador y el LED. `main.py` arranca en Linux y se ocupa de la aplicación.
+
+El panel envía las órdenes de conversación a `lux-voice.service` a través de un socket Unix privado en `$XDG_RUNTIME_DIR/lux-voice/control.sock`. La entrada web y el lector opcional de la Pico comparten el controlador de voz. Una sola entrada puede controlar el turno activo y se cierra la captura o sesión web si la pestaña deja de renovar su control.

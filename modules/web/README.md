@@ -10,6 +10,8 @@ La sección Audio ajusta el volumen de salida (0–100 %) y el silencio de esa m
 
 En Configuración, **Conversación** controla `lux-voice.service` y **Modo de voz** elige pulsación mantenida o GPT-Live 1.1. Los dos ajustes quedan guardados por separado en la Pi.
 
+La tarjeta **Conversación** abre el pulsador web de ambos modos. El audio entra y sale por la Pi. Para activar esta función en una instalación existente, copia también la unidad actualizada `deploy/lux-voice.service` y recarga systemd. La unidad crea el directorio privado del socket que usa el panel.
+
 Desde esta carpeta:
 
 ```sh

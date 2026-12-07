@@ -7,3 +7,12 @@ export interface ConversationStatus {
 }
 
 export type ConversationChange = { enabled: boolean } | { mode: ConversationMode };
+
+export type VoiceAction = "status" | "start" | "finish" | "cancel" | "keep";
+
+export interface VoiceStatus {
+  mode?: ConversationMode;
+  state: "off" | "unavailable" | "idle" | "starting" | "recording" | "processing" | "listening" | "closing" | "error";
+  owned: boolean;
+  error: string | null;
+}

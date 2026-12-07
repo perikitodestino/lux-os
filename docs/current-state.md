@@ -11,6 +11,10 @@ Comprobación de referencia del **5 de diciembre de 2026**. El código comprobad
 | Panel | `/api/status` respondió en la Pi, puerto 4321. Cámara, Pico, entrada y salida de audio disponibles. La tarjeta USB informa estado desconocido de ambos jacks. El endpoint de estado distingue la enumeración del dispositivo de la presencia física de un conector. |
 | Entorno web | La Pi ejecuta Node v24.23.0. El panel Astro/React/TypeScript se construye para Node con `modules/web/pnpm-lock.yaml`. |
 
+## Voz desde el panel · 7 de diciembre de 2026
+
+La tarjeta **Conversación** admite pulsación mantenida y GPT-Live desde el navegador. La Pi conserva la captura, la reproducción y las preferencias de voz. Se desplegó el panel en la Pi sin la Pico conectada, se completaron las 17 pruebas de Python y se verificó el enlace del panel con ambos controladores mediante captura y sesión simuladas. El servicio de voz quedó apagado según la preferencia del usuario, con GPT-Live seleccionado. Falta hablar con el micrófono real desde el control web. [Guía de conversación](conversation-usage.md)
+
 ## Voz · 6 de diciembre de 2026
 
 Se desplegó la primera revisión de `identity.txt` y `hardware.txt`, junto con la carga del perfil personal opcional desde la configuración privada de la Pi. Se cotejaron los tres archivos instalados con el repositorio y se verificó que el servicio de conversación volviera a conectar con la Pico. Luna pasó los seis casos de texto del [ensayo de voz](experiments/conversation-tone.md), Piper sintetizó el saludo y el usuario oyó la reproducción de prueba. Sigue pendiente un turno con el botón y el micrófono para valorar el tono con el historial real.
