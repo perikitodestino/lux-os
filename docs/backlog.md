@@ -25,6 +25,7 @@ Para reproducirla, distingue transcripción del segundo turno, historial enviado
 | Desplazamiento | Confirmar recepción de TT, ruedas, soportes y Cytron. Cotejar alimentación, presentar las dos plantas y probar un canal antes de montar cuatro motores. Después definir protocolo de control, parada al perder órdenes y conducción con GameSir. |
 | Pan/tilt y seguimiento | Confirmar el material de la montura y los servos. Verificar centro, límites seguros y alimentación de cada eje sin la cámara cargada. Integrar giro manual y después seguimiento facial si se retoma. |
 | Sensores | El [PIR HC-SR501](experiments/pir-hc-sr501.md) detectó gestos en banco. Queda por correlacionar disparos con una escena quieta y elegir qué sensores combinar en Lux. |
+| IMU para el chasis | La [MPU-6500](experiments/imu-mpu6050.md) detectó semivueltas manuales, pausas y cambios de sentido. Al montar el chasis, comprobar el ángulo con marcas, la deriva en reposo y la vibración de los motores. Valorar un magnetómetro si se necesita rumbo absoluto. |
 | Activación por voz | Aplazada tras retirar el ensayo. Si el usuario la recupera, validar activación por nombre, falsas activaciones y convivencia con audio. La conversación actual usa el botón. |
 | Mensajes de voz | La implementación Windows y el reproductor están versionados. Confirmar envío físico desde la GUI con el micrófono y la salida elegidos cuando haga falta. |
 | Reinstalación | Guías y scripts disponibles. Una reconstrucción limpia en otro equipo o tarjeta sigue siendo una validación independiente. |
