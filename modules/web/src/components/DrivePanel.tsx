@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-type Sample = { link: string; report?: string; age?: number; wheels?: number[]; mode?: string };
+type Sample = { link: string; report?: string; age?: number; buttons?: string[]; wheels?: number[]; mode?: string };
 const offline = { link: "offline" };
 const stopped = [0, 0, 0, 0];
 const neutral = [128, 128, 128, 128, 8, 0];
@@ -13,7 +13,7 @@ const motion: Record<string, string> = {
   idle: "Parado", brake: "Frenando", forward: "Avance", reverse: "Marcha atrás",
   turn: "Giro en marcha", rotate: "Rotación en parado",
 };
-const buttons = [["Y", 2], ["X", 16], ["B", 8], ["A", 1]] as const;
+const buttons = ["Y", "X", "B", "A"] as const;
 
 export default function DrivePanel() {
   const [sample, setSample] = useState<Sample>(offline);
@@ -24,7 +24,7 @@ export default function DrivePanel() {
   const commands = sample.wheels ?? stopped;
   const bytes = sample.link === "connected" && sample.report
     ? (sample.report.match(/../g) ?? []).map((value) => parseInt(value, 16)) : neutral;
-  const active = buttons.filter(([, mask]) => bytes[5] & mask).map(([name]) => name);
+  const active = sample.link === "connected" ? sample.buttons ?? [] : [];
 
   useEffect(() => { wheels.current = commands; }, [commands]);
 
@@ -87,9 +87,9 @@ export default function DrivePanel() {
         <div className="pad-body">
           {stick(0, "Izquierdo")}
           <div className="pad-face" aria-label="Botones A, B, X e Y">
-            {buttons.map(([name, mask], i) => <span key={name}
+            {buttons.map((name, i) => <span key={name}
               style={{gridColumn:[2,1,3,2][i],gridRow:[1,2,2,3][i]}}
-              data-down={Boolean(bytes[5] & mask)}>{name}</span>)}
+              data-down={active.includes(name)}>{name}</span>)}
           </div>
           {stick(2, "Derecho")}
         </div>

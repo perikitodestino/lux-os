@@ -6,6 +6,7 @@ HID = bluetooth.UUID(0x1812)
 REPORT = bluetooth.UUID(0x2a4d)
 CCCD = bluetooth.UUID(0x2902)
 NAME = b"gamesir-g7 pro 8k"
+FACE_BUTTONS = (("A", 0x01), ("B", 0x02), ("X", 0x08), ("Y", 0x10))
 
 
 def matches(payload):
