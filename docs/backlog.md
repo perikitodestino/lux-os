@@ -22,7 +22,7 @@ Para reproducirla, distingue transcripción del segundo turno, historial enviado
 
 | Asunto | Siguiente comprobación |
 | --- | --- |
-| Desplazamiento | Confirmar recepción de TT, ruedas, soportes y Cytron. Cotejar alimentación, presentar las dos plantas y probar un canal antes de montar cuatro motores. Después definir protocolo de control, parada al perder órdenes y conducción con GameSir. |
+| Desplazamiento | La Pico WH ya leyó botones y stick del [GameSir por BLE](experiments/gamesir-ble-input.md). Queda verificar el resto de ejes, reconexión y parada al perder el enlace. Confirmar recepción de TT, ruedas, soportes y Cytron, cotejar alimentación, presentar las dos plantas y probar un canal antes de montar cuatro motores. |
 | Pan/tilt y seguimiento | Confirmar el material de la montura y los servos. Verificar centro, límites seguros y alimentación de cada eje sin la cámara cargada. Integrar giro manual y después seguimiento facial si se retoma. |
 | Sensores | El [PIR HC-SR501](experiments/pir-hc-sr501.md) detectó gestos en banco. Queda por correlacionar disparos con una escena quieta y elegir qué sensores combinar en Lux. |
 | IMU para el chasis | La [MPU-6500](experiments/imu-mpu6050.md) detectó semivueltas manuales, pausas y cambios de sentido. Al montar el chasis, comprobar el ángulo con marcas, la deriva en reposo y la vibración de los motores. Valorar un magnetómetro si se necesita rumbo absoluto. |
