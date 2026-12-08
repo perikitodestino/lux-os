@@ -1,5 +1,7 @@
 """Convert controller axes into four signed wheel commands (-100 to 100)."""
 
+ROLLING_TURN_THRESHOLD = 0.40
+
 
 def axis(value, deadzone=10):
     delta = value - 128
@@ -15,14 +17,21 @@ def mix(x, y, brake=False):
     steer, throttle = axis(x), -axis(y)
     if not throttle and not steer:
         return [0, 0, 0, 0], "idle"
-    if not throttle:
-        left, right = steer, -steer
-        mode = "rotate"
+    rolling_left = throttle * (1 - max(0, -steer))
+    rolling_right = throttle * (1 - max(0, steer))
+    if throttle < 0:
+        rolling_left, rolling_right = rolling_right, rolling_left
+
+    # Fade out the pivot progressively as forward or reverse input increases.
+    # Straight commands use the throttle directly across its entire range.
+    progress = min(1, abs(throttle) / ROLLING_TURN_THRESHOLD)
+    rolling = progress * progress * (3 - 2 * progress)
+    if steer:
+        left = steer * (1 - rolling) + rolling_left * rolling
+        right = -steer * (1 - rolling) + rolling_right * rolling
+        mode = "turn" if rolling >= 0.5 else "rotate"
     else:
-        left = throttle * (1 - max(0, -steer))
-        right = throttle * (1 - max(0, steer))
-        if throttle < 0:
-            left, right = right, left
-        mode = "turn" if steer else "forward" if throttle > 0 else "reverse"
+        left = right = throttle
+        mode = "forward" if throttle > 0 else "reverse"
     left, right = round(100 * left), round(100 * right)
     return [left, right, left, right], mode

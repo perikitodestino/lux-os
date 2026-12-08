@@ -13,4 +13,6 @@
 
 ## Siguiente comprobación
 
+Una captura de 30 s encontró saltos de `[100, -100, 100, -100]` a `[0, -1, 0, -1]` con el eje horizontal inmóvil y un solo punto de diferencia en el eje vertical. `pico/drive.py` interpola ahora entre rotación y giro en marcha hasta el 40 % del avance o retroceso normalizado. Se verificó la continuidad de las órdenes en ambos extremos del eje horizontal con todas las posiciones verticales.
+
 Mapear los controles restantes con pulsaciones etiquetadas individualmente. Comprobar la reconexión tras apagar el mando y cuánto tarda en detectarse la pérdida. La simulación conserva una posición mantenida mientras el enlace sigue activo. El futuro controlador físico debe tener su propia parada comprobada antes de aplicar estas órdenes a los motores.
