@@ -115,7 +115,7 @@ def run_input(mode, controller, port, stop):
         path.chmod(0o600)
         server.timeout = 0.1
         button = None
-        if port:
+        if port and os.environ.get("LUX_PICO_RC") != "1":
             from .button import run_button
 
             button = Thread(target=run_button, args=(port, stop, voice), name="lux-pico-button", daemon=True)

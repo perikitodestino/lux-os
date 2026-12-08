@@ -1,5 +1,9 @@
 # Estado actual de Lux OS
 
+## Movimiento · 8 de diciembre de 2026
+
+La Pico WH arranca `pico/main.py`, que recibe el GameSir por BLE con `gamepad.py`, calcula las cuatro órdenes con `drive.py` y emite telemetría `LUXRC1` por USB. En la Pi, `lux-drive.service` lee el puerto y el panel **Movimiento** muestra la entrada del mando y una simulación de tracción. La API recibió entradas de ambos sticks y órdenes de avance, marcha atrás, giro, rotación y freno. La instalación RC reserva el USB de la Pico para movimiento. La voz queda disponible desde la web. [Firmware y restauración](recovery.md#instalar-el-firmware-rc-de-la-pico)
+
 Comprobación de referencia del **5 de diciembre de 2026**. El código comprobado de la aplicación procede de `549597f` en `main`. La situación física puede cambiar al desconectar dispositivos o después de una prueba.
 
 | Componente | Evidencia |

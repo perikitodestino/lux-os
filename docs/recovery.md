@@ -1,5 +1,23 @@
 # Instalar o recuperar Lux en la Pi 5
 
+## Instalar el firmware RC de la Pico
+
+Con el código ya copiado a la Pi, conecta la Pico WH por USB y busca su puerto en `/dev/serial/by-id/`. El instalador conserva una copia del firmware anterior y coteja los módulos con los archivos del repositorio.
+
+```sh
+cd ~/.local/share/lux-os
+mkdir -p ~/.config/systemd/user/lux-voice.service.d
+printf '[Service]\nEnvironment=LUX_PICO_RC=1\n' > ~/.config/systemd/user/lux-voice.service.d/pico-rc.conf
+install -m 644 deploy/lux-drive.service ~/.config/systemd/user/lux-drive.service
+systemctl --user daemon-reload
+systemctl --user try-restart lux-voice
+systemctl --user stop lux-drive
+python3 pico/deploy_pico.py /dev/ttyACM0
+systemctl --user enable --now lux-drive
+```
+
+Usa el puerto real de la Pico si es distinto. El ajuste de la unidad de voz conserva la conversación web y cede el puerto USB al lector de movimiento. Pon el GameSir en búsqueda Bluetooth en modo Android y abre **Movimiento**. Para recuperar el programa del pulsador, detén y deshabilita `lux-drive`, usa `deploy_pico.py PUERTO --restore COPIA/main.py`, retira el archivo `pico-rc.conf` y recarga systemd y la unidad de voz.
+
 ## Software de referencia
 
 La instalación de Lux se comprobó en Raspberry Pi OS de 64 bits, basado en Debian 13, con Python 3.13.5 y pyserial 3.5. La captura usa ALSA (`arecord`), la reproducción usa PipeWire (`pw-play`) y WirePlumber, y el arranque usa systemd de usuario. SQLite y FTS5 se usan desde Python. La cámara ya se probó con `rpicam-apps` y el equipo también tiene FFmpeg. Son herramientas independientes que puedes recuperar si vas a hacer esas pruebas.

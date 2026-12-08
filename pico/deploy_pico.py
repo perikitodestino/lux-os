@@ -1,4 +1,4 @@
-"""Install the button firmware over USB and preserve the previous main.py."""
+"""Install the Lux Pico modules over USB, with verified backups and staging."""
 import argparse
 import ast
 from datetime import datetime
@@ -9,6 +9,7 @@ import time
 import serial
 
 ROOT = Path(__file__).resolve().parent
+MODULES = ("drive.py", "gamepad.py", "main.py")
 
 
 def raw(dev, command):
@@ -21,42 +22,48 @@ def raw(dev, command):
     return response[2:-1].decode().strip()
 
 
+def checksum(dev, name):
+    return raw(dev, f"print(ubinascii.hexlify(hashlib.sha256(open({name!r},'rb').read()).digest()).decode())")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port")
     parser.add_argument("--restore", type=Path)
     args = parser.parse_args()
-    source = (args.restore or ROOT / "main.py").read_bytes()
-    with serial.Serial(args.port, 115200, timeout=3, write_timeout=3) as dev:
+    sources = {"main.py": args.restore.read_bytes()} if args.restore else {
+        name: (ROOT / name).read_bytes() for name in MODULES
+    }
+    with serial.Serial(args.port, 115200, timeout=3, write_timeout=3, exclusive=True) as dev:
         dev.write(b"\x03\x03")
         time.sleep(0.25)
         dev.reset_input_buffer()
         dev.write(b"\x01")
         if b"raw REPL" not in dev.read_until(b">"):
             raise RuntimeError("No respondió el REPL de MicroPython.")
-        names = ast.literal_eval(raw(dev, "import os; print(os.listdir('/'))"))
-        if "main.py" in names:
-            previous = ast.literal_eval(raw(dev, "print(open('main.py','rb').read())"))
-            backup_dir = Path.home() / ".local/share/lux-conversacion/backups"
-            backup_dir.mkdir(parents=True, exist_ok=True)
-            stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-            backup = backup_dir / f"pico-main-{stamp}.py"
-            with backup.open("xb") as file:
-                file.write(previous)
-            print(f"Copia del programa anterior: {backup}", flush=True)
+        try:
+            names = ast.literal_eval(raw(dev, "import os, ubinascii, hashlib; print(os.listdir('/'))"))
+            backup = Path.home() / ".local/share/lux-conversacion/backups" / datetime.now().strftime("pico-%Y%m%d-%H%M%S-%f")
+            backup.mkdir(parents=True)
+            for name in sources:
+                if name in names:
+                    (backup / name).write_bytes(ast.literal_eval(raw(dev, f"print(open({name!r},'rb').read())")))
+            print(f"Copia del firmware anterior: {backup}", flush=True)
 
-        raw(dev, "open('lux-stage.py','wb').close()")
-        for start in range(0, len(source), 240):
-            raw(dev, f"with open('lux-stage.py','ab') as f:\n f.write({source[start:start+240]!r})")
-        digest = hashlib.sha256(source).hexdigest()
-        actual = raw(dev, "import ubinascii, hashlib; print(ubinascii.hexlify(hashlib.sha256(open('lux-stage.py','rb').read()).digest()).decode())")
-        if digest != actual:
-            raise RuntimeError("El archivo temporal no coincide con el original.")
-        raw(dev, "os.rename('lux-stage.py','main.py')")
-        if digest != raw(dev, "print(ubinascii.hexlify(hashlib.sha256(open('main.py','rb').read()).digest()).decode())"):
-            raise RuntimeError("No se pudo verificar main.py.")
-        print("main.py instalado y verificado.", flush=True)
-        dev.write(b"import machine; machine.reset()\x04")
+            for name, source in sources.items():
+                stage = name + ".stage"
+                raw(dev, f"open({stage!r},'wb').close()")
+                for start in range(0, len(source), 240):
+                    raw(dev, f"with open({stage!r},'ab') as f:\n f.write({source[start:start+240]!r})")
+                if checksum(dev, stage) != hashlib.sha256(source).hexdigest():
+                    raise RuntimeError(f"Verificación fallida: {stage}")
+            for name, source in sources.items():
+                raw(dev, f"os.rename({name + '.stage'!r},{name!r})")
+                if checksum(dev, name) != hashlib.sha256(source).hexdigest():
+                    raise RuntimeError(f"Verificación fallida: {name}")
+                print(f"{name} instalado y verificado.", flush=True)
+        finally:
+            dev.write(b"\x02\r\x04")
 
 
 if __name__ == "__main__":

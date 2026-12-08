@@ -1,48 +1,32 @@
+"""Lux Pico firmware entry point."""
+from time import sleep_ms, ticks_diff, ticks_ms
 from machine import Pin
-from time import ticks_ms, ticks_diff, sleep_ms
-import select
-import sys
+from ubinascii import hexlify
+import json
 
-BUTTON_ENABLED = False
+from drive import mix
+from gamepad import Gamepad
 
-button = Pin(14, Pin.IN, Pin.PULL_UP if BUTTON_ENABLED else None)
+# Release the former button and keep its LED output dark.
+Pin(14, Pin.IN)
 led = Pin(15, Pin.OUT, value=0)
-poll = select.poll()
-poll.register(sys.stdin, select.POLLIN)
-raw = pressed = BUTTON_ENABLED and button.value() == 0
-changed = ticks_ms()
-last_report = ticks_ms() - 300
-last_grant = ticks_ms() - 2000
-sequence = 0
-line = ""
+pad = Gamepad()
+last_report = ticks_ms()
 
 while True:
     now = ticks_ms()
-    sample = BUTTON_ENABLED and button.value() == 0
-    if sample != raw:
-        raw = sample
-        changed = now
-    if raw != pressed and ticks_diff(now, changed) >= 25:
-        pressed = raw
-        if pressed:
-            sequence += 1
-        led.off()
-        last_report = now - 300
-
-    if poll.poll(0):
-        char = sys.stdin.read(1)
-        if char == "\n":
-            if pressed and line == "LED " + str(sequence):
-                last_grant = now
-                led.on()
-            line = ""
-        elif char and char != "\r":
-            line = (line + char)[-32:]
-
-    if not pressed or ticks_diff(now, last_grant) > 900:
-        led.off()
-
-    if ticks_diff(now, last_report) >= 200:
-        print("LUX1", sequence, int(pressed))
+    pad.poll(now)
+    if ticks_diff(now, last_report) >= 40:
+        report = pad.report
+        commands, mode = mix(128, 128)
+        age = ticks_diff(now, pad.report_at) if report else None
+        if pad.phase == "connected" and report:
+            # HID may send only changes. The virtual car follows the held position.
+            commands, mode = mix(report[0], report[1], bool(report[5] & 8))
+        print("LUXRC1", json.dumps({
+            "link": pad.phase, "error": pad.error,
+            "report": hexlify(report).decode() if report else None,
+            "age": age, "wheels": commands, "mode": mode,
+        }))
         last_report = now
     sleep_ms(5)

@@ -1,0 +1,27 @@
+---
+import Shell from "../layouts/Shell.astro";
+import DrivePanel from "../components/DrivePanel";
+---
+<Shell title="Movimiento">
+  <DrivePanel client:load />
+</Shell>
+<style is:global>
+  .drive-panel { display: grid; gap: 1.25rem; }
+  .drive-panel h1, .drive-panel h2, .drive-panel p { margin: 0; }
+  .drive-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 21rem),1fr)); gap:1rem; }
+  .drive-card { border:1px solid #8794ab55; border-radius:1rem; padding:1.25rem; display:grid; gap:1rem; background:#8794ab0d; }
+  .drive-status { color:#71839e; font-weight:600; }
+  .drive-status[data-connected="true"] { color:#18a786; }
+  .pad-body { display:grid; grid-template-columns:1fr 1fr; gap:1rem; place-items:center; padding:1rem; border:1px solid #8794ab55; border-radius: 2rem 2rem 3.5rem 3.5rem; }
+  .stick { width:5rem; aspect-ratio:1; border-radius:50%; border:1px dashed #8794ab; display:grid; place-items:center; }
+  .stick i { display:block; width:1.45rem; aspect-ratio:1; border-radius:50%; background:#18a786; }
+  .pad-face { width:8rem; display:grid; grid-template-columns:repeat(3, 1fr); gap:.2rem; }
+  .pad-face span { display:grid; place-items:center; height:2rem; border-radius:50%; border:1px solid #8794ab55; }
+  .pad-face [data-down="true"] { background:#18a786; color:white; }
+  .drive-track { overflow:hidden; width:100%; height:240px; position:relative; border:1px solid #8794ab55; border-radius:.75rem; background-size:24px 24px; background-image:linear-gradient(to right,#8794ab22 1px,transparent 1px),linear-gradient(to bottom,#8794ab22 1px,transparent 1px); }
+  .drive-car { position:absolute; width:3rem; height:4rem; top:50%; left:50%; margin:-2rem 0 0 -1.5rem; display:grid; place-items:center; border-radius:.8rem; background:#18a786; color:white; }
+  .drive-wheel { position:absolute; width:.72rem; height:1.4rem; border-radius:.2rem; background:repeating-linear-gradient(0deg,#17263b 0 4px,#61718a 4px 6px); animation:drive-tread linear infinite; }
+  @keyframes drive-tread { to { background-position:0 6px; } }
+  .drive-readings { display:grid; grid-template-columns:1fr 1fr; gap:.3rem; font-variant-numeric:tabular-nums; }
+  .drive-pose { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+</style>

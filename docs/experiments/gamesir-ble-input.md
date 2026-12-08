@@ -2,7 +2,7 @@
 
 **Alcance** — Validar la entrada directa del GameSir G7 Pro 8K para la etapa RC de Lux. La Pico se alimentó por USB del PC y usó el mismo cable como consola serie.
 
-**Estado** — El 8 de diciembre de 2026 se verificaron A, B, X, Y y el movimiento a la derecha del stick izquierdo. El ensayo se ejecutó en RAM con MicroPython 1.29.0. No se grabó firmware de conducción.
+**Estado** — El 8 de diciembre de 2026 se verificaron A, B, X, Y y el movimiento a la derecha del stick izquierdo en un ensayo en RAM con MicroPython 1.29.0. Después se instaló el firmware RC y se confirmaron lecturas de ambos sticks y órdenes de tracción en la API de la Pi.
 
 ## Qué se comprobó
 
@@ -12,4 +12,4 @@
 
 ## Siguiente comprobación
 
-Mapear los ejes y botones restantes con pulsaciones etiquetadas individualmente. Comprobar la reconexión tras apagar el mando y cuándo se puede dar el enlace por perdido, antes de conectar la entrada a la tracción.
+Mapear los controles restantes con pulsaciones etiquetadas individualmente. Comprobar la reconexión tras apagar el mando y cuánto tarda en detectarse la pérdida. La simulación conserva una posición mantenida mientras el enlace sigue activo. El futuro controlador físico debe tener su propia parada comprobada antes de aplicar estas órdenes a los motores.

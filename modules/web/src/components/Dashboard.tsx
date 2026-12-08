@@ -57,7 +57,7 @@ export default function Dashboard({ initialStatus }: { initialStatus: HardwareSt
       details: [describeAudio("Micrófono", hardware.microphone), describeAudio("Altavoces", hardware.speaker)],
     },
     { id: "sensors", title: "Sensores", description: "Lecturas de los sensores conectados.", href: "/sensors/" },
-    { id: "drive", title: "Movimiento", description: "Controles de conducción y motores." },
+    { id: "drive", title: "Movimiento", description: "Mando GameSir y simulación de tracción.", href: "/drive/" },
     { id: "voice", title: "Conversación", description: "Habla con Lux desde el panel.", href: "/conversation/" },
     { id: "settings", title: "Configuración", description: "Enciende la conversación y elige su modo de voz.", href: "/settings/" },
   ];
