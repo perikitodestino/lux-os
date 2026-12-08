@@ -9,6 +9,7 @@
 - La Pico actuó como central BLE. Detectó el mando en modo búsqueda, abrió una conexión GATT, encontró el servicio HID `0x1812` y activó notificaciones.
 - La Pico recibió informes de 10 bytes en el atributo 48 durante esta sesión. El usuario realizó las pulsaciones y el movimiento solicitados mirando el mando. En el sexto byte se observaron cuatro transiciones distintas (`01`, `08`, `10`, `02`), cada una seguida de `00` al soltar. El primer byte partió de `0x80`, alcanzó `0xff` al mover el stick a la derecha y volvió a `0x80` al soltar.
 - La primera exploración dejó de responder al imprimir las características. Tras reiniciar físicamente la Pico, la prueba funcionó comparando los UUID dentro del callback y encolando solo valores propios. MicroPython reutiliza los UUID que entrega al callback BLE.
+- Al repetir la instalación del firmware, la Pico detectó al mando pero agotó varios plazos al abrir el enlace. Más tarde volvió a `connected` y entregó un informe neutro en la API. Una reconexión observada no confirma que se recupere siempre de forma automática.
 
 ## Siguiente comprobación
 
