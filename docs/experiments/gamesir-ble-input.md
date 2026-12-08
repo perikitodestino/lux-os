@@ -17,4 +17,4 @@ Una captura de 30 s encontró saltos de `[100, -100, 100, -100]` a `[0, -1, 0, -
 
 Al cambiar el GameSir a modo cable con avance aplicado, el usuario observó que el coche virtual se detuvo. Antes del rearme, reconectar con el stick arriba reanudaba la marcha. Ahora cada conexión exige recibir el stick izquierdo centrado dentro de la zona muerta antes de admitir movimiento. Se comprobó esa lógica con una secuencia simulada de conexiones y lecturas. El panel indica cuándo hay que centrar el stick.
 
-Queda medir el tiempo de detección de pérdida y repetir físicamente la reconexión con el stick desplazado. El controlador físico tendrá que comprobar su parada antes de aplicar estas órdenes a los motores.
+El usuario repitió la prueba con el GameSir físico y confirmó que, tras reconectar con el stick desplazado, el coche virtual permanece parado hasta centrar el stick y moverlo de nuevo. Queda medir el tiempo de detección de pérdida y comprobar la parada con los motores montados.
