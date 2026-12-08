@@ -15,6 +15,8 @@
 
 Una captura de 30 s encontró saltos de `[100, -100, 100, -100]` a `[0, -1, 0, -1]` con el eje horizontal inmóvil y un solo punto de diferencia en el eje vertical. `pico/drive.py` interpola ahora entre rotación y giro en marcha hasta el 40 % del avance o retroceso normalizado. Se verificó la continuidad de las órdenes en ambos extremos del eje horizontal con todas las posiciones verticales.
 
+`pico/wheel_output.py` trata la inversión de cada rueda por separado. Reduce la orden a un ritmo inicial de 400 puntos porcentuales por segundo, mantiene cero durante al menos 80 ms y aumenta la orden en sentido contrario. El freno y la pérdida de enlace llevan la salida a cero sin esperar la rampa. La telemetría `wheels` es la salida protegida que muestra la web. `requested` conserva la orden sin procesar. Los tiempos se ajustarán con los TT montados.
+
 Al cambiar el GameSir a modo cable con avance aplicado, el usuario observó que el coche virtual se detuvo. Antes del rearme, reconectar con el stick arriba reanudaba la marcha. Ahora cada conexión exige recibir el stick izquierdo centrado dentro de la zona muerta antes de admitir movimiento. Se comprobó esa lógica con una secuencia simulada de conexiones y lecturas. El panel indica cuándo hay que centrar el stick.
 
 El usuario repitió la prueba con el GameSir físico y confirmó que, tras reconectar con el stick desplazado, el coche virtual permanece parado hasta centrar el stick y moverlo de nuevo. Queda medir el tiempo de detección de pérdida y comprobar la parada con los motores montados.

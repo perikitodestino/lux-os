@@ -9,7 +9,7 @@ import time
 import serial
 
 ROOT = Path(__file__).resolve().parent
-MODULES = ("drive.py", "gamepad.py", "main.py")
+MODULES = ("drive.py", "gamepad.py", "wheel_output.py", "main.py")
 
 
 def raw(dev, command):
