@@ -15,4 +15,6 @@
 
 Una captura de 30 s encontró saltos de `[100, -100, 100, -100]` a `[0, -1, 0, -1]` con el eje horizontal inmóvil y un solo punto de diferencia en el eje vertical. `pico/drive.py` interpola ahora entre rotación y giro en marcha hasta el 40 % del avance o retroceso normalizado. Se verificó la continuidad de las órdenes en ambos extremos del eje horizontal con todas las posiciones verticales.
 
-Mapear los controles restantes con pulsaciones etiquetadas individualmente. Comprobar la reconexión tras apagar el mando y cuánto tarda en detectarse la pérdida. La simulación conserva una posición mantenida mientras el enlace sigue activo. El futuro controlador físico debe tener su propia parada comprobada antes de aplicar estas órdenes a los motores.
+Al cambiar el GameSir a modo cable con avance aplicado, el usuario observó que el coche virtual se detuvo. Antes del rearme, reconectar con el stick arriba reanudaba la marcha. Ahora cada conexión exige recibir el stick izquierdo centrado dentro de la zona muerta antes de admitir movimiento. Se comprobó esa lógica con una secuencia simulada de conexiones y lecturas. El panel indica cuándo hay que centrar el stick.
+
+Queda medir el tiempo de detección de pérdida y repetir físicamente la reconexión con el stick desplazado. El controlador físico tendrá que comprobar su parada antes de aplicar estas órdenes a los motores.

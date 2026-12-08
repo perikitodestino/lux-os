@@ -4,7 +4,7 @@ from machine import Pin
 from ubinascii import hexlify
 import json
 
-from drive import mix
+from drive import axis, mix
 from gamepad import FACE_BUTTONS, Gamepad
 
 # Release the former button and keep its LED output dark.
@@ -12,10 +12,15 @@ Pin(14, Pin.IN)
 led = Pin(15, Pin.OUT, value=0)
 pad = Gamepad()
 last_report = ticks_ms()
+armed = False
+link_id = None
 
 while True:
     now = ticks_ms()
     pad.poll(now)
+    if pad.phase != "connected" or link_id != pad.link_id:
+        armed = False
+        link_id = pad.link_id
     if ticks_diff(now, last_report) >= 40:
         report = pad.report
         commands, mode = mix(128, 128)
@@ -24,11 +29,16 @@ while True:
         if pad.phase == "connected" and report:
             # HID may send only changes. The virtual car follows the held position.
             buttons = [name for name, mask in FACE_BUTTONS if report[5] & mask]
-            commands, mode = mix(report[0], report[1], "B" in buttons)
+            if not armed:
+                armed = not axis(report[0]) and not axis(report[1])
+            if armed:
+                commands, mode = mix(report[0], report[1], "B" in buttons)
+            else:
+                mode = "await-neutral"
         print("LUXRC1", json.dumps({
             "link": pad.phase, "error": pad.error,
             "report": hexlify(report).decode() if report else None,
-            "age": age, "buttons": buttons, "wheels": commands, "mode": mode,
+            "age": age, "buttons": buttons, "wheels": commands, "mode": mode, "armed": armed,
         }))
         last_report = now
     sleep_ms(5)

@@ -11,7 +11,7 @@ const labels: Record<string, string> = {
 };
 const motion: Record<string, string> = {
   idle: "Parado", brake: "Frenando", forward: "Avance", reverse: "Marcha atrás",
-  turn: "Giro en marcha", rotate: "Rotación en parado",
+  turn: "Giro en marcha", rotate: "Rotación en parado", "await-neutral": "Centra el stick izquierdo",
 };
 const buttons = ["Y", "X", "B", "A"] as const;
 

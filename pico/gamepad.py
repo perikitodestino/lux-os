@@ -32,6 +32,7 @@ class Gamepad:
         self.phase = "searching"
         self.report = None
         self.report_at = None
+        self.link_id = 0
         self.events = []
         self.handles = []
         self.inputs = set()
@@ -105,6 +106,7 @@ class Gamepad:
                     self.deadline = ticks_add(now, 12000)
                     self.ble.gap_connect(*self.peer)
             elif event == 7:
+                self.link_id += 1
                 self.error = None
                 self.phase = "discovering"
                 self.conn = handle
