@@ -8,6 +8,8 @@ La Pi 5 tiene un entorno de visión en `~/.local/share/lux-vision/venv` con `ope
 
 El panel permite activar el seguimiento facial de la cámara USB. Se confirmó una detección con la Brio y la aparición del recuadro en el navegador. Al desactivar el seguimiento, el recuadro desapareció y el directo siguió visible. [Pruebas y recuperación del detector](experiments/usb-face-tracking.md)
 
+La opción **Gestos** de la cámara USB detecta peinetas con MediaPipe y mantiene un contador por pestaña. Se comprobó que la detección de gestos y la facial reciben resultados a la vez con la Brio. [Pruebas y recuperación del detector de mano](experiments/usb-hand-gestures.md)
+
 ## Movimiento · 8 de diciembre de 2026
 
 La Pico WH arranca `pico/main.py`, que recibe el GameSir por BLE con `gamepad.py`, calcula las cuatro órdenes con `drive.py` y emite telemetría `LUXRC1` por USB. En la Pi, `lux-drive.service` lee el puerto y el panel **Movimiento** muestra la entrada del mando y una simulación de tracción. La API recibió entradas de ambos sticks y órdenes de avance, marcha atrás, giro, rotación y freno. La instalación RC reserva el USB de la Pico para movimiento. La voz queda disponible desde la web. [Firmware y restauración](recovery.md#instalar-el-firmware-rc-de-la-pico)

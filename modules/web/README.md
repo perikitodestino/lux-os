@@ -1,6 +1,6 @@
 # Lux OS web dashboard
 
-Panel local de Lux en Astro con React y TypeScript. La portada tiene seis tarjetas. En **Cámara** se puede elegir CSI o USB, descargar un JPEG del directo y activar el seguimiento facial en USB. Consulta la [preparación de OpenCV y YuNet](../../docs/experiments/usb-face-tracking.md) para restaurar el seguimiento en otra instalación.
+Panel local de Lux en Astro con React y TypeScript. La portada tiene seis tarjetas. En **Cámara** se puede elegir CSI o USB, descargar un JPEG del directo y activar el seguimiento facial y los gestos en USB. Consulta la preparación de [OpenCV y YuNet](../../docs/experiments/usb-face-tracking.md) y [MediaPipe](../../docs/experiments/usb-hand-gestures.md) para restaurar la detección en otra instalación.
 
 La vista inicia la cámara a demanda, comparte una captura por fuente entre las pestañas abiertas y libera el sensor al cerrar la última vista. El vídeo se sirve como MJPEG a 15 FPS. CSI usa `rpicam-vid` a 640 × 480 y USB usa FFmpeg a 1280 × 720. La descarga de fotos se guarda en el navegador.
 

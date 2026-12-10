@@ -5,12 +5,18 @@ import { createInterface } from "node:readline";
 import type { CameraListener } from "./camera";
 
 const vision = join(homedir(), ".local/share/lux-vision");
-const script = resolve("../sensors/camera/face_tracking.py");
-const model = join(vision, "models/face_detection_yunet_2023mar.onnx");
+const cameraScripts = resolve("../sensors/camera");
+const detectors = {
+  face: { env: "venv", script: "face_tracking.py", model: "face_detection_yunet_2023mar.onnx" },
+  gestures: { env: "hands-venv", script: "hand_gestures.py", model: "hand_landmarker.task" },
+};
 const period = 100;
 const encoder = new TextEncoder();
 
-export function trackFaces(
+export type VisionDetector = keyof typeof detectors;
+
+export function visionStream(
+  detector: VisionDetector,
   signal: AbortSignal,
   firstFrame: Buffer,
   subscribe: (listener: CameraListener) => () => void,
@@ -23,7 +29,10 @@ export function trackFaces(
         return;
       }
 
-      const worker = spawn(join(vision, "venv/bin/python"), [script, model], { stdio: ["pipe", "pipe", "pipe"] });
+      const { env, script, model } = detectors[detector];
+      const worker = spawn(join(vision, env, "bin/python"), [
+        join(cameraScripts, script), join(vision, "models", model),
+      ], { stdio: ["pipe", "pipe", "pipe"] });
       const samples = createInterface({ input: worker.stdout });
       let closed = false;
       let processing = false;
@@ -37,7 +46,7 @@ export function trackFaces(
       }
       function close(error?: Error) {
         if (closed) return;
-        if (error) console.error("Seguimiento facial", error.message, stderr);
+        if (error) console.error(`Visión (${detector})`, error.message, stderr);
         release();
         controller.close();
       }

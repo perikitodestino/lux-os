@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 
 import type { CameraSource } from "../lib/camera";
 import type { CameraPresence, Presence } from "../lib/status";
-import { trackFaces } from "./face-tracking";
+import { visionStream, type VisionDetector } from "./vision-stream";
 
 type Frame = Buffer;
 export type CameraListener = { frame: (frame: Frame) => void; close: () => void };
@@ -221,10 +221,10 @@ function unavailable() {
   return Response.json({ error: "No se pudo abrir la cámara de Lux." }, { status: 503, headers });
 }
 
-export async function trackingResponse(signal: AbortSignal) {
+export async function trackingResponse(signal: AbortSignal, detector: VisionDetector = "face") {
   const stream = await getCamera(signal, "usb");
   if (!stream) return unavailable();
-  return trackFaces(signal, stream.frame, (listener) => stream.camera.subscribe(listener));
+  return visionStream(detector, signal, stream.frame, (listener) => stream.camera.subscribe(listener));
 }
 
 export async function videoResponse(signal: AbortSignal, source: CameraSource) {

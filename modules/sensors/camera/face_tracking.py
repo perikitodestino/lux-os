@@ -4,11 +4,11 @@ import json
 import sys
 
 import cv2
-import numpy as np
+
+from frames import camera_frames
 
 
 ANALYSIS_SIZE = (480, 270)
-MAX_FRAME_BYTES = 2 * 1024 * 1024
 MAX_MISSES = 4
 Box = tuple[float, float, float, float]
 
@@ -64,15 +64,7 @@ def main(model):
     cv2.setNumThreads(2)
     detector = cv2.FaceDetectorYN.create(model, "", ANALYSIS_SIZE, 0.75)
     track = FaceTrack()
-    stream = sys.stdin.buffer
-    while header := stream.read(4):
-        size = int.from_bytes(header, "big")
-        if len(header) != 4 or not 0 < size <= MAX_FRAME_BYTES:
-            raise ValueError("Invalid JPEG frame size")
-        jpeg = stream.read(size)
-        if len(jpeg) != size:
-            break
-        frame = cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+    for frame in camera_frames():
         boxes = []
         if frame is not None:
             _, hits = detector.detect(cv2.resize(frame, ANALYSIS_SIZE, interpolation=cv2.INTER_AREA))

@@ -6,7 +6,7 @@
 
 En **Cámara → USB**, activa **Seguimiento facial**. Al detectar una cara, el panel muestra su recuadro. Si sale del plano, el recuadro desaparece y el estado cambia a **Buscando cara**. El seguimiento empieza por la cara más grande y conserva la selección por el solapamiento entre detecciones consecutivas.
 
-La Brio entrega vídeo a 1280 × 720. El [detector](../../modules/sensors/camera/face_tracking.py) analiza copias de 480 × 270. El [servidor del panel](../../modules/web/src/server/face-tracking.ts) toma hasta diez fotogramas por segundo de la captura compartida y publica coordenadas normalizadas y desvío en `/api/camera/tracking`. El detector arranca al activar el interruptor y se libera al desactivarlo o cerrar la vista.
+La Brio entrega vídeo a 1280 × 720. El [detector](../../modules/sensors/camera/face_tracking.py) analiza copias de 480 × 270. El [servidor del panel](../../modules/web/src/server/vision-stream.ts) toma hasta diez fotogramas por segundo de la captura compartida y publica coordenadas normalizadas y desvío en `/api/camera/tracking`. El detector arranca al activar el interruptor y se libera al desactivarlo o cerrar la vista.
 
 ## Preparar el entorno en la Pi
 

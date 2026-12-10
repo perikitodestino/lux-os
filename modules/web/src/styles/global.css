@@ -225,6 +225,9 @@ a.section-card .card-status { color: var(--accent); }
 .face-option label { display: inline-flex; gap: 6px; align-items: center; margin-top: 6px; }
 .face-option input { margin: 0; }
 .face-status { margin: 7px 0 0; font-size: .875rem; }
+.face-status[data-detected="true"] { color: var(--accent); }
+.gesture-count { display: flex; align-items: baseline; gap: .6rem; margin: 12px 0; }
+.gesture-count output { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
 
 .direction-pad {
   display: grid;

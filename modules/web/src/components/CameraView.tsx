@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Camera, ScanFace } from "lucide-react";
 import { cameraSource, type CameraSource } from "../lib/camera";
+import HandGestures from "./HandGestures";
 
 const directions = [
   { name: "Arriba", icon: ArrowUp, area: "up" },
@@ -184,6 +185,7 @@ export default function CameraView({ initialSource }: { initialSource: CameraSou
             </p>
           </div>
         </section>
+        <HandGestures key={source} usb={source === "usb"} live={connection === "live"} />
       </aside>
     </div>
   );
