@@ -40,7 +40,7 @@ Para recuperar las herramientas de Astro y React en esta misma Pi, consulta el [
 
 Copia fuera de la Pi los directorios `~/.config/lux-os/` y `~/.config/lux-conversacion/`, y el directorio de datos `~/.local/share/lux-conversacion/`. Este último también puede contener la instalación anterior y copias de firmware. Para copiar la memoria SQLite con consistencia, para primero la unidad de Lux. El respaldo que incluya la clave se guarda como archivo privado fuera de Git. Si quieres arrancar con memoria limpia, Lux crea la base al iniciar conversación.
 
-Formatear la tarjeta de la Pi 5 deja el firmware de la Pico en su propia memoria. Solo vuelve a cargar `pico/main.py` si la Pico se ha borrado o si necesitas actualizarlo.
+Formatear la tarjeta de la Pi 5 deja el firmware de la Pico en su propia memoria. Reinstala los cuatro m?dulos con el procedimiento RC anterior si la Pico se ha borrado o si necesitas actualizarlo.
 
 ## Instalación en la Pi
 
@@ -72,11 +72,7 @@ Formatear la tarjeta de la Pi 5 deja el firmware de la Pico en su propia memoria
    python3 main.py --list
    ```
 
-   Si hay que reinstalar el firmware de la Pico, hazlo antes de arrancar la conversación. El instalador hace una copia del firmware anterior y verifica el nuevo.
-
-   ```sh
-   python3 pico/deploy_pico.py /dev/serial/by-id/EL_ENLACE_DE_TU_PICO
-   ```
+   Para preparar la Pico y su lector USB, sigue [Instalar el firmware RC de la Pico](#instalar-el-firmware-rc-de-la-pico) antes de activar la voz.
 
 5. Instala las unidades de Lux y de conversación. Si estás migrando desde la unidad antigua `lux-conversacion.service`, detenla y deshabilítala para liberar el puerto USB y el micrófono. Al migrar desde una versión anterior de `lux-os.service`, detén esa unidad antes de arrancar la nueva unidad de voz.
 
@@ -89,6 +85,6 @@ Formatear la tarjeta de la Pi 5 deja el firmware de la Pico en su propia memoria
    journalctl _SYSTEMD_USER_UNIT=lux-voice.service -b -n 40 --no-pager
    ```
 
-6. Elige el modo y activa la conversación desde **Configuración**. En pulsación mantenida, espera el LED, habla y suelta. En GPT-Live, una pulsación inicia la sesión y otra la cierra. Para probar Piper con una frase propia, usa `python3 main.py --say "Lux listo"`.
+6. Elige el modo y activa la conversación desde **Configuración**. En pulsación mantenida, mant?n pulsado el control web, habla y su?ltalo. En GPT-Live, una pulsación inicia la sesión y otra la cierra. Para probar Piper con una frase propia, usa `python3 main.py --say "Lux listo"`.
 
 Fuentes de los componentes externos. [Whisper.cpp](https://github.com/ggml-org/whisper.cpp/tree/96ec4d9823e9d0211944172da35f9f29134af990) · [Modelo Whisper](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin) · [Piper 1.9.0](https://pypi.org/project/piper-tts/1.9.0/) · [Voz de Lux](https://huggingface.co/rhasspy/piper-voices/tree/0e65c26a78e9a841beb05f417d0240aca74d38cb/es/es_ES/sharvard/medium)

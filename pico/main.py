@@ -1,6 +1,5 @@
 """Lux Pico firmware entry point."""
 from time import sleep_ms, ticks_diff, ticks_ms
-from machine import Pin
 from ubinascii import hexlify
 import json
 
@@ -8,9 +7,6 @@ from drive import axis, mix
 from gamepad import FACE_BUTTONS, Gamepad
 from wheel_output import WheelOutput
 
-# Release the former button and keep its LED output dark.
-Pin(14, Pin.IN)
-led = Pin(15, Pin.OUT, value=0)
 pad = Gamepad()
 outputs = [WheelOutput() for _ in range(4)]
 last_report = ticks_ms()

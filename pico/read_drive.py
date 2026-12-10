@@ -27,6 +27,13 @@ def run():
                                     sample = json.loads(line[7:])
                                 except ValueError:
                                     continue
+                                if not isinstance(sample, dict):
+                                    continue
+                                wheels = sample.get("wheels")
+                                if not isinstance(wheels, list) or len(wheels) != 4:
+                                    continue
+                                if any(type(w) is not int or abs(w) > 100 for w in wheels):
+                                    continue
                                 sample["timestamp"] = time.time_ns() // 1_000_000
                                 temporary.write_text(json.dumps(sample))
                                 temporary.replace(output)

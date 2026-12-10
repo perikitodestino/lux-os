@@ -23,7 +23,7 @@ El primer ensayo real de pulsación mantenida transcribió y obtuvo la respuesta
 
 El panel desplegado admite grabación clásica sin mantener pulsado. Se comprobó en navegador con ratón y entrada táctil emulada, con el servicio de voz simulado para las pruebas de grabación. Soltar después del gesto conserva la captura. El panel mantiene la conexión hasta enviar o cancelar el turno.
 
-El pulsador físico se dejó desactivado en la Pico. GP14 queda como entrada sin resistencia interna y la voz se usa desde el panel.
+El pulsador físico se dejó desactivado en la Pico. El 10 de diciembre se retir? la inicializaci?n de GP14 y GP15 del firmware RC. La voz se usa desde el panel.
 
 ## Voz · 6 de diciembre de 2026
 
