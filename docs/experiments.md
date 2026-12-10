@@ -4,6 +4,7 @@ Busca una prueba por su nombre, componente o GPIO. Cada ficha empieza con su alc
 
 | Área | Ficha | Términos de búsqueda | Qué se probó |
 | --- | --- | --- | --- |
+| Movimiento | [Paso a paso Freenove](experiments/freenove-stepper.md) | 28BYJ-48, ULN2003, GP15, GP14, GP13, GP12 | Vuelta nominal en RAM y recuperación de la telemetría RC. |
 | Movimiento | [GameSir por Bluetooth en la Pico WH](experiments/gamesir-ble-input.md) | GameSir G7 Pro 8K, BLE, HID, 0x1812, mando, stick, RC | Conexión directa y lectura de A, B, X, Y y del eje horizontal izquierdo. |
 | Sensores | [IMU MPU-6500](experiments/imu-mpu6050.md) | MPU-6050, HW-123E, I²C, GP4, GP5, acelerómetro, giroscopio | Identificación, panel en directo, corrección del cero y giros sobre la mesa. |
 | Sensores | [PIR de movimiento · HC-SR501](experiments/pir-hc-sr501.md) | PIR, HC-SR501, GP8, GP20, powerboard, hub USB | Detección, masa común y tiempos de retención. |
