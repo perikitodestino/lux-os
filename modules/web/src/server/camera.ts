@@ -5,9 +5,10 @@ import { promisify } from "node:util";
 
 import type { CameraSource } from "../lib/camera";
 import type { CameraPresence, Presence } from "../lib/status";
+import { trackFaces } from "./face-tracking";
 
 type Frame = Buffer;
-type Listener = { frame: (frame: Frame) => void; close: () => void };
+export type CameraListener = { frame: (frame: Frame) => void; close: () => void };
 const boundary = "lux-frame";
 const startMarker = Buffer.from([255, 216]);
 const endMarker = Buffer.from([255, 217]);
@@ -47,7 +48,7 @@ async function listCamera(): Promise<Presence> {
 class CameraSession {
   private readonly child;
 
-  private listeners = new Set<Listener>();
+  private listeners = new Set<CameraListener>();
   private buffer = Buffer.alloc(0);
   private lastFrame: Frame | undefined;
   private stderr = "";
@@ -114,7 +115,7 @@ class CameraSession {
     }
   }
 
-  subscribe(listener: Listener) {
+  subscribe(listener: CameraListener) {
     clearTimeout(this.idleTimer);
     this.listeners.add(listener);
     return () => {
@@ -218,6 +219,12 @@ export function getCameraPresence(): CameraPresence {
 
 function unavailable() {
   return Response.json({ error: "No se pudo abrir la cámara de Lux." }, { status: 503, headers });
+}
+
+export async function trackingResponse(signal: AbortSignal) {
+  const stream = await getCamera(signal, "usb");
+  if (!stream) return unavailable();
+  return trackFaces(signal, stream.frame, (listener) => stream.camera.subscribe(listener));
 }
 
 export async function videoResponse(signal: AbortSignal, source: CameraSource) {

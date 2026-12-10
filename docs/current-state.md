@@ -6,6 +6,8 @@ El panel **Cámara** permite elegir entre CSI y USB. La Logitech MX Brio conecta
 
 La Pi 5 tiene un entorno de visión en `~/.local/share/lux-vision/venv` con `opencv-python-headless==5.1.0.95` y `numpy==2.5.5`. Desde ese entorno, OpenCV leyó diez fotogramas de la Brio a 1280 × 720 usando el stream USB del panel y convirtió un fotograma a escala de grises. El panel estaba utilizando la cámara durante la comprobación de acceso directo.
 
+El panel permite activar el seguimiento facial de la cámara USB. Se confirmó una detección con la Brio y la aparición del recuadro en el navegador. Al desactivar el seguimiento, el recuadro desapareció y el directo siguió visible. [Pruebas y recuperación del detector](experiments/usb-face-tracking.md)
+
 ## Movimiento · 8 de diciembre de 2026
 
 La Pico WH arranca `pico/main.py`, que recibe el GameSir por BLE con `gamepad.py`, calcula las cuatro órdenes con `drive.py` y emite telemetría `LUXRC1` por USB. En la Pi, `lux-drive.service` lee el puerto y el panel **Movimiento** muestra la entrada del mando y una simulación de tracción. La API recibió entradas de ambos sticks y órdenes de avance, marcha atrás, giro, rotación y freno. La instalación RC reserva el USB de la Pico para movimiento. La voz queda disponible desde la web. [Firmware y restauración](recovery.md#instalar-el-firmware-rc-de-la-pico)

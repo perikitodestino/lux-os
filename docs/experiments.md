@@ -21,4 +21,5 @@ Busca una prueba por su nombre, componente o GPIO. Cada ficha empieza con su alc
 | Voz | [Tono y saludo de Lux](experiments/conversation-tone.md) | system prompt, Luna, Piper, tono, saludo, Lux, Luz, emojis, perfil | Pruebas de personalidad, perfil y respuesta oral. |
 | Voz | [GPT-Live 1.1](experiments/gpt-live-voice.md) | GPT-Live, voz a voz, GP14, WebSocket, PCM, Piper | Sesión de voz nativa y elección de modo. |
 | Cámara | [Cámara CSI](experiments/csi-camera.md) | CSI, cámara, foto, MJPEG, vídeo, pan/tilt | Captura de fotos y vista de cámara en el panel. |
+| Cámara | [Seguimiento facial con la cámara USB](experiments/usb-face-tracking.md) | MX Brio, USB, YuNet, OpenCV, cara | Recuadro en directo y detección del desvío respecto al centro de la imagen. |
 | Web | [Entorno web](experiments/astro-web-environment.md) | Astro, React, Node, SSR, panel | Ensayo temporal de compilación y respuesta local. |

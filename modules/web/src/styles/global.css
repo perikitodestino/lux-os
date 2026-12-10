@@ -168,6 +168,7 @@ a.section-card .card-status { color: var(--accent); }
 .camera-frame {
   display: grid;
   place-items: center;
+  position: relative;
   aspect-ratio: 1;
   background: #05090b;
   text-align: center;
@@ -175,6 +176,8 @@ a.section-card .card-status { color: var(--accent); }
 
 .camera-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .camera-frame[data-source="usb"] { aspect-ratio: 16 / 9; }
+.camera-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.camera-overlay rect { fill: none; stroke: #5cf5c0; stroke-width: 3px; }
 .camera-source { display: flex; align-items: center; gap: 12px; padding: 12px 18px; }
 .camera-feedback { padding: 20px; color: var(--muted); }
 .camera-feedback p { color: #eef4f7; }
@@ -221,6 +224,7 @@ a.section-card .card-status { color: var(--accent); }
 .face-option { display: flex; align-items: flex-start; gap: 12px; color: var(--muted); }
 .face-option label { display: inline-flex; gap: 6px; align-items: center; margin-top: 6px; }
 .face-option input { margin: 0; }
+.face-status { margin: 7px 0 0; font-size: .875rem; }
 
 .direction-pad {
   display: grid;

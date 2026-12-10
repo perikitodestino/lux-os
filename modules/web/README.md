@@ -1,8 +1,8 @@
 # Lux OS web dashboard
 
-Panel local de Lux en Astro con React y TypeScript. La portada tiene seis tarjetas y Cámara muestra el directo de la cámara CSI mediante `rpicam-vid`. **Hacer foto** descarga un JPEG del directo. El movimiento y el reconocimiento facial aparecen desactivados.
+Panel local de Lux en Astro con React y TypeScript. La portada tiene seis tarjetas. En **Cámara** se puede elegir CSI o USB, descargar un JPEG del directo y activar el seguimiento facial en USB. Consulta la [preparación de OpenCV y YuNet](../../docs/experiments/usb-face-tracking.md) para restaurar el seguimiento en otra instalación.
 
-La vista inicia la cámara a demanda, comparte una sola captura entre las pestañas abiertas y libera el sensor al cerrar la última vista. El vídeo se sirve como MJPEG de 640×480 a 15 FPS. La vista cuadrada respeta la proporción de la imagen. Solo se toma una foto cuando se pulsa el botón y la descarga se guarda en el navegador.
+La vista inicia la cámara a demanda, comparte una captura por fuente entre las pestañas abiertas y libera el sensor al cerrar la última vista. El vídeo se sirve como MJPEG a 15 FPS. CSI usa `rpicam-vid` a 640 × 480 y USB usa FFmpeg a 1280 × 720. La descarga de fotos se guarda en el navegador.
 
 La portada consulta `/api/status` cada tres segundos. Cuando la Pi enumera la cámara CSI, el panel comprueba que entregue un fotograma antes de habilitar la tarjeta. La comprobación reutiliza el directo si ya está abierto y, en reposo, conserva el resultado durante quince segundos. El estado de la Pico indica si aparece por USB y el de conversación si su servicio está activo. El audio distingue los puertos de captura y reproducción de la tarjeta ALSA `Device` (configurable con `LUX_AUDIO_CARD`). El estado de los jacks solo se puede mostrar cuando PipeWire lo conoce. El adaptador Unitek de Lux expone la entrada y la salida, pero informa disponibilidad desconocida en ambos jacks.
 
