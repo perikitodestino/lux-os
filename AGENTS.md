@@ -1,6 +1,8 @@
 # Trabajar en Lux OS
 
-Lux es un robot casero que se construye por etapas. El repositorio de Windows contiene la aplicación de la Raspberry Pi 5, el firmware MicroPython de la Pico y los experimentos que permitieron llegar hasta aquí. El código de la Pi se despliega desde este repositorio.
+Lux es un proyecto personal de robótica autónoma a medio y largo plazo. Consulta la [visión del proyecto](README.md) al retomar el trabajo. «Coche» y «RC» se refieren a la plataforma móvil y a su etapa de control manual. Al documentar pruebas o proponer cambios, sitúa cada avance dentro del objetivo de autonomía, percepción, iniciativa y personalidad conversacional. Registra las capacidades comprobadas y las previstas según su estado real.
+
+El repositorio de Windows contiene la aplicación de la Raspberry Pi 5, el firmware MicroPython de la Pico y los experimentos de desarrollo. El código de la Pi se despliega desde este repositorio.
 
 ## Al empezar un chat
 
