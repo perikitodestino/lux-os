@@ -1,5 +1,9 @@
 # Estado actual de Lux OS
 
+## Cámara USB · 10 de diciembre de 2026
+
+El panel **Cámara** permite elegir entre CSI y USB. La Logitech MX Brio conectada a la Pi 5 entregó vídeo en directo a 1280 × 720 y una foto JPEG desde los endpoints del panel. Se comprobó el cambio a USB con el selector en el navegador. La Pi no detectó una cámara CSI conectada durante esta prueba.
+
 ## Movimiento · 8 de diciembre de 2026
 
 La Pico WH arranca `pico/main.py`, que recibe el GameSir por BLE con `gamepad.py`, calcula las cuatro órdenes con `drive.py` y emite telemetría `LUXRC1` por USB. En la Pi, `lux-drive.service` lee el puerto y el panel **Movimiento** muestra la entrada del mando y una simulación de tracción. La API recibió entradas de ambos sticks y órdenes de avance, marcha atrás, giro, rotación y freno. La instalación RC reserva el USB de la Pico para movimiento. La voz queda disponible desde la web. [Firmware y restauración](recovery.md#instalar-el-firmware-rc-de-la-pico)

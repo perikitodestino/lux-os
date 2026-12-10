@@ -1,7 +1,9 @@
 import { execFile, spawn } from "node:child_process";
 import { Buffer } from "node:buffer";
+import { readdir } from "node:fs/promises";
 import { promisify } from "node:util";
 
+import type { CameraSource } from "../lib/camera";
 import type { CameraPresence, Presence } from "../lib/status";
 
 type Frame = Buffer;
@@ -16,6 +18,9 @@ const cameraCheckInterval = 15_000;
 let cameraPresence: CameraPresence = "unknown";
 let cameraCheckedUntil = 0;
 let checkingCamera: Promise<void> | undefined;
+let usbPresence: CameraPresence = "unknown";
+let usbCheckedUntil = 0;
+let checkingUsb: Promise<void> | undefined;
 
 function rememberCamera(state: CameraPresence) {
   cameraPresence = state;
@@ -40,11 +45,7 @@ async function listCamera(): Promise<Presence> {
 }
 
 class CameraSession {
-  private readonly child = spawn("rpicam-vid", [
-    "--nopreview", "--timeout", "0", "--codec", "mjpeg",
-    "--width", "640", "--height", "480", "--framerate", "15",
-    "--quality", "82", "--output", "-",
-  ], { stdio: ["ignore", "pipe", "pipe"] });
+  private readonly child;
 
   private listeners = new Set<Listener>();
   private buffer = Buffer.alloc(0);
@@ -53,28 +54,30 @@ class CameraSession {
   private idleTimer?: ReturnType<typeof setTimeout>;
   private killTimer?: ReturnType<typeof setTimeout>;
   private watchdog = setTimeout(() => {
-    rememberCamera("unavailable");
+    this.remember("unavailable");
     this.stop();
   }, 6000);
   closing = false;
-  readonly closed = new Promise<void>((resolve) => {
-    this.child.once("close", (code) => {
-      if (!this.closing) {
-        rememberCamera("unavailable");
-        if (code !== 0) console.error("rpicam-vid dejó de funcionar", code, this.stderr);
-      }
-      this.closing = true;
-      clearTimeout(this.idleTimer);
-      clearTimeout(this.watchdog);
-      clearTimeout(this.killTimer);
-      for (const listener of this.listeners) listener.close();
-      this.listeners.clear();
-      resolve();
-    });
-  });
+  readonly closed: Promise<void>;
 
-  constructor() {
-    this.child.on("error", (error) => console.error("No se pudo abrir rpicam-vid", error));
+  constructor(command: string, args: string[], private readonly remember: (state: CameraPresence) => void) {
+    this.child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
+    this.closed = new Promise<void>((resolve) => {
+      this.child.once("close", (code) => {
+        if (!this.closing) {
+          this.remember("unavailable");
+          if (code !== 0) console.error(`${command} dejó de funcionar`, code, this.stderr);
+        }
+        this.closing = true;
+        clearTimeout(this.idleTimer);
+        clearTimeout(this.watchdog);
+        clearTimeout(this.killTimer);
+        for (const listener of this.listeners) listener.close();
+        this.listeners.clear();
+        resolve();
+      });
+    });
+    this.child.on("error", (error) => console.error(`No se pudo abrir ${command}`, error));
     this.child.stderr.on("data", (chunk: Buffer) => {
       this.stderr = (this.stderr + chunk.toString()).slice(-2048);
     });
@@ -105,7 +108,7 @@ class CameraSession {
       }
       this.lastFrame = this.buffer.subarray(start, end + endMarker.length);
       this.buffer = this.buffer.subarray(end + endMarker.length);
-      rememberCamera("available");
+      this.remember("available");
       this.watchdog.refresh();
       for (const listener of this.listeners) listener.frame(this.lastFrame);
     }
@@ -139,26 +142,59 @@ class CameraSession {
   }
 }
 
-let session: CameraSession | undefined;
+const sessions: Partial<Record<CameraSource, CameraSession>> = {};
 
-async function getCamera(signal: AbortSignal) {
-  const active = session;
+async function findUsbCamera() {
+  try {
+    const devices = await readdir("/dev/v4l/by-id");
+    const capture = devices.filter((name) => name.startsWith("usb-") && name.endsWith("-video-index0")).sort();
+    const name = capture.find((item) => item.startsWith("usb-046d_MX_Brio_")) ?? capture[0];
+    return name ? `/dev/v4l/by-id/${name}` : undefined;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+}
+
+function rememberUsb(state: CameraPresence) {
+  usbPresence = state;
+  usbCheckedUntil = Date.now() + cameraCheckInterval;
+}
+
+async function getCamera(signal: AbortSignal, source: CameraSource) {
+  const device = source === "usb" ? await findUsbCamera() : undefined;
+  const active = sessions[source];
   if (active?.closing) await active.closed;
   if (signal.aborted) return;
-  if (session?.closing) session = undefined;
-  const camera = session ??= new CameraSession();
+  if (source === "usb" && !device) {
+    rememberUsb("missing");
+    return;
+  }
+  if (sessions[source]?.closing) delete sessions[source];
+  const camera = sessions[source] ??= device
+    ? new CameraSession("ffmpeg", [
+      "-nostdin", "-hide_banner", "-loglevel", "error", "-f", "v4l2", "-input_format", "mjpeg",
+      "-video_size", "1280x720", "-framerate", "15", "-i", device,
+      "-an", "-c:v", "copy", "-f", "mjpeg", "-",
+    ], rememberUsb)
+    : new CameraSession("rpicam-vid", [
+      "--nopreview", "--timeout", "0", "--codec", "mjpeg",
+      "--width", "640", "--height", "480", "--framerate", "15",
+      "--quality", "82", "--output", "-",
+    ], rememberCamera);
   const frame = await camera.ready(signal);
   if (frame && !signal.aborted && !camera.closing) return { camera, frame };
-  if (!signal.aborted && session === camera) rememberCamera("unavailable");
+  if (!signal.aborted && sessions[source] === camera) {
+    (source === "usb" ? rememberUsb : rememberCamera)("unavailable");
+  }
 }
 
 async function checkCamera() {
   const state = await listCamera();
-  if (state !== "available" && (!session || session.closing)) {
+  if (state !== "available" && (!sessions.csi || sessions.csi.closing)) {
     rememberCamera(state);
     return;
   }
-  const frame = await getCamera(AbortSignal.timeout(8000));
+  const frame = await getCamera(AbortSignal.timeout(8000), "csi");
   if (!frame) rememberCamera("unavailable");
 }
 
@@ -168,15 +204,24 @@ export function getCameraPresence(): CameraPresence {
       .catch(() => rememberCamera("unknown"))
       .finally(() => { checkingCamera = undefined; });
   }
-  return cameraPresence;
+  if (!checkingUsb && Date.now() >= usbCheckedUntil) {
+    checkingUsb = findUsbCamera()
+      .then((device) => rememberUsb(device ? "available" : "missing"))
+      .catch(() => rememberUsb("unknown"))
+      .finally(() => { checkingUsb = undefined; });
+  }
+  if (cameraPresence === "available" || usbPresence === "available") return "available";
+  if (cameraPresence === "missing" && usbPresence === "missing") return "missing";
+  if (cameraPresence === "unavailable" || usbPresence === "unavailable") return "unavailable";
+  return "unknown";
 }
 
 function unavailable() {
   return Response.json({ error: "No se pudo abrir la cámara de Lux." }, { status: 503, headers });
 }
 
-export async function videoResponse(signal: AbortSignal) {
-  const stream = await getCamera(signal);
+export async function videoResponse(signal: AbortSignal, source: CameraSource) {
+  const stream = await getCamera(signal, source);
   if (!stream) return unavailable();
   const { camera, frame } = stream;
   let release = () => {};
@@ -206,8 +251,8 @@ export async function videoResponse(signal: AbortSignal) {
   });
 }
 
-export async function photoResponse(signal: AbortSignal) {
-  const shot = await getCamera(signal);
+export async function photoResponse(signal: AbortSignal, source: CameraSource) {
+  const shot = await getCamera(signal, source);
   if (!shot) return unavailable();
   const timestamp = new Date().toISOString().replaceAll(":", "-").slice(0, 19);
   return new Response(new Uint8Array(shot.frame), {

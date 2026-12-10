@@ -46,8 +46,8 @@ export default function Dashboard({ initialStatus }: { initialStatus: HardwareSt
 
   const camera = {
     available: { description: "Abre el panel de la cámara de Lux.", statusLabel: "Detectada", href: "/camera/" },
-    missing: { description: "La Pi no detecta ninguna cámara CSI.", statusLabel: "No detectada" },
-    unavailable: { description: "La cámara CSI no envía imagen.", statusLabel: "Sin señal" },
+    missing: { description: "La Pi no detecta cámaras CSI ni USB.", statusLabel: "No detectada", href: "/camera/" },
+    unavailable: { description: "No se pudo obtener imagen de la cámara.", statusLabel: "Sin señal", href: "/camera/" },
     unknown: { description: "La Pi no pudo comprobar la cámara.", statusLabel: "Sin comprobar" },
   }[hardware.camera];
   const sections: Section[] = [

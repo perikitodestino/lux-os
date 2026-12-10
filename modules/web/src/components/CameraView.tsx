@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Camera, ScanFace } from "lucide-react";
+import { cameraSource, type CameraSource } from "../lib/camera";
 
 const directions = [
   { name: "Arriba", icon: ArrowUp, area: "up" },
@@ -8,7 +9,8 @@ const directions = [
   { name: "Derecha", icon: ArrowRight, area: "right" },
 ];
 
-export default function CameraView() {
+export default function CameraView({ initialSource }: { initialSource: CameraSource }) {
+  const [source, setSource] = useState(initialSource);
   const [connection, setConnection] = useState<"opening" | "live" | "error">("opening");
   const [attempt, setAttempt] = useState(0);
   const [takingPhoto, setTakingPhoto] = useState(false);
@@ -18,7 +20,7 @@ export default function CameraView() {
   useEffect(() => {
     if (image.current?.naturalWidth) setConnection("live");
     else if (image.current?.complete) setConnection("error");
-  }, [attempt]);
+  }, [attempt, source]);
 
   function reconnect() {
     setPhotoError("");
@@ -30,7 +32,7 @@ export default function CameraView() {
     setTakingPhoto(true);
     setPhotoError("");
     try {
-      const response = await fetch("/api/camera/photo", { cache: "no-store" });
+      const response = await fetch(`/api/camera/photo?source=${source}`, { cache: "no-store" });
       if (!response.ok) throw new Error("Camera unavailable");
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
@@ -51,7 +53,26 @@ export default function CameraView() {
   return (
     <div className="camera-layout">
       <section className="camera-view" aria-label="Vídeo en directo">
-        <div className="camera-frame">
+        <div className="camera-source">
+          <label htmlFor="camera-source">Cámara</label>
+          <select
+            id="camera-source"
+            className="camera-button"
+            value={source}
+            onChange={(event) => {
+              const next = cameraSource(event.target.value);
+              setSource(next);
+              reconnect();
+              const url = new URL(window.location.href);
+              url.searchParams.set("source", next);
+              window.history.replaceState(null, "", url);
+            }}
+          >
+            <option value="csi">CSI</option>
+            <option value="usb">USB</option>
+          </select>
+        </div>
+        <div className="camera-frame" data-source={source}>
           {connection === "error" ? (
             <div className="camera-feedback">
               <Camera size={35} aria-hidden="true" />
@@ -60,9 +81,9 @@ export default function CameraView() {
             </div>
           ) : (
             <img
-              key={attempt}
+              key={`${source}-${attempt}`}
               ref={image}
-              src={`/api/camera/stream?attempt=${attempt}`}
+              src={`/api/camera/stream?source=${source}&attempt=${attempt}`}
               alt="Imagen en directo de la cámara de Lux"
               onLoad={() => setConnection("live")}
               onError={() => setConnection("error")}
