@@ -1,5 +1,13 @@
 # Trabajo pendiente
 
+## Gestos y seguimiento autónomo
+
+El usuario dejó en pausa el trabajo de visión para decidir qué gestos le resultarían útiles. El [seguimiento facial](experiments/usb-face-tracking.md) y el [contador de peinetas](experiments/usb-hand-gestures.md) están desplegados.
+
+- **Doble peineta.** Al retomar, comprobar la detección por mano. La propuesta es confirmar y rearmar cada mano por separado. Dos gestos simultáneos podrían sumar dos y generar una sola reacción.
+- **Reacciones a gestos.** Quedó como propuesta un registro que asigne una reacción a cada gesto confirmado. Las acciones fijas se resolverían en la Pi. Las reacciones conversacionales enviarían a Luna un evento de texto por gesto, con respuesta visible en el panel y la opción de reproducirla por Piper.
+- **Seguir al usuario de forma autónoma.** Es una fase futura que el usuario pedirá cuando quiera retomarla. Incluye reconocer a la persona objetivo con la cámara y mover a Lux para seguirla. El recuadro y el desvío del seguimiento facial actual sirven como punto de partida.
+
 ## Ensayo de voz con GPT-Live-1.1
 
 GPT-Live 1.1 está disponible en Configuración junto con pulsación mantenida. El encendido y el modo tienen preferencias separadas. La Pi abrió y cerró una sesión real con audio sintético. El [ensayo](experiments/gpt-live-voice.md) recoge la comprobación y el [modo de conversación](conversation-usage.md) describe el botón y la memoria disponible.

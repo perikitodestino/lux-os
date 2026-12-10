@@ -8,6 +8,8 @@ En **Cámara → USB → Gestos**, activa **Detectar peinetas**. El [detector](.
 
 El panel conserva el total al recargar la misma pestaña. **Poner a cero** reinicia el contador. Mantener el gesto durante el reinicio conserva la detección en curso.
 
+El usuario informó que la doble peineta no se detectó en su prueba. MediaPipe busca hasta dos manos, pero el código combina ambas detecciones en un único estado. Aunque ambas manos pasen el filtro, el estado activo solo suma un gesto. La causa del cero observado queda por comprobar con los resultados de cada mano.
+
 ## Preparar el entorno en la Pi
 
 ```sh
