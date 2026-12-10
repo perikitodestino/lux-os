@@ -13,8 +13,12 @@ from deploy_pico import raw
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port")
+    parser.add_argument("--sweep", action="store_true", help="Run +75, -75, +75 degrees nominally.")
     args = parser.parse_args()
     source = Path(__file__).with_name("turn_once.py").read_text(encoding="ascii")
+    segments, delay = ((853, -853, 853), 3) if args.sweep else ((4096,), 4)
+    source += f"\nmove({segments!r}, {delay})\n"
+    expected = f"STEPPER_DONE {sum(abs(steps) for steps in segments)}"
 
     with serial.Serial(args.port, 115200, timeout=3, write_timeout=3, exclusive=True) as dev:
         try:
@@ -26,7 +30,7 @@ def main():
                 raise RuntimeError("The Pico did not enter raw REPL.")
             dev.timeout = 22
             result = raw(dev, source)
-            if result != "STEPPER_DONE 4096":
+            if result != expected:
                 raise RuntimeError(f"Unexpected result: {result!r}")
             print(result)
         finally:
