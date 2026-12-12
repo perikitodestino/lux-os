@@ -1,10 +1,16 @@
 <section class="bmp180" aria-labelledby="bmp180-title">
   <header>
-    <h2 id="bmp180-title">BMP180</h2>
-    <p id="bmp180-status" role="status">Conectando…</p>
+    <h2 id="bmp180-title">BMP180 y DHT11</h2>
+    <div>
+      <p id="bmp180-status" role="status">BMP180 · Conectando…</p>
+      <p id="dht11-status" role="status">DHT11 · Conectando…</p>
+    </div>
   </header>
   <dl>
-    <div><dt>Temperatura</dt><dd id="bmp180-temperature">—</dd></div>
+    <div><dt>Temperatura BMP180</dt><dd id="bmp180-temperature">—</dd></div>
+    <div><dt>Temperatura DHT11</dt><dd id="dht11-temperature">—</dd></div>
+    <div><dt>DHT11 − BMP180</dt><dd id="temperature-difference">—</dd></div>
+    <div><dt>Humedad DHT11</dt><dd id="dht11-humidity">—</dd></div>
     <div><dt>Presión local</dt><dd id="bmp180-pressure">—</dd></div>
     <div><dt>Altura relativa</dt><dd id="bmp180-height">—</dd></div>
   </dl>
@@ -12,13 +18,25 @@
 </section>
 
 <script>
-  type Sample = { state: string; temperature?: number; pressure?: number };
+  type Sample = {
+    state: string;
+    temperature?: number;
+    pressure?: number;
+    dht11?: { state: string; temperature?: number; humidity?: number };
+  };
   const status = document.querySelector<HTMLElement>("#bmp180-status")!;
   const temperature = document.querySelector<HTMLElement>("#bmp180-temperature")!;
+  const dhtStatus = document.querySelector<HTMLElement>("#dht11-status")!;
+  const dhtTemperature = document.querySelector<HTMLElement>("#dht11-temperature")!;
+  const humidity = document.querySelector<HTMLElement>("#dht11-humidity")!;
+  const difference = document.querySelector<HTMLElement>("#temperature-difference")!;
   const pressure = document.querySelector<HTMLElement>("#bmp180-pressure")!;
   const height = document.querySelector<HTMLElement>("#bmp180-height")!;
   const zero = document.querySelector<HTMLButtonElement>("#bmp180-zero")!;
   const reading = new Intl.NumberFormat("es", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const signed = new Intl.NumberFormat("es", {
+    minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero",
+  });
   const precise = new Intl.NumberFormat("es", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const labels: Record<string, string> = {
     live: "En directo",
@@ -43,8 +61,12 @@
   });
 
   function show(sample: Sample) {
-    const label = labels[sample.state] ?? labels.offline;
+    const label = "BMP180 · " + (labels[sample.state] ?? labels.offline);
     if (status.textContent !== label) status.textContent = label;
+    const dht = sample.dht11;
+    const dhtMessage = dht?.state === "missing" ? "Sensor sin respuesta" : labels[dht?.state ?? "offline"] ?? labels.offline;
+    const dhtLabel = "DHT11 · " + dhtMessage;
+    if (dhtStatus.textContent !== dhtLabel) dhtStatus.textContent = dhtLabel;
     const live = sample.state === "live" && Number.isFinite(sample.temperature)
       && Number.isFinite(sample.pressure) && sample.pressure! > 0;
     status.dataset.live = String(live);
@@ -52,6 +74,14 @@
     zero.disabled = !live;
     temperature.textContent = live ? reading.format(sample.temperature!) + " °C" : "—";
     pressure.textContent = live ? precise.format(sample.pressure!) + " hPa" : "—";
+    const dhtLive = dht?.state === "live" && Number.isFinite(dht.temperature)
+      && Number.isFinite(dht.humidity);
+    dhtStatus.dataset.live = String(dhtLive);
+    dhtTemperature.textContent = dhtLive ? reading.format(dht.temperature!) + " °C" : "—";
+    humidity.textContent = dhtLive ? reading.format(dht.humidity!) + " %" : "—";
+    difference.textContent = live && dhtLive
+      ? signed.format(dht.temperature! - sample.temperature!) + " °C"
+      : "—";
     showHeight();
   }
 
@@ -83,10 +113,15 @@
   h2 { margin: 0; font-size: 1.8rem; }
   p { color: var(--muted); margin: 0; text-align: right; }
   p[data-live="true"] { color: var(--accent); }
-  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 20px 0; }
+  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
   dl div { border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
   dt { color: var(--muted); }
   dd { margin: 4px 0 0; font-size: clamp(1.05rem, 3vw, 1.6rem); font-variant-numeric: tabular-nums; }
   button { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; color: inherit; background: transparent; cursor: pointer; }
   button:disabled { opacity: .6; cursor: default; }
+  @media (max-width: 580px) {
+    header { flex-wrap: wrap; }
+    p { text-align: left; }
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>

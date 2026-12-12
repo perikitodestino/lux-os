@@ -1,4 +1,4 @@
-"""Run the BMP180 bench test in Pico 2 W RAM and update the panel."""
+"""Run the BMP180 and DHT11 bench test in Pico 2 W RAM and update the panel."""
 import argparse
 import json
 import os
@@ -26,6 +26,21 @@ def decode(line):
     return None
 
 
+def decode_dht(line):
+    fields = line.strip().split()
+    if fields == [b"DHT11", b"missing"]:
+        return {"state": "missing"}
+    if len(fields) == 4 and fields[:2] == [b"DHT11", b"sample"]:
+        try:
+            temperature, humidity = map(float, fields[2:])
+        except ValueError:
+            return None
+        if 0 <= temperature <= 50 and 0 <= humidity <= 100:
+            return {"state": "live", "temperature": temperature, "humidity": humidity}
+        return {"state": "range"}
+    return None
+
+
 def collect(device, source, output):
     stage = output.with_suffix(".tmp")
     try:
@@ -42,15 +57,22 @@ def collect(device, source, output):
         device.write(source + b"\x04")
         if device.read(2) != b"OK":
             raise RuntimeError("The Pico did not accept the BMP180 experiment.")
+        bmp, dht = {"state": "offline"}, {"state": "offline"}
         while True:
             line = device.read_until(size=256)
             if b"\x04" in line or line.startswith(b"Traceback"):
                 raise RuntimeError(f"BMP180 test ended on the Pico: {line!r}")
             report = decode(line)
+            report_dht = decode_dht(line)
+            timestamp = time.time_ns() // 1_000_000
             if report is not None:
-                report["timestamp"] = time.time_ns() // 1_000_000
-                stage.write_text(json.dumps(report), encoding="utf-8")
-                stage.replace(output)
+                bmp = {**report, "timestamp": timestamp}
+            elif report_dht is not None:
+                dht = {**report_dht, "timestamp": timestamp}
+            else:
+                continue
+            stage.write_text(json.dumps({**bmp, "dht11": dht}), encoding="utf-8")
+            stage.replace(output)
     finally:
         output.unlink(missing_ok=True)
         stage.unlink(missing_ok=True)

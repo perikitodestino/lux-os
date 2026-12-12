@@ -1,4 +1,4 @@
-"""Read the BMP180 over I2C and report temperature (0.1 °C) and pressure (Pa)."""
+"""Measure BMP180 pressure and temperature and DHT11 temperature and humidity."""
 
 
 def compensate(calibration, raw_temp, raw_pressure, oversampling):
@@ -31,16 +31,29 @@ def compensate(calibration, raw_temp, raw_pressure, oversampling):
 
 
 def run():
+    from dht import DHT11
     from machine import I2C, Pin
     from struct import unpack
-    from time import sleep_ms
+    from time import sleep_ms, ticks_add, ticks_diff, ticks_ms
 
     bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100_000)
     address = 0x77
     oversampling = 3
     calibration = None
 
+    humidity_sensor = DHT11(Pin(21))
+    next_humidity_reading = ticks_ms()
+
     while True:
+        now = ticks_ms()
+        if ticks_diff(now, next_humidity_reading) >= 0:
+            next_humidity_reading = ticks_add(now, 2500)
+            try:
+                humidity_sensor.measure()
+                print("DHT11 sample", humidity_sensor.temperature(), humidity_sensor.humidity())
+            except OSError:
+                print("DHT11 missing")
+
         try:
             if calibration is None:
                 identity = bus.readfrom_mem(address, 0xD0, 1)[0]
