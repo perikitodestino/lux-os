@@ -13,6 +13,7 @@ Lux es un robot autónomo en desarrollo y un compañero con personalidad. La eta
 | --- | --- |
 | Retomar, comprobar o decidir | `docs/project/` → `current-state.md`, `backlog.md` o `decisions/README.md` según la pregunta |
 | Software, USB, GameSir y ruedas | `docs/luxos/architecture.md` o `docs/luxos/protocols/drive.md` |
+| Motores TT, Cytron, paso de simulación a PWM o calibración de ruedas | Empieza por `docs/hardware/drivetrain.md`. Consulta el punto de reanudación y el apartado de la fase que corresponda. |
 | Voz, memoria del personaje, tono | `docs/luxos/conversation-usage.md` o `docs/personality/identity.md` |
 | Panel, cámara, audio, herramientas PC | `luxos/web/README.md`, ficha del detector o `tools/voice-messenger/README.md` |
 | Material, pedidos, GPIO, chasis, energía | `docs/hardware/` → `inventory.md`, `purchases.md`, `gpio.md`, `chassis.md` o `power.md` |

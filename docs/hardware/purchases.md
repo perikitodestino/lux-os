@@ -5,13 +5,14 @@
 
 | Elemento | Último estado comunicado hasta el 12 de diciembre de 2026 |
 | --- | --- |
-| Cuatro motores TT con cable y ruedas TT para tracción diferencial | Pedido ElectroHobby declarado hecho. La cantidad corresponde a la combinación de cuatro ruedas elegida. Envío comunicado para motores, ruedas y soportes. Entrega y medidas físicas por comprobar. |
-| Soportes de motor | El usuario sustituyó los soportes de metacrilato por los metálicos antes del pedido. |
+| Cuatro motores TT con cable y ruedas TT para tracción diferencial | Material de ElectroHobby recibido. El usuario mostró un conjunto montado en madera y comunicó holgura en los propios ejes. Faltan las pruebas de [tracción](drivetrain.md). |
+| Soportes de motor | Metálicos compactos de ElectroHobby recibidos. Difícil trasladar las roscas a la madera. El 12 de diciembre el usuario confirmó la compra de soportes tras elegir las escuadras en L de Funduino (referencia consultada F23108183). Recepción y ajuste pendientes. |
+| Otros TT de Funduino | Se valoraron el metálico 1:90 sin cables y el de 6 V con encoder Hall y cable. Quedan como alternativas. Las primeras pruebas serán con los TT actuales. |
 | Cable de montaje | Incluido en el repaso del pedido de ElectroHobby. La referencia y el metraje quedan pendientes de cotejar con el pedido. |
-| Cytron MDD3A | Dos unidades compradas, una en Neven7 y otra en Opencircuit. El mapa aprobado usa un canal por rueda. Seguimiento del primero comunicado. Recepción de ambos y montaje pendientes de verificar. |
+| Cytron MDD3A | Dos unidades compradas, una en Neven7 y otra en Opencircuit. El usuario las indica en camino. El mapa aprobado usa un canal por rueda. Recepción de ambos y montaje pendientes de verificar. |
 | Tornillería M2.5 | Se valoró un kit fotografiado para montar la Pi y el driver. Comprobar tornillos, separadores y arandelas contra los agujeros de las placas. Compra pendiente de confirmación. |
 | Conector USB de bornes o adaptador equivalente | Interés para sustituir los cables pelados de la prueba de 5 V. Modelo y compra pendientes de confirmación. |
-| Alimentación de tracción | Se compararon NiMH, un pack de radiocontrol y opciones por tiendas. Pedido y pago de batería confirmados por el usuario. Sin confirmación de entrega ni de referencia exacta. Cotejar con el material real. |
+| Alimentación de tracción | Batería pedida y pagada. El 12 de diciembre el usuario esperaba recibirla la semana siguiente. Referencia, tensión y entrega por verificar. |
 
 
 Para búsquedas y recomendaciones de compra usar exclusivamente Amazon España salvo excepción explícita para ese pedido. Las compras previas en ElectroHobby, Neven7 y Opencircuit no crean excepciones generales. Valorar el total con portes, plazos y posibilidad de reutilizar material. Distinguir favorito, pedido, enviado, entregado, montado y probado.

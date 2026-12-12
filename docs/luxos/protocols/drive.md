@@ -3,6 +3,8 @@
 **Alcance.** BLE HID, telemetría LUXRC1, mezcla y salidas simuladas.
 **Estado.** Código de movimiento verificado sin etapa eléctrica de potencia.
 
+Para pasar de las órdenes simuladas a los MDD3A, consultar la [guía de tracción](../../hardware/drivetrain.md). Los campos propuestos allí aún no forman parte del protocolo activo.
+
 La Pico WH recibe el GameSir G7 Pro 8K en modo Android por BLE. [gamepad.py](../../../luxos/pico/gamepad.py) gestiona el enlace. [main.py](../../../luxos/pico/main.py) emite aproximadamente cada 40 ms una línea con el prefijo `LUXRC1 ` y un objeto JSON.
 
 | Campo | Interpretación |

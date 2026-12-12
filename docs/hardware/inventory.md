@@ -12,4 +12,5 @@
 | Logitech MX Brio | Cámara USB probada con FFmpeg, YuNet y MediaPipe. |
 | Cámara CSI | Directo y foto probados en el panel. El soporte motorizado es otra tarea. |
 | GameSir G7 Pro 8K | Mando que el usuario quiere usar para conducir. BLE directo a la WH verificado. La Pi muestra telemetría. |
+| Tracción TT | Motores amarillos cableados y ruedas, sin encoders instalados. Primer conjunto presentado y atornillado a madera. [Guía de integración y calibración](drivetrain.md) · [Pedidos](purchases.md). |
 | Kit Freenove y protoboard | Material de aprendizaje. Los montajes, pines y resultados de cada sensor se documentan en el [registro de experimentos](../experiments/README.md). |

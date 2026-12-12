@@ -3,7 +3,7 @@
 **Alcance.** Dos niveles, materiales y fijaciones provisionales.
 **Estado.** Arquitectura elegida. Medidas abiertas.
 
-La disposición escogida es de dos niveles ligeros. La primera propuesta de **250 × 160 mm abajo**, **220 × 140 mm arriba** y **50 mm entre pisos** es una referencia de trabajo. Cartón firme sirve para presentar componentes y la lámina de madera fina sigue en consideración.
+La disposición escogida es de dos niveles ligeros. La primera propuesta de **250 × 160 mm abajo**, **220 × 140 mm arriba** y **50 mm entre pisos** es una referencia de trabajo. El 12 de diciembre de 2026 el usuario mostró un primer motor TT y su rueda atornillados a una tabla de madera. Siguen abiertas las dimensiones definitivas. Véase [alineación y montaje de la tracción](drivetrain.md#montaje).
 
 Antes de cortar, usa las ruedas, soportes y tornillos reales para dibujar la huella y la altura. Reserva acceso a bornes, USB, alimentación y apagado. Coloca el conjunto con la batería en su posición prevista y comprueba despeje de las ruedas, la abertura de la cámara y el espacio para los conectores. La alimentación de motores y la de la Pi se dimensionan para sus cargas reales.
 
