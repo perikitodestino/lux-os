@@ -1,7 +1,7 @@
 # BMP180 y DHT11 · Sensores de banco
 
 **Alcance.** Comparar temperatura entre BMP180 y DHT11, con humedad, presión local y altura relativa en la Pico 2 W.
-**Estado.** Validado el 12 de diciembre de 2026. Ensayo de banco en curso.
+**Estado.** Validado el 12 de diciembre de 2026. Ambos módulos quedan montados en la protoboard y desconectados eléctricamente.
 
 | BMP180 | Pico 2 W | Pin físico |
 | --- | --- | --- |
@@ -19,6 +19,8 @@ El [lector de la Pi](../../experiments/pico2w/sensors/bmp180/run_on_pi.py) carga
 El usuario añadió el DHT11 con datos en GP21 (pin físico 27). Respondió con 22 °C y 48 % de humedad. En esa primera comprobación el BMP180 no apareció en el escaneo I²C. Volvió a responder después de que el usuario corrigiera su conexión de 3V3. La primera trama conjunta dio 23,1 °C y 1025,58 hPa en el BMP180, y 22 °C y 50 % en el DHT11.
 
 El BMP180 se actualiza aproximadamente cada medio segundo y el DHT11 se consulta cada 2,5 s como mínimo. La web muestra el último valor fresco de cada uno y la diferencia DHT11 menos BMP180. Un error de un sensor deja visible el otro. La comparación entre ambos no mide la exactitud absoluta de sus temperaturas.
+
+El lector también admite el [juego del sensor táctil](touch-flight.md). Con `--touch` sigue enviando GP16 mientras ambos sensores de clima figuran como ausentes.
 
 ## Repetir y cerrar
 
