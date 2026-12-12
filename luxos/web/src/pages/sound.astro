@@ -1,85 +1,87 @@
 ---
+import { Lightbulb, RotateCcw, AudioLines, Hand } from "lucide-react";
 import Shell from "../layouts/Shell.astro";
 ---
 <Shell title="Sensor de sonido">
   <a class="back-link" href="/sensors/">Volver a sensores</a>
-  <h1>Sensor de sonido</h1>
-  <p id="status">Conectando…</p>
-  <section>
-    <h2>Amplitud A0 · GP26</h2>
-    <meter id="amplitude" min="0" max="65535" value="0" aria-label="Amplitud analógica"></meter>
-    <p id="range">—</p>
-    <div class="threshold">
-      <label for="threshold">Umbral de detección A0</label>
-      <output id="threshold-value" for="threshold">5000</output>
-      <input id="threshold" type="range" min="500" max="65500" step="100" value="5000" />
-    </div>
-    <p id="detection">Golpes detectados <strong id="hits">0</strong>
-      <button id="reset-count" type="button">Poner a cero</button>
-    </p>
-    <h2>D0 · GP17</h2>
-    <p id="digital">—</p>
-  </section>
+  <div class="dashboard-heading">
+    <h1>Sensor de sonido</h1>
+    <div id="status">Conectando…</div>
+  </div>
+  <div class="panels">
+    <section>
+      <h2><AudioLines aria-hidden="true" /> Amplitud A0 · GP26</h2>
+      <div class="chart">
+        <canvas id="signal" width="900" height="180" aria-label="Últimas muestras de amplitud pico a pico y umbral"></canvas>
+      </div>
+      <p id="range">—</p>
+      <div class="threshold">
+        <label for="threshold">Umbral de detección A0</label>
+        <output id="threshold-value" for="threshold">—</output>
+        <input id="threshold" type="range" min="500" max="65500" step="100" value="5000" disabled />
+        <small>Más sensible</small><small>Menos sensible</small>
+      </div>
+      <div class="digital"><b>D0 · GP17</b><span id="digital">—</span></div>
+    </section>
+    <section>
+      <div class="heading">
+        <h2><Lightbulb aria-hidden="true" /> Govee H6008</h2>
+        <label class="switch">
+          <input type="checkbox" role="switch" id="enabled" aria-label="Controlar la Govee con palmadas" disabled />
+          <span></span>
+        </label>
+      </div>
+      <p id="mode">Consultando la Pi…</p>
+      <div class="gesture" id="gesture">
+        <div class="hands" aria-hidden="true"><Hand size={21}/><Hand size={21}/></div>
+        <strong id="feedback" role="status">Esperando señal</strong>
+        <small>Dos palmadas separadas entre 0,5 y 1,5 s</small>
+      </div>
+      <div class="counts">
+        <div>Golpes <strong id="hits">—</strong></div>
+        <div>Dobles <strong id="pairs">—</strong></div>
+        <button id="reset-count" type="button" disabled><RotateCcw size={15} aria-hidden="true"/> Poner a cero</button>
+      </div>
+      <p id="result"></p>
+      <p id="error" role="alert"></p>
+    </section>
+  </div>
 </Shell>
 <script>
-  const meter = document.querySelector<HTMLMeterElement>("#amplitude")!;
-  const status = document.getElementById("status")!;
-  const range = document.getElementById("range")!;
-  const digital = document.getElementById("digital")!;
-  const slider = document.querySelector<HTMLInputElement>("#threshold")!;
-  const thresholdValue = document.getElementById("threshold-value")!;
-  const detection = document.getElementById("detection")!;
-  const hits = document.getElementById("hits")!;
-  const storageKey = "lux.sound.threshold";
-  let count = 0;
-  let lastSample = 0;
-  let lastLoud = -Infinity;
-  try {
-    slider.value = localStorage.getItem(storageKey) ?? slider.defaultValue;
-  } catch { /* The slider also works without storage. */ }
-  thresholdValue.textContent = slider.value;
-  slider.addEventListener("input", () => {
-    thresholdValue.textContent = slider.value;
-    try { localStorage.setItem(storageKey, slider.value); } catch { /* Session only. */ }
-  });
-  document.getElementById("reset-count")!.addEventListener("click", () => {
-    count = 0;
-    hits.textContent = "0";
-  });
-
-  async function refresh() {
-    try {
-      const reading = await (await fetch("/api/sensors/sound", { signal: AbortSignal.timeout(1500) })).json();
-      status.textContent = reading ? "En directo · ventanas de 50 ms" : "Sin lecturas";
-      meter.value = reading ? reading.high - reading.low : 0;
-      range.textContent = reading ? `Pico a pico ${meter.value} · ADC ${reading.low}–${reading.high}` : "—";
-      if (reading && reading.timestamp > lastSample) {
-        lastSample = reading.timestamp;
-        if (meter.value >= slider.valueAsNumber) {
-          if (lastSample - lastLoud > 200) hits.textContent = String(++count);
-          lastLoud = lastSample;
-        }
-      }
-      detection.dataset.active = String(Boolean(reading && lastSample - lastLoud <= 200));
-      digital.textContent = reading ? `Nivel ${reading.level} · ${reading.edges} cambios en la ventana` : "—";
-    } catch {
-      status.textContent = "Sin conexión";
-      detection.dataset.active = "false";
-    } finally {
-      setTimeout(refresh, 30);
-    }
-  }
-  void refresh();
+  import "../sound/panel";
 </script>
 <style>
-  section { max-width: 720px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #141d25; }
-  meter { width: 100%; height: 24px; }
-  .threshold { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-  .threshold input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
-  #threshold-value, #hits { color: var(--accent); font-variant-numeric: tabular-nums; }
-  #detection { display: flex; align-items: center; gap: 10px; min-height: 40px; }
-  #detection[data-active="true"] { color: var(--accent); }
-  #reset-count { margin-left: auto; padding: 6px 10px; cursor: pointer; }
-  h2 { margin: 0 0 8px; }
-  p { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .panels { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+  section { min-width: 0; padding: clamp(18px, 2.6vw, 32px); border: 1px solid var(--line); border-radius: 18px; background: #141d25; }
+  h2, .heading, .digital, .counts, button, .hands { display: flex; align-items: center; gap: 10px; }
+  h2 { font-size: clamp(1.1rem, 2vw, 1.5rem); margin: 0; }
+  h2 :global(svg), #status[data-live="true"], #threshold-value, #mode { color: var(--accent); }
+  p, #status, small, .digital, .counts { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart, .gesture { background: #0c151c; border: 1px solid var(--line); border-radius: 12px; }
+  .chart { margin-top: 20px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 130px; }
+  #range, .digital, #result { font-size: .9rem; }
+  .threshold { margin-block: 25px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .threshold input { grid-column: 1 / -1; width: 100%; margin: 0; height: 28px; accent-color: var(--accent); cursor: pointer; }
+  #threshold-value, small:last-child { text-align: right; }
+  .heading, .digital, .counts { justify-content: space-between; flex-wrap: wrap; }
+  .digital { border-top: 1px solid var(--line); padding-top: 20px; }
+  .switch { display: inline-flex; position: relative; }
+  .switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .switch span { width: 50px; border-radius: 16px; background: #425260; padding: 4px; pointer-events: none; }
+  .switch span::after { content: ""; display: block; background: white; width: 20px; height: 20px; border-radius: 50%; transition: transform .16s; }
+  .switch input:checked + span { background: var(--accent); }
+  .switch input:checked + span::after { transform: translateX(22px); background: #13382f; }
+  .switch input:focus-visible + span { outline: 2px solid white; outline-offset: 3px; }
+  .gesture { padding: 22px 10px; display: grid; justify-items: center; text-align: center; gap: 10px; }
+  .gesture small { text-align: center; }
+  .hands :global(svg) { box-sizing: content-box; padding: 9px; color: var(--quiet); background: #1d2b35; border-radius: 50%; }
+  .gesture[data-step="1"] :global(svg:first-child), .gesture[data-step="2"] :global(svg) { color: #0d2525; background: var(--accent); }
+  .counts { margin-top: 22px; }
+  .counts strong { font-size: 1.4rem; margin-left: 4px; color: white; }
+  button { padding: 9px 12px; border: 1px solid #415361; background: #20303a; border-radius: 10px; color: inherit; cursor: pointer; }
+  button:hover { color: white; }
+  #error { color: #ffb491; }
+  p:empty { display: none; }
+  @media (max-width: 880px) { .panels { grid-template-columns: 1fr; } }
 </style>

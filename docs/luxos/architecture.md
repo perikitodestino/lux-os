@@ -23,6 +23,8 @@ Los servicios implementan una función `run(settings, config, stop)`. Reciben su
 2. Si el módulo debe quedar escuchando o sirviendo peticiones, crea una función `run(settings, config, stop)`. Regístrala bajo `[modules.<name>]` con `entrypoint = "modules.<name>.<file>:run"` y elige `enabled`.
 3. Las operaciones que se ejecutan bajo demanda se importan desde el módulo que las necesita. Hoy la conversación usa el módulo de escucha y el de reproducción. También se puede llamar a reproducción desde `main.py --say` o `--play` sin iniciar conversación.
 
+El módulo [sensors](../../luxos/pi5/modules/sensors/README.md) procesa las muestras del banco en la Pi. El panel consulta su contador y cambia los ajustes mediante el socket privado `lux-claps.sock`.
+
 ## Comunicación
 
 El panel envía las órdenes de conversación a `lux-voice.service` a través de un socket Unix privado en `$XDG_RUNTIME_DIR/lux-voice/control.sock`. El controlador conserva compatibilidad con el pulsador histórico, excluido del servicio de voz instalado. Una sola entrada puede controlar el turno activo y se cierra la captura o sesión web si la pestaña deja de renovar su control.

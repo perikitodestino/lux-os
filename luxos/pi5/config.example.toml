@@ -4,6 +4,10 @@ entrypoint = "modules.conversation.service:run"
 audio_device = "plughw:CARD=Device,DEV=0"
 whisper_threads = 4
 
+[modules.sensors]
+enabled = false
+entrypoint = "modules.sensors.service:run"
+
 [playback]
 voice = "es_ES-sharvard-medium"
 volume = 0.60
