@@ -36,7 +36,8 @@ def run():
     from struct import unpack
     from time import sleep_ms, ticks_add, ticks_diff, ticks_ms
 
-    bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100_000)
+    wait = globals().get("touch_wait", sleep_ms)
+    bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100_000, timeout=10000)
     address = 0x77
     oversampling = 3
     calibration = None
@@ -59,16 +60,16 @@ def run():
                 identity = bus.readfrom_mem(address, 0xD0, 1)[0]
                 if identity != 0x55:
                     print("BMP180 identity", identity)
-                    sleep_ms(1000)
+                    wait(1000)
                     continue
                 calibration = unpack(">hhhHHHhhhhh", bus.readfrom_mem(address, 0xAA, 22))
                 if any(value in (0, -1, 0xFFFF) for value in calibration):
                     raise ValueError("Invalid calibration")
             bus.writeto_mem(address, 0xF4, b"\x2e")
-            sleep_ms(5)
+            wait(5)
             raw_temp = unpack(">H", bus.readfrom_mem(address, 0xF6, 2))[0]
             bus.writeto_mem(address, 0xF4, bytes([0x34 | (oversampling << 6)]))
-            sleep_ms(26)
+            wait(26)
             raw_pressure = int.from_bytes(bus.readfrom_mem(address, 0xF6, 3), "big")
             raw_pressure >>= 8 - oversampling
             temperature, pressure = compensate(calibration, raw_temp, raw_pressure, oversampling)
@@ -79,7 +80,7 @@ def run():
         except (ValueError, ZeroDivisionError):
             calibration = None
             print("BMP180 calibration")
-        sleep_ms(470)
+        wait(470)
 
 
 if __name__ == "__main__":
