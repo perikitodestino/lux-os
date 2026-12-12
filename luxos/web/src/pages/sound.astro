@@ -9,7 +9,15 @@ import Shell from "../layouts/Shell.astro";
     <h2>Amplitud A0 · GP26</h2>
     <meter id="amplitude" min="0" max="65535" value="0" aria-label="Amplitud analógica"></meter>
     <p id="range">—</p>
-    <h2>Umbral D0 · GP17</h2>
+    <div class="threshold">
+      <label for="threshold">Umbral de detección A0</label>
+      <output id="threshold-value" for="threshold">5000</output>
+      <input id="threshold" type="range" min="500" max="65500" step="100" value="5000" />
+    </div>
+    <p id="detection">Golpes detectados <strong id="hits">0</strong>
+      <button id="reset-count" type="button">Poner a cero</button>
+    </p>
+    <h2>D0 · GP17</h2>
     <p id="digital">—</p>
   </section>
 </Shell>
@@ -18,17 +26,47 @@ import Shell from "../layouts/Shell.astro";
   const status = document.getElementById("status")!;
   const range = document.getElementById("range")!;
   const digital = document.getElementById("digital")!;
+  const slider = document.querySelector<HTMLInputElement>("#threshold")!;
+  const thresholdValue = document.getElementById("threshold-value")!;
+  const detection = document.getElementById("detection")!;
+  const hits = document.getElementById("hits")!;
+  const storageKey = "lux.sound.threshold";
+  let count = 0;
+  let lastSample = 0;
+  let lastLoud = -Infinity;
+  try {
+    slider.value = localStorage.getItem(storageKey) ?? slider.defaultValue;
+  } catch { /* The slider also works without storage. */ }
+  thresholdValue.textContent = slider.value;
+  slider.addEventListener("input", () => {
+    thresholdValue.textContent = slider.value;
+    try { localStorage.setItem(storageKey, slider.value); } catch { /* Session only. */ }
+  });
+  document.getElementById("reset-count")!.addEventListener("click", () => {
+    count = 0;
+    hits.textContent = "0";
+  });
+
   async function refresh() {
     try {
       const reading = await (await fetch("/api/sensors/sound", { signal: AbortSignal.timeout(1500) })).json();
       status.textContent = reading ? "En directo · ventanas de 50 ms" : "Sin lecturas";
       meter.value = reading ? reading.high - reading.low : 0;
       range.textContent = reading ? `Pico a pico ${meter.value} · ADC ${reading.low}–${reading.high}` : "—";
+      if (reading && reading.timestamp > lastSample) {
+        lastSample = reading.timestamp;
+        if (meter.value >= slider.valueAsNumber) {
+          if (lastSample - lastLoud > 200) hits.textContent = String(++count);
+          lastLoud = lastSample;
+        }
+      }
+      detection.dataset.active = String(Boolean(reading && lastSample - lastLoud <= 200));
       digital.textContent = reading ? `Nivel ${reading.level} · ${reading.edges} cambios en la ventana` : "—";
     } catch {
       status.textContent = "Sin conexión";
+      detection.dataset.active = "false";
     } finally {
-      setTimeout(refresh, 55);
+      setTimeout(refresh, 30);
     }
   }
   void refresh();
@@ -36,6 +74,12 @@ import Shell from "../layouts/Shell.astro";
 <style>
   section { max-width: 720px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #141d25; }
   meter { width: 100%; height: 24px; }
+  .threshold { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .threshold input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+  #threshold-value, #hits { color: var(--accent); font-variant-numeric: tabular-nums; }
+  #detection { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+  #detection[data-active="true"] { color: var(--accent); }
+  #reset-count { margin-left: auto; padding: 6px 10px; cursor: pointer; }
   h2 { margin: 0 0 8px; }
   p { color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>
