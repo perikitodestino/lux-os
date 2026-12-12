@@ -5,7 +5,8 @@
 | Pieza | Uso conocido |
 | --- | --- |
 | Raspberry Pi 5 | Equipo principal, Raspberry Pi OS de 64 bits, cámara CSI, audio USB y servicios de Lux. |
-| Raspberry Pi Pico WH | Placa original identificada por el usuario como W con pines presoldados. GP14 es entrada del botón activo a masa y GP15 controla el LED verde con resistencia de 220 Ω. La Pico 2 W presoldada fue una opción contemplada. |
+| Raspberry Pi Pico WH (RP2040) | Placa del robot. Ejecuta el firmware de telemetría y control de Lux. Se destina a los motores, los drivers y los sensores ligados al movimiento, como la IMU. |
+| Raspberry Pi Pico 2 W (RP2350) | Placa de banco para experimentar con sensores y programas en la mesa mientras la Pico WH mantiene el control y la telemetría de Lux. |
 | Tarjeta de sonido USB Unitek, micrófono y altavoces pequeños | Reproducción probada. Entrada USB de Lux usada para conversación. El BlackShark del PC se usa para la herramienta de notas de voz. |
 | Cámara CSI | Directo y foto disponibles en el panel. El soporte motorizado es otra tarea. |
 | GameSir G7 Pro 8K | Mando que el usuario quiere usar para conducir. La ruta PC → Pi → Pico se propuso y queda por implementar y probar. |

@@ -31,6 +31,9 @@ Cuando Engram aporte contexto, busca dentro del proyecto `lux-os`. Si Codex se a
 
 ## Trabajar sobre el código y los dispositivos
 
+- Antes de intervenir en una Pico, identifica la placa conectada y el puerto concreto, tanto en el PC como en la Pi 5. Para configurar, ajustar o desplegar el firmware de Lux, la placa debe ser la **Pico WH (RP2040)** del robot. Para cualquier experimento de banco, debe ser la **Pico 2 W (RP2350)**.
+- Si la placa detectada no corresponde a la tarea, detén el trabajo y avisa. Si hay dudas sobre el chip o el puerto, detente y pregunta antes de seguir. Un nombre genérico de puerto serie o el orden de enumeración USB no bastan para identificar la placa. Aplica esta comprobación antes de detener servicios, abrir la consola de la Pico, cargar scripts en RAM o escribir firmware.
+
 - Mantén nombres de archivos, carpetas e identificadores nuevos en inglés. La documentación de proyecto puede estar en español.
 - `main.py` carga los módulos Python configurados. Coloca cada capacidad en su módulo y comparte los recursos físicos a través del proceso que los posee. El panel Astro tiene su propio proceso Node. `pico/main.py` es el punto de entrada separado de MicroPython.
 - `experiments/` conserva laboratorios y prototipos. `tests/` contiene pruebas que puedes ejecutar sin desplegar. `tools/` contiene utilidades de uso deliberado. Documenta cómo arranca y se comprueba cualquier servicio que vaya a quedar habilitado.
