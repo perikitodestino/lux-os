@@ -1,0 +1,15 @@
+# Estado actual de Lux
+
+**Alcance.** Última evidencia por componente, desde Windows hasta el robot.
+**Estado.** Comprobación del 12 de diciembre de 2026. La conexión de periféricos puede cambiar.
+
+| Área | Comprobación y límites |
+| --- | --- |
+| Pi 5 | Raspberry Pi OS de 64 bits. Instalación en `~/.local/share/lux-os/{pi5,web,voice-env}`. Panel, voz y lector de movimiento activos. El lanzador general queda inactivo con éxito al no haber otros módulos habilitados. |
+| Pico WH | Se leyó «Raspberry Pi Pico W with RP2040». Los cuatro SHA-256 de firmware coinciden con las fuentes. Se conservó su configuración Wi-Fi privada. Tras la comprobación volvió `LUXRC1` por USB, en búsqueda y con cuatro ceros. |
+| Movimiento | GameSir BLE y [rearme tras centrar](../experiments/gamesir-ble-input.md) comprobados anteriormente. Hay simulación de consignas con rampa por rueda. Aún no se gobiernan los motores. |
+| Banco | Pico 2 W asignada a experimentos. El usuario se ocupa de la primera instalación. No se ha certificado su firmware. |
+| Voz | El panel respondió con modo clásico encendido y en espera. Configuración y preferencias conservaron sus hashes. GPT-Live y el bloqueo de grabación están integrados. [Uso y memoria](../luxos/conversation-usage.md). |
+| Visión y audio | Al verificar el despliegue, solo la Pico figuraba en USB. API sin cámara ni tarjeta USB de audio, volumen 503. La [Brio y YuNet](../experiments/usb-face-tracking.md), [gestos](../experiments/usb-hand-gestures.md) y el audio tienen pruebas anteriores. Se cargaron ambos detectores con un fotograma negro generado, sin repetir la captura física. |
+
+Consulta [los pendientes](backlog.md) para próximos pasos y [la guía de instalación](../installation/recovery.md) para reproducir el entorno.

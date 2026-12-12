@@ -1,0 +1,15 @@
+[Unit]
+Description=Lux OS web dashboard
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/lux-os/web
+Environment=HOST=0.0.0.0
+Environment=PORT=4321
+ExecStart=%h/.local/bin/node dist/server/entry.mjs
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

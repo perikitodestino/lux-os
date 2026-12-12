@@ -1,0 +1,13 @@
+[Unit]
+Description=Lux OS
+After=pipewire.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/lux-os/pi5
+ExecStart=/usr/bin/python3 -u %h/.local/share/lux-os/pi5/main.py --exclude-module conversation
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

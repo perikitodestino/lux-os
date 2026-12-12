@@ -26,3 +26,12 @@ backups/
 *.pem
 wifi_config.py
 device.json*
+
+*.sqlite3*
+*.task
+private/
+*.bak
+*.tar.gz
+*.tgz
+*.bundle
+profile.txt

@@ -27,20 +27,6 @@ El LED refleja el estado de `OUT`. El PIR se activa al detectar cambios de infra
 
 Para Lux se comentó como opción usar el **PIR con el robot parado** para disparar una comprobación con la cámara CSI. Para el primer chasis se propuso **ultrasónico frontal + cámara**, con distancia en la Pico y vídeo en la Pi. Encoders, si los motores disponen de ellos, y giroscopio quedaron como opciones para estimar el movimiento del chasis. Son propuestas de integración pendientes de elegir y probar.
 
-## Cómo repetirla
+## Fuentes históricas
 
-La Pico ejecuta [read_pir.py](../../experiments/pir/read_pir.py) en RAM durante 60 s. Lee GP8 cada 20 ms y refleja el nivel en GP20. La Pi 5 abre el USB y recoge la salida con [run_on_pi.py](../../experiments/pir/run_on_pi.py), que requiere pyserial y usa el REPL del instalador en `~/.local/share/lux-os/pico/deploy_pico.py`. Copia ambos archivos juntos a la Pi, identifica la Pico en `/dev/serial/by-id/` y comprueba el propietario del puerto. Ejecuta el ejemplo desde la carpeta de los scripts y sustituye la ruta del dispositivo. Si la conversación está activa, se para durante la prueba y se recupera al salir siempre que la preferencia siga activada.
-
-```bash
-(
-  set -e
-  if systemctl --user is-active --quiet lux-voice.service; then
-    systemctl --user stop lux-voice.service
-    trap 'if python3 "$HOME/.local/share/lux-os/main.py" --conversation check; then systemctl --user start lux-voice.service; fi' EXIT
-  fi
-  python3 run_on_pi.py /dev/serial/by-id/NOMBRE_DE_LA_PICO
-)
-systemctl --user show lux-voice.service -p ActiveState
-```
-
-Cada línea `PIR` de una transición indica los milisegundos desde el inicio y el nivel lógico. El firmware del pulsador permanece en la Pico y el lanzador la reinicia al salir. Se verificó que el servicio de Lux volvió a estar activo. Para una prueba comparativa, confirma con el usuario cuándo empieza, registra primero la escena quieta y marca el momento de un único gesto. Contrasta el encendido y el apagado con el registro y anota los ajustes físicos. El LED es la referencia visual para que el usuario pueda moverse sin tener que sujetar el multímetro.
+[Lectura en RAM](../../archive/experiments/pir/read_pir.py) de 60 s con muestreo cada 20 ms y [lector USB](../../archive/experiments/pir/run_on_pi.py). Para repetir, adaptar al [banco RP2350](../../experiments/pico2w/README.md). Mantener libre el puerto del robot para telemetría.

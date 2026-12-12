@@ -1,0 +1,19 @@
+# Verificar un cambio
+
+**Alcance.** Regresiones sin hardware, consistencia de las guías y pruebas de despliegue.
+**Estado.** Ejecutar solo las comprobaciones pertinentes al cambio.
+
+Desde la raíz, para Linux con Python 3.11+, pyserial y el entorno de voz preparado:
+
+```sh
+PYTHONPATH=luxos/pi5 ~/.local/share/lux-os/voice-env/bin/python -m unittest discover -s tests/pi5 -v
+PYTHONPATH=luxos/pico python3 -m unittest discover -s tests/pico -v
+python3 tools/check_docs.py
+(cd luxos/web && pnpm install --frozen-lockfile && pnpm check && pnpm build)
+```
+
+En Windows usa `python tools/check_docs.py` y, para las pruebas de cálculo, `$env:PYTHONPATH='luxos/pico'` seguido de `python -m unittest discover -s tests/pico` en esa sesión. No importes el bucle principal de MicroPython en el host. Las pruebas Python para Linux incluyen casos de systemd y voz con dobles de prueba.
+
+El validador documental comprueba cabeceras, enlaces relativos de archivos versionados y cobertura de índices. Revisa manualmente el significado y las anclas, y comprueba que las rutas de instalación se corresponden con las unidades. Git detecta espacios y conflictos con `git diff --check`.
+
+En la Pi sigue [la comprobación de servicios](../installation/services.md). Una muestra guardada, un detector con entradas sintéticas y un modelo con audio simulado son evidencias distintas de una prueba real. Anota el entorno y verifica que el estado de voz, USB y preferencias al salir sea el acordado.

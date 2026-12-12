@@ -1,0 +1,17 @@
+# Documentación de Lux
+
+**Alcance.** Índice por necesidad, con rutas relativas al directorio docs.
+**Estado.** Entrada selectiva. Elige un tema y descarta el resto.
+
+| Pregunta | Destino |
+| --- | --- |
+| ¿Qué es Lux y hacia dónde va? | [Visión](project/vision.md) · [Etapas](project/roadmap.md) |
+| ¿Cómo quedó y qué falta? | [Estado comprobado](project/current-state.md) · [Pendientes](project/backlog.md) · [Decisiones](project/decisions/README.md) |
+| ¿Dónde corre cada función? | [Arquitectura](luxos/architecture.md) · [Panel](../luxos/web/README.md) · [Telemetría](luxos/protocols/drive.md) |
+| ¿Cómo habla, recuerda y se comporta? | [Uso de voz](luxos/conversation-usage.md) · [Identidad y lore](personality/identity.md) · [Notas de voz desde Windows](../tools/voice-messenger/README.md) |
+| ¿Qué material tenemos o se ha pedido? | [Inventario](hardware/inventory.md) · [Compras](hardware/purchases.md) |
+| ¿Cómo se monta? | [GPIO](hardware/gpio.md) · [Chasis](hardware/chassis.md) · [Alimentación](hardware/power.md) · [Recursos](../hardware/README.md) |
+| ¿Qué se probó? | [Experimentos por alias, componente o GPIO](experiments/README.md) · [Banco RP2350](../experiments/pico2w/README.md) |
+| ¿Cómo reconstruir o actualizar? | [Recuperación](installation/recovery.md) · [Pi 5](installation/pi5.md) · [Pico](installation/pico.md) · [Entorno web](installation/web-environment.md) · [Servicios y retorno](installation/services.md) |
+| ¿Cómo contribuir? | [Organización y documentación](development/organization.md) · [Git](development/git-workflow.md) · [Validaciones](development/testing.md) · [Diagnóstico](development/troubleshooting.md) |
+| ¿Qué se conserva por historia? | [Archivo](../archive/README.md) · [Cotejo de la migración](../archive/documents/migration-2026-12-12.md) |

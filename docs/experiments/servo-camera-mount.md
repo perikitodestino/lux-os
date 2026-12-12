@@ -6,7 +6,7 @@
 
 ## Registro
 
-Se probó un servo de banco con **5 V del hub USB** y masa común con la Pico. El servo se movió al corregir la alimentación, pero las pruebas de centro y recorrido, incluido recolocar la paleta, quedaron sin una calibración repetible. Se retiró ese servo. El soporte de dos ejes y la opción SG92R quedaron como punto de partida para otra prueba. El seguimiento facial y los mandos en el panel forman parte del [trabajo pendiente](../backlog.md).
+Se probó un servo de banco con **5 V del hub USB** y masa común con la Pico. El servo se movió al corregir la alimentación, pero las pruebas de centro y recorrido, incluido recolocar la paleta, quedaron sin una calibración repetible. Se retiró ese servo. El soporte de dos ejes y la opción SG92R quedaron como punto de partida para otra prueba. El seguimiento facial y los mandos en el panel forman parte del [trabajo pendiente](../project/backlog.md).
 
 ## Comprobación audible del 10 de diciembre de 2026
 

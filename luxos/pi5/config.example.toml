@@ -1,0 +1,14 @@
+[modules.conversation]
+enabled = false
+entrypoint = "modules.conversation.service:run"
+audio_device = "plughw:CARD=Device,DEV=0"
+whisper_threads = 4
+
+[playback]
+voice = "es_ES-sharvard-medium"
+volume = 0.60
+live_volume = 0.75
+
+[movement]
+# Set this only after verifying the robot Pico WH (RP2040).
+# port = "/dev/serial/by-id/REPLACE_WITH_VERIFIED_ROBOT_ID"

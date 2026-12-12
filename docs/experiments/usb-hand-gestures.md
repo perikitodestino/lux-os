@@ -4,7 +4,7 @@
 
 **Estado.** Desplegado el 10 de diciembre de 2026. El navegador mostró una peineta detectada con la Brio real, conservó el total al recargar la misma pestaña y lo reinició con el botón. Una prueba con imágenes de referencia comprobó dos incrementos, uno por cada aparición del gesto, y descartó el pulgar arriba, el índice levantado, la V y el puño.
 
-En **Cámara → USB → Gestos**, activa **Detectar peinetas**. El [detector](../../modules/sensors/camera/hand_gestures.py) usa las articulaciones de la mano que estima MediaPipe. Busca el dedo medio extendido con el índice, el anular y el meñique plegados. El pulgar se puede colocar libremente. Tres fotogramas consecutivos confirman el gesto y cuatro sin el gesto permiten contar el siguiente.
+En **Cámara → USB → Gestos**, activa **Detectar peinetas**. El [detector](../../luxos/pi5/modules/vision/hand_gestures.py) usa las articulaciones de la mano que estima MediaPipe. Busca el dedo medio extendido con el índice, el anular y el meñique plegados. El pulgar se puede colocar libremente. Tres fotogramas consecutivos confirman el gesto y cuatro sin el gesto permiten contar el siguiente.
 
 El panel conserva el total al recargar la misma pestaña. **Poner a cero** reinicia el contador. Mantener el gesto durante el reinicio conserva la detección en curso.
 
