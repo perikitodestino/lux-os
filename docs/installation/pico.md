@@ -1,7 +1,7 @@
 # Identificar y actualizar la Pico
 
 **Alcance.** Selección segura en PC y Pi, instalación y recuperación del firmware de Lux.
-**Estado.** Pico WH con MicroPython. La primera configuración de la Pico 2 W queda a cargo del usuario.
+**Estado.** Pico WH con MicroPython. [Pico 2 W de banco](../../experiments/pico2w/README.md) instalada con MicroPython 1.29.0.
 
 ## Antes de intervenir
 
