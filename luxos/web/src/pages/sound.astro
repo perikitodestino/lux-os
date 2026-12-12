@@ -1,0 +1,41 @@
+---
+import Shell from "../layouts/Shell.astro";
+---
+<Shell title="Sensor de sonido">
+  <a class="back-link" href="/sensors/">Volver a sensores</a>
+  <h1>Sensor de sonido</h1>
+  <p id="status">Conectando…</p>
+  <section>
+    <h2>Amplitud A0 · GP26</h2>
+    <meter id="amplitude" min="0" max="65535" value="0" aria-label="Amplitud analógica"></meter>
+    <p id="range">—</p>
+    <h2>Umbral D0 · GP17</h2>
+    <p id="digital">—</p>
+  </section>
+</Shell>
+<script>
+  const meter = document.querySelector<HTMLMeterElement>("#amplitude")!;
+  const status = document.getElementById("status")!;
+  const range = document.getElementById("range")!;
+  const digital = document.getElementById("digital")!;
+  async function refresh() {
+    try {
+      const reading = await (await fetch("/api/sensors/sound", { signal: AbortSignal.timeout(1500) })).json();
+      status.textContent = reading ? "En directo · ventanas de 50 ms" : "Sin lecturas";
+      meter.value = reading ? reading.high - reading.low : 0;
+      range.textContent = reading ? `Pico a pico ${meter.value} · ADC ${reading.low}–${reading.high}` : "—";
+      digital.textContent = reading ? `Nivel ${reading.level} · ${reading.edges} cambios en la ventana` : "—";
+    } catch {
+      status.textContent = "Sin conexión";
+    } finally {
+      setTimeout(refresh, 55);
+    }
+  }
+  void refresh();
+</script>
+<style>
+  section { max-width: 720px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #141d25; }
+  meter { width: 100%; height: 24px; }
+  h2 { margin: 0 0 8px; }
+  p { color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>

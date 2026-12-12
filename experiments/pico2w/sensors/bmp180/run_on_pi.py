@@ -49,6 +49,7 @@ def publish(output, sample):
 
 def collect(device, source, output):
     touch_file = output.with_name("touch.json")
+    sound_file = output.with_name("sound.json")
     try:
         device.write(b"\x02\r\x03\x03")
         time.sleep(0.3)
@@ -76,6 +77,14 @@ def collect(device, source, output):
                         "timestamp": time.time_ns() // 1_000_000,
                     })
                 continue
+            fields = line.split()
+            if len(fields) == 5 and fields[0] == b"SOUND" and all(field.isdigit() for field in fields[1:]):
+                low, high, level, edges = map(int, fields[1:])
+                publish(sound_file, {
+                    "low": low, "high": high, "level": level, "edges": edges,
+                    "timestamp": time.time_ns() // 1_000_000,
+                })
+                continue
             report = decode(line)
             report_dht = decode_dht(line)
             timestamp = time.time_ns() // 1_000_000
@@ -87,7 +96,7 @@ def collect(device, source, output):
                 continue
             publish(output, {**bmp, "dht11": dht})
     finally:
-        for path in (output, touch_file):
+        for path in (output, touch_file, sound_file):
             path.unlink(missing_ok=True)
             path.with_suffix(".tmp").unlink(missing_ok=True)
         device.write(b"\x03\x03")
@@ -103,10 +112,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port", type=Path, help="Verified USB by-id link for the Pico 2 W")
     parser.add_argument("--touch", action="store_true", help="Also enable the GP16 touch controller")
+    parser.add_argument("--sound", action="store_true", help="Run the GP26/GP17 sound experiment")
     args = parser.parse_args()
+    if args.sound and args.touch:
+        parser.error("Choose either the sound or shared climate/touch experiment.")
     if args.port.parent != Path("/dev/serial/by-id") or not args.port.is_symlink():
         parser.error("Use the already verified Pico 2 W USB by-id symlink.")
     source = Path(__file__).with_name("read_sensor.py").read_bytes()
+    if args.sound:
+        sound = Path(__file__).resolve().parents[1] / "sound/read_sound.py"
+        source = sound.read_bytes() + b"\nread_sound()\n"
     if args.touch:
         touch = Path(__file__).resolve().parents[2] / "inputs/touch/read_touch.py"
         source = touch.read_bytes() + b"\n" + source
