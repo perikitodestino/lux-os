@@ -1,0 +1,18 @@
+[Unit]
+Description=Lux OS conversation
+After=pipewire.service
+
+[Service]
+Type=simple
+Environment=LUX_PICO_RC=1
+RuntimeDirectory=lux-voice
+RuntimeDirectoryMode=0700
+WorkingDirectory=%h/.local/share/lux-os/pi5
+ExecCondition=/usr/bin/python3 %h/.local/share/lux-os/pi5/main.py --conversation check
+ExecStart=%h/.local/share/lux-os/voice-env/bin/python -u %h/.local/share/lux-os/pi5/main.py --module conversation
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

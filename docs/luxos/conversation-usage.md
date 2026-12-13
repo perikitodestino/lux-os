@@ -5,6 +5,8 @@
 
 Desde la instalación activa usa `cd ~/.local/share/lux-os/pi5` para los comandos Python.
 
+Para recuperar el historial, el perfil o el código de voz consulta [la carpeta del personaje](../../character/README.md).
+
 ## En la Pi
 
 **Configuración → Conversación** controla `lux-voice.service`. Los archivos `~/.config/lux-os/conversation-enabled` y `conversation-mode` guardan el encendido y el modo por separado. Sin ajustes guardados se usa `enabled` de `config.toml` y el modo de pulsación mantenida. Si la voz está apagada, cambiar el modo solo guarda la elección. Si está funcionando, cambiar el modo reinicia esa unidad y cierra cualquier turno abierto.
@@ -21,7 +23,9 @@ Desde la instalación activa usa `cd ~/.local/share/lux-os/pi5` para los comando
 
 El tono y la identidad viven en [identity.txt](../../luxos/pi5/modules/conversation/identity.txt) y el estado del robot en [hardware.txt](../../luxos/pi5/modules/conversation/hardware.txt). GPT-Live usa [live_identity.txt](../../luxos/pi5/modules/conversation/live_identity.txt). Edita estos archivos en el repositorio de Windows y copia los cambios a `~/.local/share/lux-os/pi5/modules/conversation/` en la Pi. Si la conversación está activa, recarga los archivos con `systemctl --user try-restart lux-voice.service`. Si está apagada, se leerán la próxima vez que el usuario la encienda.
 
-La Pi puede cargar un perfil personal desde `~/.config/lux-conversacion/profile.txt`. Este archivo UTF-8 es opcional, se guarda fuera del repositorio y tiene permisos `600`. La conversación normal puede usar sus datos cuando sean pertinentes. El modo pez conserva la identidad y el estado del robot y omite el perfil personal. Al editar el perfil, usa el mismo `try-restart` si la conversación está activa.
+Al cambiar estos archivos actualiza también el espejo de `character/source/` con `python character/tools/sync_sources.py`. En el mismo commit quedan las fuentes operativas de LuxOS y su copia en la carpeta del personaje.
+
+La Pi puede cargar un perfil personal desde `~/.config/lux-conversacion/profile.txt`. Este archivo UTF-8 es opcional y tiene permisos `600`. Su respaldo se guarda en la sección privada de la carpeta del personaje. La conversación normal puede usar sus datos cuando sean pertinentes. El modo pez conserva la identidad y el estado del robot y omite el perfil personal. Al editar el perfil, usa el mismo `try-restart` si la conversación está activa.
 
 ## Hablar
 

@@ -1,6 +1,6 @@
 # Lux · instrucciones para trabajar en este repositorio
 
-Lux es un robot autónomo en desarrollo y un compañero con personalidad. La etapa RC prueba la plataforma móvil. LuxOS es el software embarcado. Fuente de trabajo en Windows, `D:\Lux`. La memoria técnica vive en los Markdown versionados. El historial de conversación del robot es privado e independiente.
+Lux es un robot autónomo en desarrollo y un compañero con personalidad. La etapa RC prueba la plataforma móvil. LuxOS es el software embarcado. Fuente de trabajo en Windows, `D:\Lux`. El personaje tiene su propia carpeta en `character/`, con las fuentes sincronizadas y los respaldos privados de la Pi. La memoria técnica vive en los Markdown versionados.
 
 ## Recuperar solo el contexto necesario
 
@@ -14,7 +14,7 @@ Lux es un robot autónomo en desarrollo y un compañero con personalidad. La eta
 | Retomar, comprobar o decidir | `docs/project/` → `current-state.md`, `backlog.md` o `decisions/README.md` según la pregunta |
 | Software, USB, GameSir y ruedas | `docs/luxos/architecture.md` o `docs/luxos/protocols/drive.md` |
 | Motores TT, Cytron, paso de simulación a PWM o calibración de ruedas | Empieza por `docs/hardware/drivetrain.md`. Consulta el punto de reanudación y el apartado de la fase que corresponda. |
-| Voz, memoria del personaje, tono | `docs/luxos/conversation-usage.md` o `docs/personality/identity.md` |
+| Voz, memoria del personaje, tono o recuperación | Empieza por `character/README.md`. Abre la guía de voz o el documento de identidad que corresponda. |
 | Panel, cámara, audio, herramientas PC | `luxos/web/README.md`, ficha del detector o `tools/voice-messenger/README.md` |
 | Material, pedidos, GPIO, chasis, energía | `docs/hardware/` → `inventory.md`, `purchases.md`, `gpio.md`, `chassis.md` o `power.md` |
 | Banco y pruebas previas | `rg -ni 'modelo|alias|GPxx' docs/experiments/README.md` y la ficha elegida |
@@ -31,5 +31,7 @@ Lux es un robot autónomo en desarrollo y un compañero con personalidad. La eta
 ## Al cambiar algo
 
 Nombres de archivos y código en inglés, documentación en español. Aplica la [guía de organización](docs/development/organization.md). Actualiza solo la fuente del dato y su índice si cambia la navegación. Indica fecha, entorno, evidencia, límites y siguiente paso si existe. Reutiliza fichas. Sin credenciales, perfiles, mensajes privados, bases, audios ni volcados en Git.
+
+Al cambiar código de conversación, prompts, dependencias o rutas incluidas en [el espejo del personaje](character/README.md), actualiza en el mismo cambio la fuente de LuxOS y su copia en `character/source/`. Ejecuta `python character/tools/sync_sources.py` y luego `python character/tools/sync_sources.py --check`. `character/private/` queda fuera de Git. Antes de formatear o reemplazar la microSD de la Pi, saca y verifica una copia de la memoria en Windows.
 
 Ejecuta las pruebas pertinentes, revisa `git diff` y `git diff --check`, añade rutas explícitas y revisa el índice antes del commit en inglés. No reescribas historial. Publica o despliega dentro del alcance autorizado. Distingue versión local, remoto, instalación Pi, firmware leído y validación física.

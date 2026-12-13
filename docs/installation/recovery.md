@@ -29,7 +29,9 @@ Para recuperar las herramientas de Astro y React en esta misma Pi, consulta el [
 
 ## Antes de formatear
 
-Copia fuera de la Pi los directorios `~/.config/lux-os/` y `~/.config/lux-conversacion/`, y el directorio de datos `~/.local/share/lux-conversacion/`. Este último también puede contener la instalación anterior y copias de firmware. Para copiar la memoria SQLite con consistencia, para primero lux-voice si está activa y espera al cierre de los escritores. El respaldo que incluya la clave se guarda como archivo privado fuera de Git. Si quieres arrancar con memoria limpia, Lux crea la base al iniciar conversación.
+Desde Windows, sigue [la guía de la carpeta del personaje](../../character/README.md) para copiar y verificar el diálogo, los recuerdos, el perfil, las preferencias y el código desplegado. El respaldo usa la API de copia de SQLite mientras Lux funciona. Su archivo privado queda en `D:\Lux\character\private\snapshots\`. Coteja la fecha y verifica la copia local antes de sustituir la microSD.
+
+Para una reinstalación de todo el robot, conserva también los demás ajustes de `~/.config/lux-os/` que pertenezcan a otros módulos. Si quieres arrancar con memoria limpia, Lux crea la base al iniciar conversación.
 
 
 

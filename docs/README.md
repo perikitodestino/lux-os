@@ -8,7 +8,7 @@
 | ¿Qué es Lux y hacia dónde va? | [Visión](project/vision.md) · [Etapas](project/roadmap.md) |
 | ¿Cómo quedó y qué falta? | [Estado comprobado](project/current-state.md) · [Pendientes](project/backlog.md) · [Decisiones](project/decisions/README.md) |
 | ¿Dónde corre cada función? | [Arquitectura](luxos/architecture.md) · [Panel](../luxos/web/README.md) · [Telemetría](luxos/protocols/drive.md) |
-| ¿Cómo habla, recuerda y se comporta? | [Uso de voz](luxos/conversation-usage.md) · [Identidad y lore](personality/identity.md) · [Notas de voz desde Windows](../tools/voice-messenger/README.md) |
+| ¿Cómo habla, recuerda y se comporta? | [Carpeta del personaje y copias privadas](../character/README.md) · [Uso de voz](luxos/conversation-usage.md) · [Identidad y lore](personality/identity.md) · [Notas de voz desde Windows](../tools/voice-messenger/README.md) |
 | ¿Qué material tenemos o se ha pedido? | [Inventario](hardware/inventory.md) · [Compras](hardware/purchases.md) |
 | ¿Cómo se monta? | [GPIO](hardware/gpio.md) · [Chasis](hardware/chassis.md) · [Alimentación](hardware/power.md) · [Recursos](../hardware/README.md) |
 | ¿Cómo pasa Lux del coche virtual a los cuatro TT? | [Tracción · GameSir, telemetría, Cytron, firmware, puesta en marcha y ajuste por rueda](hardware/drivetrain.md) |

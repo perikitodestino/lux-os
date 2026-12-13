@@ -16,4 +16,6 @@ En Windows usa `python tools/check_docs.py` y, para las pruebas de cálculo, `$e
 
 El validador documental comprueba cabeceras, enlaces relativos de archivos versionados y cobertura de índices. Revisa manualmente el significado y las anclas, y comprueba que las rutas de instalación se corresponden con las unidades. Git detecta espacios y conflictos con `git diff --check`.
 
+Si el cambio toca conversación, comprueba también el [espejo de fuentes](../../character/README.md) con `python character/tools/sync_sources.py --check`. Esta comprobación compara los dos árboles por contenido.
+
 En la Pi sigue [la comprobación de servicios](../installation/services.md). Una muestra guardada, un detector con entradas sintéticas y un modelo con audio simulado son evidencias distintas de una prueba real. Anota el entorno y verifica que el estado de voz, USB y preferencias al salir sea el acordado.

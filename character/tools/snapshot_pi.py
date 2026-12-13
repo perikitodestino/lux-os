@@ -1,0 +1,212 @@
+"""Stream a private, verified snapshot of Lux's character from the Pi."""
+
+import argparse
+from contextlib import closing
+from datetime import datetime, timezone
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DATABASE = ".local/share/lux-conversacion/dialogo.sqlite3"
+DATA_DIR = ".local/share/lux-conversacion"
+CONFIG_DIR = ".config/lux-conversacion"
+VOICE_CODE = ".local/share/lux-os/pi5/modules/conversation"
+
+
+def stream_snapshot(state_only):
+    home = Path.home()
+    required = (
+        DATABASE, f"{CONFIG_DIR}/profile.txt", f"{VOICE_CODE}/identity.txt",
+        f"{VOICE_CODE}/live_identity.txt", f"{VOICE_CODE}/dialogue.py",
+    )
+    for name in required:
+        if not (home / name).is_file():
+            raise FileNotFoundError(name)
+
+    sources = (
+        DATA_DIR, CONFIG_DIR,
+        ".config/lux-os/config.toml", ".config/lux-os/conversation-enabled",
+        ".config/lux-os/conversation-mode",
+        ".config/systemd/user/lux-voice.service",
+        ".config/systemd/user/lux-voice.service.d",
+        ".config/systemd/user/lux-conversacion.service",
+        ".local/share/lux-os/pi5/main.py", VOICE_CODE,
+        ".local/share/lux-os/pi5/modules/listening",
+        ".local/share/lux-os/pi5/modules/playback",
+    )
+    if not state_only:
+        sources += (
+            ".local/share/lux-os/voice-env",
+            ".local/share/lux-stt/models", ".local/share/lux-stt/whisper.cpp",
+            ".local/share/lux-tts",
+        )
+    web_sources = (
+        "src/components/ConversationControl.tsx", "src/lib/conversation.ts",
+        "src/pages/conversation.astro", "src/pages/settings.astro",
+        "src/pages/api/conversation.ts", "src/pages/api/settings/conversation.ts",
+        "src/server/conversation.ts",
+    )
+    sources += tuple(
+        f"{tree}/{name}"
+        for tree in ("lux-src/luxos/web", ".local/share/lux-os/web")
+        for name in web_sources
+    )
+
+    def include(member):
+        name = PurePosixPath(member.name)
+        if "__pycache__" in name.parts or member.name in database_files:
+            return None
+        if member.isfile() or member.isdir() or member.issym() or member.islnk():
+            return member
+        return None
+
+    with tempfile.TemporaryDirectory(prefix="lux-character-") as directory:
+        work = Path(directory)
+        snapshots = {}
+        database_files = set()
+        for source in sorted((home / DATA_DIR).glob("dialogo*.sqlite3")):
+            target = work / source.name
+            with closing(sqlite3.connect(f"{source.as_uri()}?mode=ro", uri=True)) as original:
+                with closing(sqlite3.connect(target)) as copy:
+                    original.backup(copy, pages=128)
+                    if copy.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                        raise RuntimeError(f"SQLite integrity check failed for {source.name}")
+            name = source.relative_to(home).as_posix()
+            snapshots[name] = target
+            database_files.update(name + suffix for suffix in ("", "-wal", "-shm", "-journal"))
+
+        included = [path for path in sources if (home / path).exists()]
+        manifest = {
+            "format": 1,
+            "scope": "state" if state_only else "full",
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "sources": included,
+            "missing_optional": sorted(set(sources) - set(included)),
+            "sqlite": sorted(snapshots),
+        }
+        meta = work / "snapshot.json"
+        meta.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        with gzip.GzipFile(fileobj=sys.stdout.buffer, mode="wb", compresslevel=1) as output:
+            with tarfile.open(fileobj=output, mode="w|") as archive:
+                archive.add(meta, "snapshot.json")
+                for name, copy in snapshots.items():
+                    archive.add(copy, name)
+                for name in included:
+                    archive.add(home / name, name, filter=include)
+
+
+def verify_snapshot(path, working_directory):
+    with gzip.open(path, "rb") as compressed, tarfile.open(fileobj=compressed, mode="r|") as archive:
+        members = iter(archive)
+        first = next(members)
+        if first.name != "snapshot.json" or not first.isfile():
+            raise RuntimeError("Missing snapshot manifest")
+        with archive.extractfile(first) as metadata:
+            manifest = json.load(metadata)
+        checked = set()
+        names = set()
+        live_sources = {}
+        for member in members:
+            if member.name in names:
+                raise RuntimeError(f"Duplicate snapshot entry: {member.name}")
+            names.add(member.name)
+            if member.name.startswith(VOICE_CODE + "/") and member.isfile():
+                with archive.extractfile(member) as content:
+                    live_sources[Path(member.name).name] = hashlib.file_digest(content, "sha256").hexdigest()
+            if member.name not in manifest["sqlite"]:
+                continue
+            if not member.isfile() or not re.fullmatch(r"dialogo[\w-]*\.sqlite3", Path(member.name).name):
+                raise RuntimeError("Unexpected SQLite entry")
+            database = working_directory / Path(member.name).name
+            with archive.extractfile(member) as source, database.open("wb") as target:
+                while chunk := source.read(1024 * 1024):
+                    target.write(chunk)
+            with closing(sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True)) as connection:
+                if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                    raise RuntimeError(f"Local integrity check failed for {database.name}")
+            checked.add(member.name)
+        while compressed.read(1024 * 1024):
+            pass
+
+    mandatory = {DATABASE, f"{CONFIG_DIR}/profile.txt", f"{VOICE_CODE}/identity.txt",
+                 f"{VOICE_CODE}/live_identity.txt", f"{VOICE_CODE}/dialogue.py"}
+    if not mandatory.issubset(names) or checked != set(manifest["sqlite"]) or DATABASE not in checked:
+        raise RuntimeError("Snapshot missing required files or verified database")
+    manifest["verified_local_sqlite"] = sorted(checked)
+    manifest["file_entries"] = len(names)
+    manifest["deployed_voice_sha256"] = live_sources
+    return manifest
+
+
+def take_snapshot(host, identity, timeout, state_only):
+    snapshots = ROOT / "private" / "snapshots"
+    snapshots.mkdir(parents=True, exist_ok=True)
+    label = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+    with tempfile.TemporaryDirectory(prefix=".staging-", dir=snapshots) as directory:
+        working = Path(directory)
+        result = working / label
+        result.mkdir()
+        bundle = result / "character.tar.gz"
+        ssh = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=6"]
+        if identity:
+            ssh += ["-i", str(identity)]
+        ssh += [host, "python3", "-", "--remote"]
+        if state_only:
+            ssh.append("--state-only")
+        with bundle.open("xb") as target:
+            subprocess.run(ssh, input=Path(__file__).read_bytes(), stdout=target,
+                           check=True, timeout=timeout)
+        manifest = verify_snapshot(bundle, working)
+        with bundle.open("rb") as source:
+            manifest["archive_sha256"] = hashlib.file_digest(source, "sha256").hexdigest()
+        manifest["archive_bytes"] = bundle.stat().st_size
+        (result / "verification.json").write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
+        destination = snapshots / label
+        os.rename(result, destination)
+    print(f"Verified snapshot: {destination}")
+    print(f"SQLite integrity: {len(manifest['verified_local_sqlite'])} databases")
+    print(f"Archive: {manifest['archive_bytes']:,} bytes")
+
+
+def main():
+    if sys.argv[1:] in (["--remote"], ["--remote", "--state-only"]):
+        stream_snapshot("--state-only" in sys.argv)
+        return
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="destino@lux.local")
+    parser.add_argument("--identity", type=Path, default=Path.home() / ".ssh/pi5_ed25519")
+    parser.add_argument("--timeout", type=int, default=600)
+    parser.add_argument("--state-only", action="store_true", help="omit Whisper/Piper installations and models")
+    parser.add_argument("--verify", type=Path, help="verify an existing local archive without SSH")
+    args = parser.parse_args()
+    if args.verify:
+        bundle = args.verify.resolve()
+        with bundle.with_name("verification.json").open(encoding="utf-8") as file:
+            expected = json.load(file)["archive_sha256"]
+        with bundle.open("rb") as file:
+            if hashlib.file_digest(file, "sha256").hexdigest() != expected:
+                raise RuntimeError("Archive SHA-256 does not match verification.json")
+        # Inspect the database inside the private directory, not a shared temp location.
+        with tempfile.TemporaryDirectory(prefix=".check-", dir=bundle.parent) as temp:
+            manifest = verify_snapshot(bundle, Path(temp))
+        print(f"SHA-256 and {len(manifest['verified_local_sqlite'])} SQLite databases OK")
+        return
+    if not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.@:\[\]-]*", args.host):
+        parser.error("invalid SSH host")
+    take_snapshot(args.host, args.identity, args.timeout, args.state_only)
+
+
+if __name__ == "__main__":
+    main()

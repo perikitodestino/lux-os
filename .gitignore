@@ -35,3 +35,4 @@ private/
 *.tgz
 *.bundle
 profile.txt
+/character/private/
