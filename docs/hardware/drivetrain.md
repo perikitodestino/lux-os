@@ -18,12 +18,13 @@ Lee [las reglas de Lux](../../AGENTS.md), estas primeras líneas y la sección c
 | Conseguir velocidades parecidas con los TT actuales | [6. Calibración individual](#calibracion) |
 | Corregir la trayectoria y aislar averías | [7. Suelo y diagnóstico](#suelo) |
 | Registrar resultados o retomar con IMU y encoders | [8. Evolución y registro](#registro) |
+| Comparar alternativas a los TT sin cambiar los Cytron | [Pololu 25D y 37D con encoder · opciones en estudio](motor-options.md) |
 
 **Objetivo de la primera etapa.** Que Lux arranque de forma deliberada, se mueva bajo control del GameSir, gire, se pare y quede inmóvil al perder el mando. Después, reducir las diferencias entre motores y medir si mejora la trayectoria. El primer recorrido controlado es un hito de la [plataforma autónoma](../project/vision.md). Se puede alcanzar con los TT actuales sin esperar a tener sensores de navegación.
 
 **Qué está decidido.** Cuatro TT amarillos con cables, un canal independiente por rueda, dos MDD3A, la Pico WH a cargo de la tracción y el GameSir directo a la WH. El panel permite observar. La Pi 5 puede acompañar para registrar datos, pero el control básico debe seguir funcionando sin servidor, navegador o PC. La Pico 2 W RP2350 se reserva para experimentos. Los motores con encoder vistos en tienda siguen siendo una opción futura.
 
-**Qué queda abierto.** Referencia y tensión real de la batería, montaje de los soportes nuevos, sentido de cada motor, frecuencia PWM definitiva, límites, forma de habilitar potencia, tiempos de parada, tolerancia de deriva y coeficientes. Los nombres de módulos y las políticas futuras de esta guía son propuestas para implementar y probar. Consultar [pedidos](purchases.md), [inventario](inventory.md) y [estado por componente](../project/current-state.md) antes de suponer que un dispositivo está conectado.
+**Qué queda abierto.** Verificación de la etiqueta y tensión real de la batería, montaje de los soportes nuevos, sentido de cada motor, frecuencia PWM definitiva, límites, forma de habilitar potencia, tiempos de parada, tolerancia de deriva y coeficientes. Los nombres de módulos y las políticas futuras de esta guía son propuestas para implementar y probar. Consultar [pedidos](purchases.md), [inventario](inventory.md) y [estado por componente](../project/current-state.md) antes de suponer que un dispositivo está conectado.
 
 <a id="recorrido"></a>
 ## 1. Recorrido de una orden · lo que ya hay
