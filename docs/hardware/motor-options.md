@@ -1,15 +1,17 @@
-# Tracción de Lux · Pololu 25D y 37D con encoder
+# Tracción futura de Lux · Pololu 25D y 37D con encoder
 
 **Alcance.** Alternativas a los TT para cuatro ruedas, dos Cytron MDD3A y Pico WH. Pololu 4865 y 4692, mecánica, alimentación a 12 V y presupuesto de Opencircuit.
-**Estado.** 14 de diciembre de 2026 · comparación documental desde el PC. Ambas opciones siguen en estudio, sin decisión de compra ni pruebas físicas.
+**Estado.** 14 de diciembre de 2026 · referencia para una posible V2, V3 o V4 de Lux, sin versión asignada. Ambas opciones quedan fuera del presupuesto a corto plazo. Sin compra prevista ni pruebas físicas.
 
-## Por qué se estudia el cambio
+## Qué aporta esta comparación
+
+Lux es un [proyecto personal de robótica autónoma a largo plazo](../project/vision.md). La conducción con mando es la primera etapa del desarrollo físico. Esta comparación documental sirve para estimar cuánto costarían los motores, las fijaciones y las ruedas de una futura revisión y distinguir qué aspectos de la calidad mecánica se pueden evaluar antes de comprar.
 
 La holgura observada está en los ejes de los TT recibidos. También costó trasladar los agujeros de sus soportes a la madera. El formato TT fue una recomendación inicial por coste y sencillez. Lux puede usar otros formatos. El objetivo es poder fijar y alinear bien los motores, sostener las ruedas y regular su velocidad individualmente.
 
 La [guía de tracción](drivetrain.md) sigue describiendo el montaje inicial con TT. Los dos diseños de esta ficha conservan los **dos Cytron, un canal por rueda, y la Pico WH RP2040**. Los presupuestos incluyen ruedas y soportes nuevos. No se presupone que encajen los de los TT.
 
-**Preferencia técnica provisional.** El conjunto 25D cuesta 56,90 € menos y sus cuatro motores pesan 396 g menos. El 37D ofrece un eje más grueso y mayor par de bloqueo estimado a igual velocidad en vacío. La elección depende de la masa final, del espacio y del esfuerzo al girar sobre el suelo real. Ninguna ficha consultada cuantifica el juego lateral del eje ni permite prometer que desaparezca.
+**Diferencias para una futura revisión.** El conjunto 25D cuesta 56,90 € menos y sus cuatro motores pesan 396 g menos. El 37D ofrece un eje más grueso y mayor par de bloqueo estimado a igual velocidad en vacío. La elección depende de la masa final, del espacio y del esfuerzo al girar sobre el suelo real. Ninguna ficha consultada cuantifica el juego lateral del eje ni permite prometer que desaparezca.
 
 ## Comparación en el mismo punto de alimentación
 
@@ -70,7 +72,7 @@ El [4692](https://www.pololu.com/product/4692) usa engranajes helicoidales en la
 - **Lectura.** Los encoders admiten 3,5–20 V y su nivel alto sigue la alimentación. La propuesta usa 5 V para los encoders y un [74LVC245](https://www.adafruit.com/product/735) alimentado a 3,3 V para las ocho señales A/B hacia la WH. El chip cabe en protoboard. Verificar los niveles y el consumo de la fuente de 5 V. Queda pendiente asignar las entradas en el [mapa GPIO](gpio.md).
 - **Control.** Conservar la parada, el rearme en neutro y la protección de inversión. El [apartado de encoders](drivetrain.md#registro) explica cómo pasar de cuentas a rpm y distinguir la consigna del giro medido. Las cifras de la tabla suponen los cuatro flancos por ciclo. Confirmar signo y cuentas por vuelta en cada rueda antes de ajustar el regulador.
 
-## Cómo retomar la elección
+## Si se reconsidera la tracción en una futura versión
 
 1. Estimar la masa del robot completo y presentar dos motores enfrentados sobre el [chasis](chassis.md), incluidos los soportes, la salida de los cables y el espacio de giro de las ruedas.
 2. Separar el juego axial del eje, el movimiento lateral bajo carga, la holgura al invertir el giro y el ajuste rueda-eje. El encoder mide el giro del motor y no detecta por sí solo todos esos efectos.

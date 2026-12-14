@@ -12,7 +12,7 @@
 | ¿Qué material tenemos o se ha pedido? | [Inventario](hardware/inventory.md) · [Compras](hardware/purchases.md) |
 | ¿Cómo se monta? | [GPIO](hardware/gpio.md) · [Chasis](hardware/chassis.md) · [Alimentación](hardware/power.md) · [Recursos](../hardware/README.md) |
 | ¿Cómo pasa Lux del coche virtual a los cuatro TT? | [Tracción · GameSir, telemetría, Cytron, firmware, puesta en marcha y ajuste por rueda](hardware/drivetrain.md) |
-| ¿Qué alternativas a los TT se han estudiado? | [Pololu 25D y 37D · encoders, compatibilidad con los Cytron y presupuestos](hardware/motor-options.md) |
+| ¿Qué alternativas a los TT se estudiaron para futuras versiones de Lux? | [Pololu 25D y 37D · referencias de calidad y coste](hardware/motor-options.md) |
 | ¿Qué se probó? | [Experimentos por alias, componente o GPIO](experiments/README.md) · [Banco RP2350](../experiments/pico2w/README.md) |
 | ¿Cómo reconstruir o actualizar? | [Recuperación](installation/recovery.md) · [Pi 5](installation/pi5.md) · [Pico](installation/pico.md) · [Entorno web](installation/web-environment.md) · [Servicios y retorno](installation/services.md) |
 | ¿Cómo contribuir? | [Organización y documentación](development/organization.md) · [Git](development/git-workflow.md) · [Validaciones](development/testing.md) · [Diagnóstico](development/troubleshooting.md) |
