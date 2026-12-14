@@ -1,7 +1,21 @@
 # Pedidos y montaje
 
-**Alcance.** Proveedores, envíos y límites de búsqueda.
+**Alcance.** Criterios para elegir componentes de Lux, proveedores, pedidos y montaje.
 **Estado.** Última información del usuario, pendiente de verificar entregas.
+
+## Criterios de selección
+
+**Error de asesoramiento documentado el 14 de diciembre de 2026.** El asistente propuso motores TT por coste y sencillez. Después limitó las búsquedas a ese formato como si lo hubiera exigido el usuario. Eso dejó fuera otras soluciones y confundió el presupuesto del primer montaje con la calidad que se busca a largo plazo para [Lux](../project/vision.md).
+
+**Decisión del usuario.** Seguir con los TT actuales hasta conseguir que la plataforma se mueva. Las [alternativas con encoder](motor-options.md) sirven para conocer prestaciones y costes futuros. Otras prioridades, como una impresora 3D, pueden adelantarse a esa inversión. El modelo y el calendario siguen abiertos.
+
+Para cualquier componente, desde sensores hasta motores o alimentación, aplicar estos criterios.
+
+1. Distinguir entre resolver una necesidad actual, explorar una mejora futura y conocer cuánto cuesta alcanzar cierto nivel de calidad. Si faltan datos que cambien la selección, preguntar qué etapa se está valorando, qué prestaciones importan o cuánto se quiere gastar. Evitar deducirlo de compras anteriores.
+2. Partir de la función que debe cumplir la pieza. Diferenciar requisitos del usuario, límites físicos y preferencias sugeridas por el asistente. Si otro formato encaja mejor, explicar qué permite mejorar, qué se conserva y qué habría que sustituir.
+3. Comparar la calidad con datos relevantes para el uso previsto. Señalar qué acredita la ficha, qué se ha probado y qué sigue sin conocerse. Incluir en el coste los accesorios y cambios necesarios. Mantener separadas las referencias de futuro y las compras previstas.
+
+## Pedidos y montaje
 
 | Elemento | Último estado comunicado hasta el 14 de diciembre de 2026 |
 | --- | --- |
