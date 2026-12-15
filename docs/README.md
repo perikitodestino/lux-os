@@ -10,7 +10,8 @@
 | ¿Dónde corre cada función? | [Arquitectura](luxos/architecture.md) · [Panel](../luxos/web/README.md) · [Telemetría](luxos/protocols/drive.md) |
 | ¿Cómo habla, recuerda y se comporta? | [Carpeta del personaje y copias privadas](../character/README.md) · [Uso de voz](luxos/conversation-usage.md) · [Identidad y lore](personality/identity.md) · [Notas de voz desde Windows](../tools/voice-messenger/README.md) |
 | ¿Qué material tenemos o se ha pedido? | [Inventario](hardware/inventory.md) · [Compras](hardware/purchases.md) |
-| ¿Cómo se monta? | [GPIO](hardware/gpio.md) · [Chasis](hardware/chassis.md) · [Alimentación](hardware/power.md) · [Recursos](../hardware/README.md) |
+| ¿Cómo se monta? | [GPIO](hardware/gpio.md) · [Chasis](hardware/chassis.md) · [Recursos](../hardware/README.md) |
+| ¿Qué ideas hay para la alimentación y el control térmico a largo plazo? | [Baterías, UPS y recarga](hardware/power.md) · [Sondas y diagnóstico térmico](hardware/thermal-monitoring.md) |
 | ¿Cómo pasa Lux del coche virtual a los cuatro TT? | [Tracción · GameSir, telemetría, Cytron, firmware, puesta en marcha y ajuste por rueda](hardware/drivetrain.md) |
 | ¿Qué alternativas a los TT se estudiaron para futuras versiones de Lux? | [Pololu 25D y 37D · referencias de calidad y coste](hardware/motor-options.md) |
 | ¿Qué se probó? | [Experimentos por alias, componente o GPIO](experiments/README.md) · [Banco RP2350](../experiments/pico2w/README.md) |

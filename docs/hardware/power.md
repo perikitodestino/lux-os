@@ -1,7 +1,7 @@
 # Alimentación y autonomía
 
 **Alcance.** Tracción, Pi 5, autonomía, recarga manual y automática, estación de carga e integración con LuxOS.
-**Estado.** 15 de diciembre de 2026 · estudio conceptual desde el PC. Sin selección de batería para la Pi, compra inmediata, implementación ni ensayos de autonomía.
+**Estado.** 15 de diciembre de 2026 · lluvia de ideas a largo plazo desde el PC. Sin selección de batería para la Pi, compra prevista, implementación ni ensayos de autonomía. Revisar desde cero cuando se plantee incorporar la Pi al chasis.
 
 ## Objetivos y prioridades del usuario
 
@@ -47,6 +47,29 @@ Horas estimadas = capacidad nominal en Wh × 0,85 / potencia media en W. El 85 %
 | 35 Wh | 2 h 59 min | 1 h 59 min | 1 h 29 min |
 
 Explorar inicialmente 25–35 Wh. Recalcular con medidas reales de cámara, procesamiento de IA, audio, refrigeración y demás periféricos. Estimar por separado cuánto dura la tracción. Con dos baterías, la que antes llegue a su reserva limita el tiempo útil del robot.
+
+## Baterías y UPS explorados a largo plazo
+
+Las referencias ilustran distintas maneras de distribuir el peso, alimentar la Pi y gestionar la carga. No hay modelo preferido por el usuario ni compromiso de conservar estos diseños. El prototipo inicial con la Pico y los TT sigue su curso. Precios, disponibilidad y coste total sin confirmar.
+
+| Referencia del fabricante | Qué interesa para Lux | Qué habría que comprobar |
+| --- | --- | --- |
+| [Geekworm X1209](https://wiki.geekworm.com/X1209/en) con portabaterías X12-A1 | Cuatro 18650 separadas de la placa. Permitiría estudiar baterías abajo y Pi arriba. Salida máxima de 5,1 V y 6 A, tensión y porcentaje por I²C, autoarranque. Entrada USB-C de 5 V y 5 A o DC de 6–18 V | Longitud y sección de los cables entre pisos, espacio para el HAT de IA y posibilidad de usar la entrada DC con una base de 12 V. El fabricante recomienda fuente de 12 V y al menos 3 A para esa entrada |
+| [Waveshare UPS Module 3S](https://www.waveshare.com/wiki/UPS_Module_3S) | Tres 18650 en serie, placa independiente de 93 × 60 mm, salida continua de 5 V y 5 A, I²C y carga simultánea con cargador de 12,6 V y 2 A | Ocupa 8 × 4 mm adicionales respecto a la huella de la Pi, antes de conectores. Comprobar reconocimiento de la alimentación por la Pi y caída de tensión |
+| [Geekworm X1202](https://wiki.geekworm.com/X1202/en) | Cuatro 18650 debajo de la Pi mediante contactos de muelle. Hasta 5,1 V y 5 A, I²C, entrada USB-C de 5 V y 5 A o DC de 6–18 V. Deja libre la cabecera de 40 pines | Masa en el piso superior, altura, acceso y condiciones de instalación y carga sobre un chasis de madera |
+| [Waveshare UPS HAT (E)](https://docs.waveshare.com/UPS-HAT-E) | Cuatro 21700, placa de 88 × 56 mm, salida especificada de 5 V y 6 A, I²C, autoarranque y USB-C bidireccional de hasta 40 W | Peso del conjunto, espacio vertical y utilidad real de tanta capacidad |
+
+Con el mismo rendimiento hipotético del 85 %, celdas de 3,7 V nominales y cargas constantes, estos ejemplos permiten comparar tamaños. Los valores máximos de salida de las placas no acreditan potencia continua dentro del chasis.
+
+| Ejemplo de celdas | Energía nominal | A 15 W | A 20 W |
+| --- | ---: | ---: | ---: |
+| 3 × 18650 de 3500 mAh | 38,85 Wh | 2 h 12 min | 1 h 39 min |
+| 4 × 18650 de 3500 mAh | 51,8 Wh | 2 h 56 min | 2 h 12 min |
+| 4 × 21700 de 5000 mAh | 74 Wh | 4 h 12 min | 3 h 9 min |
+
+También se plantearon packs comerciales cerrados con protección y conectores de fábrica, y estudiar LiFePO₄ con su propia electrónica compatible. No se presupone que estas placas admitan otra química. Para una futura carga autónoma, revisar las instrucciones de seguridad de cada revisión, materiales de montaje, protecciones y [supervisión térmica](thermal-monitoring.md). La posibilidad de cargar y alimentar a la vez no demuestra aptitud para carga desatendida.
+
+Al retomar, volver a comparar el mercado según consumo medido, masa, presupuesto y mecánica reales. Verificar el funcionamiento en batería, enchufado, al acoplarse, al perder alimentación y al recuperarla. La lista queda abierta a otras arquitecturas.
 
 ## Estación de carga automática
 
