@@ -1,8 +1,8 @@
 # Tracción de Lux · del GameSir a los cuatro motores TT
 
 **Alcance.** Pico WH RP2040, BLE, LUXRC1, dos Cytron MDD3A, cuatro ruedas, programación PWM, primera marcha, calibración sin encoders y diagnóstico.
+**Estado.** Preparación local para un solo MDD3A. El mapa de dos drivers sigue previsto.
 **Punto de reanudación.** 16 de diciembre de 2026. Cuatro TT, KAVAN y un Cytron con TEST probado por el usuario. Ver [montaje temporal](gpio.md). En Windows se preparó la conversión por laterales y se limitó la subida desde reposo. Cinco pruebas de cálculo superadas. Sin despliegue. Antes de conducir falta integrar PWM, corte ante fallos y validar sentidos con las ruedas levantadas.
-**Punto de reanudación.** Un TT con rueda montado en madera. Escuadras, dos drivers y batería pendientes de recepción confirmada. Empezar por la fase 0. No se ha habilitado la potencia.
 
 ## Para retomar en otro chat
 
