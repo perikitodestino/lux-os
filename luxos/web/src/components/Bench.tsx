@@ -1,3 +1,5 @@
+import { useSuspended } from "../lib/observe";
+import { pollUpdates } from "../lib/updates";
 import { useEffect, useState } from "react";
 import { ArrowRight, Gamepad2 } from "lucide-react";
 import { experiments } from "../lib/catalog";
@@ -14,30 +16,14 @@ async function inspect(feed: string, signal: AbortSignal): Promise<Feed> {
 }
 
 export default function Bench() {
+  const paused = useSuspended();
   const [values, setValues] = useState<Feed[]>([]);
   const [onlyActive, setOnlyActive] = useState(false);
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    let controller: AbortController | undefined;
-    async function refresh() {
-      clearTimeout(timer);
-      controller?.abort();
-      if (document.hidden) return;
-      const request = controller = new AbortController();
-      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(3000)]);
-      const result = await Promise.all(experiments.map(item => inspect(item.feed, signal).catch(() => "lost" as const)));
-      if (request.signal.aborted) return;
-      setValues(result);
-      timer = setTimeout(refresh, 3000);
-    }
-    void refresh();
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      controller?.abort();
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, []);
+  useEffect(() => pollUpdates(async lifetime => {
+    const signal = AbortSignal.any([lifetime, AbortSignal.timeout(3000)]);
+    const result = await Promise.all(experiments.map(item => inspect(item.feed, signal).catch(() => "lost" as const)));
+    if (!lifetime.aborted) setValues(result);
+  }, 3000), []);
   const count = values.filter(v => v === "live").length;
   return <div className="stack">
     <section className="panel bench">
@@ -57,12 +43,12 @@ export default function Bench() {
               <h3>{title}<span className="mono">{equipment}</span></h3>
               <p>{description}</p>
             </div>
-            <span className="chip" data-ok={state === "live"}><i className="dot" data-ok={state === "live"} />{label[state]}</span>
+            <span className="chip" data-ok={state === "live"}><i className="dot" data-ok={state === "live"} />{paused && state === "pending" ? "En pausa" : label[state]}</span>
             <ArrowRight size={17} />
           </a>;
         })}
         {onlyActive && count === 0 && <div className="no-signals" role="status">
-          <h3>{values.length ? "No hay pruebas con señal" : "Consultando el banco…"}</h3>
+          <h3>{values.length ? "No hay pruebas con señal" : paused ? "Lecturas en pausa" : "Consultando el banco…"}</h3>
           <button type="button" className="btn" onClick={() => setOnlyActive(false)}>Ver todas las pruebas</button>
         </div>}
       </div>

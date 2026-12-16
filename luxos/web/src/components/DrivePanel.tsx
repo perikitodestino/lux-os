@@ -1,3 +1,5 @@
+import { pollUpdates } from "../lib/updates";
+import { useSuspended } from "../lib/observe";
 import { useEffect, useRef, useState } from "react";
 
 import { driveState, stopped, type Sample } from "../lib/drive";
@@ -19,48 +21,31 @@ export default function DrivePanel() {
 
   useEffect(() => { wheels.current = commands; }, [commands]);
 
+  const paused = useSuspended();
   useEffect(() => {
-    let running = true;
-    let timer: ReturnType<typeof setTimeout>;
-    let controller: AbortController;
-    async function read() {
-      if (document.hidden) return;
-      let delay = 800;
-      const request = controller = new AbortController();
-      const timeout = setTimeout(() => request.abort(), 650);
+    let delay = 800;
+    return pollUpdates(async signal => {
       try {
-        const response = await fetch("/api/drive", { signal: request.signal, cache: "no-store" });
+        const response = await fetch("/api/drive", {
+          signal: AbortSignal.any([signal, AbortSignal.timeout(650)]), cache: "no-store",
+        });
         if (!response.ok) throw new Error("Drive unavailable");
         const data = await response.json() as Sample;
+        if (signal.aborted) return;
         delay = data.link === "offline" ? 800 : 55;
-        if (running && controller === request && !document.hidden) setSample(data);
+        setSample(data);
       } catch {
-        if (running && controller === request) setSample(offline);
-      } finally {
-        clearTimeout(timeout);
-        if (running && controller === request && !document.hidden) timer = setTimeout(read, delay);
+        if (!signal.aborted) setSample(offline);
+        delay = 800;
       }
-    }
-    function visible() {
-      controller?.abort();
-      clearTimeout(timer);
-      if (document.hidden) {
-        setSample(offline);
-      } else {
-        void read();
-      }
-    }
-    void read();
-    document.addEventListener("visibilitychange", visible);
-    return () => {
-      running = false;
-      clearTimeout(timer);
-      controller?.abort();
-      document.removeEventListener("visibilitychange", visible);
-    };
+    }, () => delay);
   }, []);
 
   useEffect(() => {
+    if (paused) {
+      wheels.current = stopped;
+      return;
+    }
     let previous = performance.now();
     let frame: number;
     function draw(now: number) {
@@ -80,7 +65,7 @@ export default function DrivePanel() {
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [paused]);
 
   const stick = (index: number, label: string) => <div>
     <div className="stick" aria-hidden="true"><i style={{
@@ -122,7 +107,7 @@ export default function DrivePanel() {
               top: i < 2 ? ".2rem" : undefined, bottom: i >= 2 ? ".2rem" : undefined,
               animationDuration: (65 / Math.max(1, Math.abs(value))) + "s",
               animationDirection: value < 0 ? "reverse" : "normal",
-              animationPlayState: value ? "running" : "paused",
+              animationPlayState: !paused && value ? "running" : "paused",
             }} />)}
           </div>
         </div>

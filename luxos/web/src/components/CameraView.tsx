@@ -1,3 +1,4 @@
+import { useSuspended } from "../lib/observe";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Camera, CameraOff, ScanFace, Move } from "lucide-react";
 import { cameraSource, type CameraSource } from "../lib/camera";
@@ -23,13 +24,24 @@ export default function CameraView({ initialSource, available }: { initialSource
   const [face, setFace] = useState<Face | null>(null);
   const image = useRef<HTMLImageElement>(null);
 
+  const paused = useSuspended();
+  const live = !paused && connection === "live";
+  const failed = connection === "error";
   useEffect(() => {
-    if (image.current?.naturalWidth) setConnection("live");
-    else if (image.current?.complete) setConnection("error");
-  }, [attempt, source]);
+    const node = image.current;
+    if (paused) {
+      if (!failed) setConnection("opening");
+      setFace(null);
+      setTrackingState("opening");
+      return;
+    }
+    if (!node || failed) return;
+    node.src = "/api/camera/stream?source=" + source + "&attempt=" + attempt;
+    return () => { node.removeAttribute("src"); };
+  }, [attempt, source, paused, failed]);
 
   useEffect(() => {
-    if (!tracking || source !== "usb" || connection !== "live") return;
+    if (!tracking || source !== "usb" || !live) return;
     const stream = new EventSource("/api/camera/tracking");
     stream.onmessage = (event) => {
       const result = JSON.parse(event.data) as Face | null;
@@ -42,7 +54,7 @@ export default function CameraView({ initialSource, available }: { initialSource
       setTrackingState("error");
     };
     return () => stream.close();
-  }, [tracking, source, connection]);
+  }, [tracking, source, live]);
 
   function changeTracking(enabled: boolean) {
     setTracking(enabled);
@@ -85,7 +97,7 @@ export default function CameraView({ initialSource, available }: { initialSource
           <label className="eyebrow" htmlFor="camera-source">Fuente de vídeo</label>
           <select
             id="camera-source"
-            disabled={takingPhoto}
+            disabled={takingPhoto || paused}
             value={source}
             onChange={(event) => {
               const next = cameraSource(event.target.value);
@@ -102,7 +114,9 @@ export default function CameraView({ initialSource, available }: { initialSource
           </select>
         </div>
         <div className="camera-frame" data-source={source}>
-          {connection === "error" ? (
+          {paused ? (
+            <div className="camera-feedback">Vídeo en pausa</div>
+          ) : connection === "error" ? (
             <div className="camera-feedback">
               <CameraOff size={32} aria-hidden="true" />
               <p>No se pudo abrir la cámara {source.toUpperCase()}.</p>
@@ -112,7 +126,6 @@ export default function CameraView({ initialSource, available }: { initialSource
             <img
               key={`${source}-${attempt}`}
               ref={image}
-              src={`/api/camera/stream?source=${source}&attempt=${attempt}`}
               alt="Imagen en directo de la cámara de Lux"
               onLoad={() => setConnection("live")}
               onError={() => {
@@ -122,7 +135,7 @@ export default function CameraView({ initialSource, available }: { initialSource
               }}
             />
           )}
-          {tracking && connection === "live" && face && (
+          {tracking && live && face && (
             <svg className="camera-overlay" viewBox="0 0 1280 720" aria-hidden="true">
               <rect
                 x={face.box[0] * 1280}
@@ -136,11 +149,11 @@ export default function CameraView({ initialSource, available }: { initialSource
           )}
         </div>
         <div className="camera-toolbar">
-          <span className="chip camera-connection" data-ok={connection === "live"} role="status">
-            <i className="dot" data-ok={connection === "live"} />
-            {connection === "opening" ? "Conectando…" : connection === "live" ? "En directo" : "Sin señal"}
+          <span className="chip camera-connection" data-ok={live} role="status">
+            <i className="dot" data-ok={live} />
+            {paused ? "En pausa" : connection === "opening" ? "Conectando…" : connection === "live" ? "En directo" : "Sin señal"}
           </span>
-          <button type="button" className="btn primary" disabled={takingPhoto || connection !== "live"} onClick={takePhoto}>
+          <button type="button" className="btn primary" disabled={takingPhoto || !live} onClick={takePhoto}>
             <Camera size={19} aria-hidden="true" />
             {takingPhoto ? "Haciendo foto…" : "Hacer foto"}
           </button>
@@ -152,18 +165,18 @@ export default function CameraView({ initialSource, available }: { initialSource
         <section className="panel camera-option">
           <div className="camera-option-title"><h2><ScanFace size={18} />Seguimiento facial</h2></div>
           <label className="toggle">
-            <input type="checkbox" role="switch" disabled={source !== "usb" || (connection !== "live" && !tracking)}
+            <input type="checkbox" role="switch" disabled={source !== "usb" || (!live && !tracking)}
               checked={tracking} onChange={(event) => changeTracking(event.target.checked)} />
             Activar seguimiento
           </label>
           <p className="face-status" role="status">
-            {source !== "usb" ? "Disponible con la cámara USB" : !tracking ? "Desactivado" : connection !== "live" ? "Sin vídeo USB" : {
+            {source !== "usb" ? "Disponible con la cámara USB" : !tracking ? "Desactivado" : !live ? "Sin vídeo USB" : {
               opening: "Iniciando seguimiento…", searching: "Buscando cara",
               found: "Siguiendo cara", error: "Seguimiento sin señal",
             }[trackingState]}
           </p>
         </section>
-        <HandGestures key={source} usb={source === "usb"} live={connection === "live"} />
+        <HandGestures key={source} usb={source === "usb"} live={live} />
         <section className="panel camera-option">
           <div className="camera-option-title">
             <h2><Move size={18} />Movimiento</h2>

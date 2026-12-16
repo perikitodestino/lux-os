@@ -1,3 +1,5 @@
+import { useSuspended } from "../lib/observe";
+import { pollUpdates } from "../lib/updates";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
@@ -6,6 +8,7 @@ type Change = { volume: number } | { muted: boolean };
 const endpoint = "/api/audio/volume";
 
 export default function VolumeControl({ compact = false }: { compact?: boolean }) {
+  const paused = useSuspended();
   const [output, setOutput] = useState<Output | null>(null);
   const [draft, setDraft] = useState(0);
   const [busy, setBusy] = useState(true);
@@ -49,27 +52,24 @@ export default function VolumeControl({ compact = false }: { compact?: boolean }
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
-
-    async function refresh() {
+    async function refresh(signal: AbortSignal) {
       const version = revision.current;
       try {
-        if (pending.current || editing.current || dragPointer.current !== null || document.hidden) return;
-        const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
+        if (pending.current || editing.current || dragPointer.current !== null) return;
+        const response = await fetch(endpoint, { cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]) });
         if (!response.ok) throw new Error();
         const state: Output = await response.json();
-        if (controller.signal.aborted || version !== revision.current) return;
+        if (signal.aborted || version !== revision.current) return;
         setOutput(state);
         setDraft(Math.min(state.volume, 100));
         setError("");
       } catch {
-        if (!controller.signal.aborted && version === revision.current && !editing.current && dragPointer.current === null) {
+        if (!signal.aborted && version === revision.current && !editing.current && dragPointer.current === null) {
           setOutput(null);
           setError("Se ha perdido la conexión con la salida de audio.");
         }
       } finally {
-        if (!controller.signal.aborted) timer = setTimeout(refresh, compact ? 3000 : 800);
+        if (!signal.aborted && version === revision.current) setBusy(false);
       }
     }
 
@@ -84,16 +84,14 @@ export default function VolumeControl({ compact = false }: { compact?: boolean }
     window.addEventListener("pointerup", releasePointer);
     window.addEventListener("pointercancel", releasePointer);
     window.addEventListener("blur", releaseOnBlur);
-    void request(undefined, controller.signal);
-    timer = setTimeout(refresh, 800);
+    const stop = pollUpdates(refresh, compact ? 3000 : 800);
     return () => {
-      controller.abort();
-      clearTimeout(timer);
+      stop();
       window.removeEventListener("pointerup", releasePointer);
       window.removeEventListener("pointercancel", releasePointer);
       window.removeEventListener("blur", releaseOnBlur);
     };
-  }, [request, compact]);
+  }, [compact]);
 
   useEffect(() => {
     if (busy || !output || !editing.current) return;
@@ -111,7 +109,7 @@ export default function VolumeControl({ compact = false }: { compact?: boolean }
       aria-label={output.muted ? "Quitar silencio" : "Silenciar altavoces"} title={output.muted ? "Quitar silencio" : "Silenciar altavoces"}
       onClick={() => void request({ muted: !output.muted })}>
       <Icon size={15} />{error ? "Error" : output.muted ? "Silencio" : draft + " %"}
-    </button> : <span className="muted">{busy ? "Leyendo…" : "Sin control"}</span>;
+    </button> : <span className="muted">{paused ? "En pausa" : busy ? "Leyendo…" : "Sin control"}</span>;
   }
   return (
     <section className="panel volume-panel" aria-label="Salida de audio">
@@ -146,7 +144,7 @@ export default function VolumeControl({ compact = false }: { compact?: boolean }
             <Icon size={16} />{output.muted ? "Quitar silencio" : "Silenciar"}
           </button>
         </div>
-      ) : busy ? <p role="status">Comprobando la salida de audio…</p> : (
+      ) : busy ? <p role="status">{paused ? "Lecturas en pausa" : "Comprobando la salida de audio…"}</p> : (
         <>
           <p className="warning" role="alert">{error}</p>
           <button type="button" className="btn" onClick={() => void request()}>Reintentar</button>

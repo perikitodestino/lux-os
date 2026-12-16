@@ -142,8 +142,9 @@ body:has(dialog[open]) { overflow: hidden; }
   .crumb { margin-bottom: 5px; }
   .find-box input { font-size: 16px; }
 }
-@media (max-width: 410px) {
-  .quick-talk svg { display: none; }
+@media (max-width: 460px) {
+  .quick-talk span { display: none; }
+  .quick-talk { width: 44px; padding: 0; }
 }
 @media (max-width: 380px) {
   .page-header:has(.quick-talk) .mobile-home { display: none; }
@@ -151,6 +152,17 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 360px) {
   .top-actions { gap: 6px; }
   .quick-talk { padding-inline: 10px; }
-  .quick-talk svg { display: none; }
   .find-help { display: none; }
+}
+
+.update-trigger[data-paused=true] { color: var(--warning); background: #342819; border-color: #63492b; }
+.update-trigger[data-paused=true]:hover:not(:disabled) { background: #49351e; }
+.update-trigger .lucide-play { margin-left: 2px; }
+.update-control { position: relative; display: flex; }
+.pause-note {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 6px);
+  white-space: nowrap; color: var(--warning); font: 11px var(--mono); pointer-events: none;
+}
+@media (max-width: 680px) {
+  .pause-note { top: calc(100% + 4px); bottom: auto; }
 }

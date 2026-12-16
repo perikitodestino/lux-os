@@ -1,3 +1,4 @@
+import { useSuspended } from "../lib/observe";
 import { useState, type KeyboardEvent } from "react";
 import { ArrowDownLeft, ArrowUpRight, Network } from "lucide-react";
 import { clock, number, size, type Measurement } from "../lib/system";
@@ -36,6 +37,7 @@ function useCursor(length: number, step = 1) {
 export function Processor({ history, cores, frequency }: {
   history: Measurement[]; cores?: number; frequency?: number | null;
 }) {
+  const paused = useSuspended();
   const values = windowed(history, bars);
   const { index, select, props } = useCursor(bars);
   const latest = values[bars - 1]?.cpu;
@@ -78,7 +80,7 @@ export function Processor({ history, cores, frequency }: {
         </div>
       </div>
       <div className="axis mono" aria-hidden="true">
-        <span>−60 s</span><span>−45 s</span><span>−30 s</span><span>−15 s</span><span>Ahora</span>
+        <span>−60 s</span><span>−45 s</span><span>−30 s</span><span>−15 s</span><span>{paused ? "Pausa" : "Ahora"}</span>
       </div>
       <div className="graph-base row mono">
         <span>{peak?.cpu == null ? (history.length ? "Tomando muestras…" : "Sin datos") :

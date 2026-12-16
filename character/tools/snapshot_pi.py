@@ -26,7 +26,7 @@ VOICE_CODE = ".local/share/lux-os/pi5/modules/conversation"
 WEB_SOURCES = (
     "src/components/ConversationControl.tsx", "src/components/TalkControl.tsx",
     "src/components/Devices.tsx", "src/lib/conversation.ts", "src/lib/device.ts",
-    "src/lib/observe.ts", "src/lib/status.ts", "src/lib/system.ts",
+    "src/lib/updates.ts", "src/lib/observe.ts", "src/lib/status.ts", "src/lib/system.ts",
     "src/pages/conversation.astro", "src/pages/settings.astro",
     "src/pages/api/conversation.ts", "src/pages/api/settings/conversation.ts",
     "src/server/conversation.ts", "src/styles/voice.css", "src/styles/devices.css",

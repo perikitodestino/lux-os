@@ -20,3 +20,10 @@
 - La Pi permitía comprobar la CPU, temperatura, RAM, disco, red, servicios y el caso de periféricos ausentes. No se repitieron ensayos físicos de micrófono, altavoces, cámara, mando, sensores, luz o ruedas. El estado de la instalación se mantiene en [estado actual](../project/current-state.md).
 - La compilación de la Pi se recorrió en Playwright en 13 vistas y 10 tamaños de ventana entre 320 y 1440 px. La revisión de axe-core 4.14.1 con reglas WCAG 2.0 y 2.1 A/AA y buenas prácticas no devolvió infracciones automáticas a 1366 y 390 px en los estados examinados. No equivale a certificar accesibilidad.
 - Tras activar el puerto 4321 se comprobó en la LAN que las 13 vistas respondían, el resumen se actualizaba sin recarga y la búsqueda por DHT11 devolvía Clima. Los PID del núcleo, voz y lector de movimiento y los hashes de la configuración y preferencias de voz se mantuvieron. La [captura de referencia](references/overview.webp) corresponde al servidor de prueba de esa misma compilación en la Pi.
+
+## Pausa de las lecturas · 16 de diciembre de 2026
+
+- Windows y Pi 5. Astro comprobó 67 archivos sin avisos ni errores y se compiló en ambos equipos. La décima prueba de Node cubre cancelación, respuesta atrasada, restauración de página y prioridad de la pausa manual.
+- En las 13 vistas locales se comprobó navegación en pausa, reanudación y nueva pausa. Configuración conserva la consulta inicial. Con una API simulada se verificó la renovación y el cierre de una sesión Live durante la pausa.
+- En la Pi se instaló solo la web. Versión anterior en ~/.local/state/lux/backups/web-20261216-pause/web-before. El resto de unidades conservó sus procesos. Desde la LAN la hora de la muestra de CPU se mantuvo fija sin peticiones periódicas y avanzó al pulsar reproducir. Sin desbordamiento horizontal en diez anchos entre 320 y 1366 px.
+- El navegador de pruebas mantenía visibles ambas pestañas. Se simuló el evento de visibilidad y el valor de document.hidden sobre la web publicada. Se comprobó la suspensión, la reanudación y la prioridad manual. Sin pruebas físicas de voz, cámara, sensores o movimiento.

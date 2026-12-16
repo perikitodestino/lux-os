@@ -1,7 +1,8 @@
+import { subscribeUpdates, suspended } from "../lib/updates";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, AudioLines, Lock, Mic, MicOff, Send, Settings2, Square } from "lucide-react";
 
-import { useAudio } from "../lib/observe";
+import { useAudio, useSuspended } from "../lib/observe";
 import { missingAudio } from "../lib/device";
 import type { HardwareStatus } from "../lib/status";
 import type { VoiceAction, VoiceStatus } from "../lib/conversation";
@@ -38,6 +39,7 @@ async function send(action: VoiceAction, client: string, keepalive = false): Pro
 
 export default function TalkControl({ initial }: { initial: HardwareStatus }) {
   const hardware = useAudio(initial);
+  const paused = useSuspended();
   const blocked = missingAudio(hardware);
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const [error, setError] = useState("");
@@ -66,6 +68,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
           if (next.owned) await send("cancel", client.current, true).catch(() => undefined);
           return;
         }
+        if (action === "status" && suspended() && !classicInput.current && !liveRequested.current) return;
         if (classicInput.current && !next.owned && (action === "start" || current.current?.owned)) {
           clearClassic();
         }
@@ -99,9 +102,17 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
     let disposed = false;
     let timer: ReturnType<typeof setTimeout>;
 
+    // Keep ownership of an active turn even when visual updates are paused.
+    let reading = false;
     async function refresh() {
+      if (reading || disposed) return;
+      clearTimeout(timer);
       const state = current.current;
-      await command(state?.owned && (classicInput.current || liveRequested.current) ? "keep" : "status");
+      const keep = state?.owned && (classicInput.current || liveRequested.current);
+      if (suspended() && !classicInput.current && !liveRequested.current) return;
+      reading = true;
+      await command(keep ? "keep" : "status");
+      reading = false;
       if (!disposed) timer = setTimeout(refresh, state?.state === "off" || state?.state === "unavailable" ? 1600 : 350);
     }
 
@@ -118,11 +129,13 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
       void send("cancel", client.current, true).catch(() => undefined);
     }
 
+    const unsubscribe = subscribeUpdates(refresh);
     void refresh();
     window.addEventListener("blur", cancelHold);
     window.addEventListener("pagehide", releasePage);
     return () => {
       disposed = true;
+      unsubscribe();
       active.current = false;
       clearTimeout(timer);
       releasePage();
@@ -132,7 +145,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
   }, [clearClassic, command]);
 
   const live = status?.mode === "live";
-  const idle = status?.state === "idle" && !blocked;
+  const idle = status?.state === "idle" && !blocked && !paused;
   const canEnd = status?.owned && (status.state === "starting" || status.state === "listening");
   const capturing = status?.state === "recording" || status?.state === "listening";
 
@@ -173,7 +186,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
         <Icon size={34} aria-hidden="true" />
       </div>
       <p className="talk-status" role="status" data-capturing={capturing}>
-        {missing ? "Falta un dispositivo de audio" : locked && status?.owned && status.state === "recording"
+        {paused && !status?.owned ? "Reanuda los datos para consultar la voz" : missing ? "Falta un dispositivo de audio" : locked && status?.owned && status.state === "recording"
           ? "Grabando sin mantener pulsado"
           : status ? labels[status.state] : "Conectando con Lux…"}
       </p>

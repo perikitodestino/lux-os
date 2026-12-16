@@ -28,6 +28,15 @@ Distingue siempre la orden, la aceptación por la Pi y el resultado físico obse
 - En Chispa, la búsqueda o el menú pausan el vuelo. Un diálogo o control con foco conserva sus pulsaciones. Un nuevo enlace al sensor establece la línea base de toques.
 - La preferencia de movimiento reducido suprime las transiciones de apertura y los efectos decorativos. La simulación y el juego conservan el movimiento imprescindible para interpretar una orden o jugar.
 
+## Pausa del panel
+
+Desde el 16 de diciembre de 2026 hay un único botón entre la búsqueda y la campana. Al detener las lecturas muestra el símbolo de reproducción en ámbar y «Datos en pausa». La pausa manual se guarda en la sesión de la pestaña. La automática responde a la visibilidad del documento, también al minimizar. Al volver se pide una muestra actual solo si no había pausa manual. Las demás pestañas y el muestreo de la Pi siguen su curso.
+
+- El panel conserva la última lectura visible. Una ruta nueva puede recibir datos iniciales del servidor o quedar sin muestras hasta reanudar. Las órdenes explícitas y la lectura inicial de ajustes siguen disponibles.
+- Se suspenden las consultas visuales, la simulación de ruedas y los flujos de vídeo, detección y tacto de la pestaña. En Chispa se necesita otro toque para continuar. Pausar la pantalla nunca envía una orden de freno ni apaga el detector de palmadas.
+- Se conserva la renovación y el control de cierre de un turno de voz en curso. Para iniciar otro hay que reanudar la vista. Al abandonar la página sigue aplicándose la política de cierre del turno.
+- Para nuevas lecturas periódicas usa la suscripción compartida de React o `pollUpdates` en [updates.ts](../../luxos/web/src/lib/updates.ts). Para flujos usa `whileUpdating` y libera recursos al abortar la señal. Descarta las respuestas tardías.
+
 ## Coste y privacidad
 
 Compartir suscripciones entre islas mediante [observe.ts](../../luxos/web/src/lib/observe.ts). Proteger solicitudes con tiempo límite y limpiar temporizadores y conexiones al salir. Pausar la consulta visual en segundo plano cuando la tarea lo permita. Una sesión de voz abierta tiene su propia lógica de renovación.

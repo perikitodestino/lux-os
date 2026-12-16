@@ -1,3 +1,4 @@
+import { suspended, whileUpdating } from "../lib/updates";
 import { Flight, STEP } from "./flight";
 import { makeScene } from "./scene";
 
@@ -41,6 +42,7 @@ function updateHud() {
   }
 }
 
+let animation: number;
 function frame(now: number) {
   remainder += lastTime ? Math.min((now - lastTime) / 1000, .1) : 0;
   lastTime = now;
@@ -54,17 +56,18 @@ function frame(now: number) {
   if (phase !== "over" && phase !== "paused") {
     render(flight, phase === "ready" && reduceMotion.matches ? 0 : now / 1000);
   }
-  requestAnimationFrame(frame);
+  animation = requestAnimationFrame(frame);
 }
 
 function flap() {
-  if (document.hidden || document.querySelector("dialog[open]")) return;
+  if (suspended() || document.querySelector("dialog[open]")) return;
   const phase = flight.phase;
   flight.flap();
   if (phase !== flight.phase) updateHud();
 }
 
 function reset() {
+  if (suspended()) return;
   previousBest = best;
   flight = new Flight();
   lastTime = remainder = 0;
@@ -94,7 +97,6 @@ function pause() {
     updateHud();
   }
 }
-document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 document.addEventListener("focusin", event => {
   if (event.target instanceof Element && event.target.closest("dialog")) pause();
 });
@@ -113,19 +115,19 @@ function onReading(sample: Reading | null) {
   lastTaps = sample?.taps;
 }
 
-let stream: EventSource | undefined;
-function connect() {
-  if (stream || !("EventSource" in window)) return;
-  stream = new EventSource("/api/sensors/touch");
-  stream.onmessage = event => onReading(JSON.parse(event.data));
-  stream.onerror = () => onReading(null);
-}
-window.addEventListener("pagehide", () => {
-  stream?.close();
-  stream = undefined;
-  onReading(null);
-});
-window.addEventListener("pageshow", connect);
-connect();
 updateHud();
-requestAnimationFrame(frame);
+render(flight, 0);
+whileUpdating(signal => {
+  animation = requestAnimationFrame(frame);
+  const stream = "EventSource" in window ? new EventSource("/api/sensors/touch") : null;
+  if (stream) {
+    stream.onmessage = event => onReading(JSON.parse(event.data));
+    stream.onerror = () => onReading(null);
+  }
+  signal.addEventListener("abort", () => {
+    cancelAnimationFrame(animation);
+    pause();
+    stream?.close();
+    lastTaps = undefined;
+  }, { once: true });
+});

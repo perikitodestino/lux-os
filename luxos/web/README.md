@@ -5,7 +5,7 @@
 
 ## Uso
 
-Abre [LuxOS en la red local](http://lux.local:4321/). El panel está en español y usa un tema oscuro. El menú es plegable y recuerda su tamaño en el navegador. Ctrl + K (⌘ K en Mac) busca también por sensor, modelo o función. Escape cierra la búsqueda. La campana muestra el estado actual de los dispositivos. Para agregar una sección o revisar una pantalla, empieza por la [guía de diseño](../../docs/design/README.md).
+Abre [LuxOS en la red local](http://lux.local:4321/). El panel está en español y usa un tema oscuro. El menú es plegable y recuerda su tamaño en el navegador. Ctrl + K (⌘ K en Mac) busca también por sensor, modelo o función. Escape cierra la búsqueda. La campana resume los dispositivos. El botón entre la búsqueda y la campana pausa o reanuda las lecturas de esta pestaña. Al ocultarla se pausan automáticamente. Al volver se respeta la pausa manual, incluso al navegar o recargar. [Comportamiento por sección](../../docs/design/interaction.md#pausa-del-panel). Para agregar una sección o revisar una pantalla, empieza por la [guía de diseño](../../docs/design/README.md).
 
 - **Resumen** reúne actividad y accesos rápidos. La acción Hablar con Lux abre el control sin empezar a grabar. Si hay salida de sonido, el botón de volumen de la fila Audio alterna el silencio.
 - **Robot** reúne Conversación, Cámara, Audio y Movimiento. La simulación representa las [consignas de la Pico](../../docs/luxos/protocols/drive.md). Sensores integrados, Navegación y Energía quedan reservados.

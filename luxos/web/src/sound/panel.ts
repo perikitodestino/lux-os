@@ -1,3 +1,4 @@
+import { pollUpdates } from "../lib/updates";
 const slider = document.querySelector<HTMLInputElement>("#threshold")!;
 const enabled = document.querySelector<HTMLInputElement>("#enabled")!;
 const reset = document.querySelector<HTMLButtonElement>("#reset-count")!;
@@ -101,14 +102,14 @@ window.addEventListener("pointercancel", () => { dragging = false; });
 enabled.addEventListener("change", () => { void change({ enabled: enabled.checked }); });
 reset.addEventListener("click", () => { void change({ reset: true }); });
 
-async function readState() {
+async function readState(signal: AbortSignal) {
   const version = generation;
   try {
-    if (pending || document.hidden) return;
-    const response = await fetch("/api/sensors/claps", { signal: AbortSignal.timeout(2000) });
+    if (pending) return;
+    const response = await fetch("/api/sensors/claps", { signal: AbortSignal.any([signal, AbortSignal.timeout(2000)]) });
     if (!response.ok) throw new Error();
     const state: State = await response.json();
-    if (version !== generation) return;
+    if (signal.aborted || version !== generation) return;
     if (!state.configured && !checkedLocalThreshold) {
       checkedLocalThreshold = true;
       let initial = 0;
@@ -123,20 +124,19 @@ async function readState() {
     }
     report(state);
   } catch {
+    if (signal.aborted) return;
     show("mode", "Detector sin conexión");
     show("feedback", "Sin datos del detector");
     slider.disabled = enabled.disabled = reset.disabled = true;
-  } finally {
-    setTimeout(readState, document.hidden || sensorStatus.dataset.live !== "true" ? 800 : 160);
   }
 }
 
-async function refresh() {
+async function refresh(signal: AbortSignal) {
   try {
-    if (document.hidden) return;
-    const response = await fetch("/api/sensors/sound", { signal: AbortSignal.timeout(1500) });
+    const response = await fetch("/api/sensors/sound", { signal: AbortSignal.any([signal, AbortSignal.timeout(1500)]) });
     if (!response.ok) throw new Error();
     const reading = await response.json();
+    if (signal.aborted) return;
     show("status", reading ? "En directo · 50 ms" : "Sin lecturas");
     sensorStatus.dataset.live = String(Boolean(reading));
     if (reading && reading.timestamp !== lastSample) {
@@ -154,15 +154,14 @@ async function refresh() {
       show("digital", "—");
     }
   } catch {
+    if (signal.aborted) return;
     samples.length = 0;
     draw();
     show("range", "—");
     show("digital", "—");
     show("status", "Sin conexión");
     sensorStatus.dataset.live = "false";
-  } finally {
-    setTimeout(refresh, document.hidden || sensorStatus.dataset.live !== "true" ? 600 : 40);
   }
 }
-void readState();
-void refresh();
+pollUpdates(readState, () => sensorStatus.dataset.live === "true" ? 160 : 800);
+pollUpdates(refresh, () => sensorStatus.dataset.live === "true" ? 40 : 600);
