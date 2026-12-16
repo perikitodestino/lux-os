@@ -1,4 +1,4 @@
-:root { --rail: clamp(226px, 17.4vw, 270px); --gutter: clamp(20px, 1.85vw, 32px); }
+:root { scrollbar-gutter: stable; --rail: clamp(226px, 17.4vw, 270px); --gutter: clamp(20px, 1.85vw, 32px); }
 body { padding: 10px 10px 10px var(--rail); }
 .workspace {
   min-height: calc(100dvh - 20px); background: var(--canvas); border: 1px solid var(--border);
@@ -46,7 +46,7 @@ main, .shell-width, .banner { max-width: 1540px; margin-inline: auto; }
 .crumb { color: var(--quiet); display: flex; gap: 8px; margin-bottom: 8px; }
 .crumb strong { color: var(--soft); font-weight: 450; }
 .crumb a:hover { color: var(--mint-soft); }
-.subheading { display: flex; gap: 11px; align-items: center; margin-top: 8px; font-size: 13px; color: #b9b9b9; }
+.subheading { min-height: 23px; display: flex; gap: 11px; align-items: center; margin-top: 8px; font-size: 13px; color: #b9b9b9; }
 .subheading .chip:hover { background: #204534; }
 .top-actions { display: flex; align-items: center; flex: none; gap: 10px; }
 .open-menu, .mobile-home { display: none; }
@@ -91,6 +91,16 @@ body:has(dialog[open]) { overflow: hidden; }
   [data-compact=true] .rail :is(.brand-row,.device-link,.rail-nav a,.future,.rail-bottom) { justify-content: center; padding-inline: 0; }
   [data-compact=true] .rail .device-link { background: transparent; border-color: transparent; padding: 5px 0; }
   [data-compact=true] .rail-nav section + section { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
+}
+/* Shared geometry keeps the controls stationary across route swaps. */
+@media (min-width: 761px) and (max-height: 955px) {
+  .page-header { padding-block: 21px 17px; }
+}
+@media (min-width: 761px) and (max-height: 832px) {
+  .page-header { padding-block: 16px; }
+  .crumb { margin-bottom: 5px; }
+  .subheading { margin-top: 5px; }
+  .page-header h1 { font-size: 27px; }
 }
 @media (max-height: 945px) {
   .rail-content { padding-block: 18px 10px; }
@@ -142,7 +152,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .crumb { margin-bottom: 5px; }
   .find-box input { font-size: 16px; }
 }
-@media (max-width: 460px) {
+@media (max-width: 460px), (min-width: 681px) and (max-width: 760px) {
   .quick-talk span { display: none; }
   .quick-talk { width: 44px; padding: 0; }
 }

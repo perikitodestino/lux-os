@@ -216,6 +216,7 @@ export default function Navigation({ initial, title, path, subtitle }: Props) {
           </div> : subtitle && <p className="subheading">{subtitle}</p>}
         </div>
         <div className="top-actions">
+          {home && <a className="btn primary quick-talk" href="/conversation/" aria-label="Hablar con Lux"><Mic size={16} /><span>Hablar con Lux</span></a>}
           <button className="search-trigger" onClick={() => setOverlay("search")} aria-label={"Buscar en LuxOS " + shortcut} aria-keyshortcuts="Control+k Meta+k">
             <Search size={16} /><span>Buscar en LuxOS</span>{" "}<kbd>{shortcut}</kbd>
           </button>
@@ -230,7 +231,6 @@ export default function Navigation({ initial, title, path, subtitle }: Props) {
             onClick={() => setOverlay("alerts")}>
             <Bell size={17} />{alerts.length > 0 && <i />}
           </button>
-          {home && <a className="btn primary quick-talk" href="/conversation/" aria-label="Hablar con Lux"><Mic size={16} /><span>Hablar con Lux</span></a>}
         </div>
       </header>
       {!paused && !home && !system && <p className="warning banner" role="alert">Sin conexión con el panel. Intentando reconectar…</p>}

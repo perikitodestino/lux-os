@@ -143,7 +143,6 @@
 }
 @media (min-width: 761px) and (max-height: 955px) {
   .workspace:has(.overview) { --pad: 18px; --gap: 14px; padding-bottom: 18px; }
-  .workspace:has(.overview) .page-header { padding-block: 21px 17px; }
   .processor { min-height: 284px; }
   .cpu-graph { min-height: 136px; }
   .cpu-value strong { font-size: 48px; }
@@ -156,10 +155,6 @@
 }
 @media (min-width: 761px) and (max-height: 832px) {
   .workspace:has(.overview) { --pad: 16px; --gap: 12px; padding-bottom: 14px; }
-  .workspace:has(.overview) .page-header { padding-block: 16px; }
-  .workspace:has(.overview) .crumb { margin-bottom: 5px; }
-  .workspace:has(.overview) .subheading { margin-top: 5px; }
-  .workspace:has(.overview) h1 { font-size: 27px; }
   .processor { min-height: 248px; }
   .graph-base { margin-top: 10px; }
   .cpu-graph { min-height: 121px; }
