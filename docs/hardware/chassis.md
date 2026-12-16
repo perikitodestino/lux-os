@@ -5,6 +5,14 @@
 
 La disposición escogida es de dos niveles ligeros. La primera propuesta de **250 × 160 mm abajo**, **220 × 140 mm arriba** y **50 mm entre pisos** es una referencia de trabajo. El 12 de diciembre de 2026 el usuario mostró un primer motor TT y su rueda atornillados a una tabla de madera. Siguen abiertas las dimensiones definitivas. Véase [alineación y montaje de la tracción](drivetrain.md#montaje).
 
+## Prototipo de madera · 16 de diciembre de 2026
+
+El usuario completó el montaje de las cuatro ruedas, con tres motores pegados con cianoacrilato y el primero sujeto con tornillos. Se consiguió [conducir en suelo](drivetrain.md#registro). La tabla es provisional. Para los Yahboom queda replantear la plantilla, las escuadras y los motores bajo el tablero a partir de las piezas reales.
+
+El usuario observó ocasionalmente que la llanta giraba dentro de la goma, sobre todo al rotar. Se comentó la cinta de doble cara entre ambas como posibilidad, sin aplicación confirmada. Es independiente del fallo de mezcla del stick. Un encoder en el motor tampoco mediría el deslizamiento entre llanta y goma.
+
+## Siguiente base
+
 Antes de cortar, usa las ruedas, soportes y tornillos reales para dibujar la huella y la altura. Reserva acceso a bornes, USB, alimentación y apagado. Coloca el conjunto con la batería en su posición prevista y comprueba despeje de las ruedas, la abertura de la cámara y el espacio para los conectores. La alimentación de motores y la de la Pi se dimensionan para sus cargas reales.
 
 

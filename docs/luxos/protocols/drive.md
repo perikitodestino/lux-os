@@ -1,7 +1,7 @@
 # GameSir → WH → lux-drive → panel
 
 **Alcance.** BLE HID, telemetría LUXRC1, mezcla y salidas simuladas.
-**Estado.** Código de movimiento verificado sin etapa eléctrica de potencia.
+**Estado.** LUXRC1 corresponde al programa residente de telemetría. El [ensayo físico RC50H](../../hardware/drivetrain.md#registro) usó otro bucle temporal en RAM y su propia salida de diagnóstico.
 
 Para pasar de las órdenes simuladas a los MDD3A, consultar la [guía de tracción](../../hardware/drivetrain.md). Los campos propuestos allí aún no forman parte del protocolo activo.
 

@@ -20,9 +20,9 @@ Lee [las reglas de Lux](../../AGENTS.md), estas primeras líneas y la sección c
 | Registrar resultados o retomar con IMU y encoders | [8. Evolución y registro](#registro) |
 | Consultar alternativas para futuras versiones de Lux | [Pololu 25D y 37D con encoder · coste y compatibilidad con los Cytron](motor-options.md) |
 
-**Objetivo de la primera etapa.** Que Lux arranque de forma deliberada, se mueva bajo control del GameSir, gire, se pare y quede inmóvil al perder el mando. Después, reducir las diferencias entre motores y medir si mejora la trayectoria. El primer recorrido controlado es un hito de la [plataforma autónoma](../project/vision.md). Se puede alcanzar con los TT actuales sin esperar a tener sensores de navegación.
+**Objetivo de la primera etapa.** Que Lux arranque de forma deliberada, se mueva bajo control del GameSir, gire, se pare y quede inmóvil al perder el mando. Después, reducir las diferencias entre motores y medir si mejora la trayectoria. El primer recorrido controlado es un hito de la [plataforma autónoma](../project/vision.md). El usuario consiguió las primeras maniobras con los TT actuales el 16 de diciembre. Falta cuantificar la parada y la trayectoria.
 
-**Qué está decidido para el montaje inicial.** Cuatro TT amarillos con cables, un canal independiente por rueda, dos MDD3A, la Pico WH a cargo de la tracción y el GameSir directo a la WH. El panel permite observar. La Pi 5 puede acompañar para registrar datos, pero el control básico debe seguir funcionando sin servidor, navegador o PC. La Pico 2 W RP2350 se reserva para experimentos. Los motores con encoder vistos en tienda siguen siendo una opción futura.
+**Configuración prevista con los dos drivers.** Cuatro TT amarillos con cables, un canal independiente por rueda, dos MDD3A, la Pico WH a cargo de la tracción y el GameSir directo a la WH. El panel permite observar. La Pi 5 puede acompañar para registrar datos, pero el control básico debe seguir funcionando sin servidor, navegador o PC. La Pico 2 W RP2350 se reserva para experimentos. Los TT Yahboom con encoder están pedidos. Los TT amarillos siguen instalados.
 
 **Qué queda abierto.** Verificación de la etiqueta y tensión real de la batería, montaje de los soportes nuevos, sentido de cada motor, frecuencia PWM definitiva, límites, forma de habilitar potencia, tiempos de parada, tolerancia de deriva y coeficientes. Los nombres de módulos y las políticas futuras de esta guía son propuestas para implementar y probar. Consultar [pedidos](purchases.md), [inventario](inventory.md) y [estado por componente](../project/current-state.md) antes de suponer que un dispositivo está conectado.
 
@@ -35,8 +35,11 @@ GameSir G7 Pro 8K · modo Android, Bluetooth LE
     → main.py        comprueba enlace y permiso tras centrar
     → drive.py       calcula la intención de las cuatro ruedas      requested
     → wheel_output.py protege cada inversión de sentido            wheels
-    ├─ hoy      → JSON por USB → lux-drive → /api/drive → panel
-    └─ pendiente → calibración → límites → PWM → MDD3A → motores
+    → JSON por USB → lux-drive → /api/drive → panel
+
+Ensayo temporal RC50H, ruta independiente del residente
+GameSir → gamepad.py → floor_control.py → StickMixer → límite del 50 %
+    → rampas por rueda → corrección de sentido → paired_pwm → MDD3A → cuatro TT
 ```
 
 **Telemetría** es lo que la Pico cuenta sobre lo que está haciendo. **Consigna** es el valor que quiere alcanzar el programa. **PWM** son pulsos eléctricos cuyo tiempo activo se puede regular. Con los TT actuales, la WH conoce los pulsos que ordena y carece de una medida del giro real. Una rueda bloqueada puede aparecer animada en pantalla. El robot también podría moverse mientras el panel muestra «sin señal».
@@ -502,7 +505,11 @@ Confirmación del usuario, fase alcanzada, siguiente paso y cuestiones abiertas
 ### Lista de avance
 
 - [x] GameSir conectado por BLE en pruebas previas. Mezcla, salida virtual y reconexión con centrado comprobadas.
-- [x] Mapa de GPIO aprobado y revisión de la lógica en Windows. Primer TT y rueda montados según el usuario.
+- [x] Mapa de GPIO aprobado y revisión de la lógica en Windows. Cuatro TT y ruedas montados según el usuario.
+- [x] Prototipo de un MDD3A. PWM en RAM y maniobras en suelo con GameSir.
+- [ ] Resolver diagonales y validar con el usuario. Integración persistente y telemetría pendientes.
+
+Las fases siguientes corresponden al montaje de cuatro canales. La prueba agrupada anterior no las da por completadas.
 - [ ] Fase 0. Confirmar material y suministro, comprobar geometría y preparar corte.
 - [ ] Fase 1. Implementar los módulos de potencia y validar el cálculo con salidas simuladas.
 - [ ] Fase 2. Identificar WH, respaldar, instalar y comprobar reposo sin potencia de motor.
@@ -527,4 +534,12 @@ Tras el ensayo de impulso se pasó a control temporal con A mantenido. El usuari
 
 RC50H usa StickMixer de drive.py. Bloqueo horizontal a 15° hasta salir de 19°, vertical a 10° hasta salir de 14°, transición gradual hacia las diagonales. Siete pruebas de cálculo en Windows. Carga solo en RAM sobre WH identificada, concatenando drive.py, wheel_output.py y floor_control.py sin reimportar drive desde flash. No sustituye main.py ni activa este filtro en el simulador residente.
 
-El usuario informó de una mejora clara al desviarse ligeramente del eje y de atascos al llevar el stick a las diagonales. Desconectó la Pico y dejó en pausa el ensayo. Se [compararon las consignas en Windows](../experiments/stick-sectors.md) sin tocar la WH. No asumir que RC50H sigue en RAM tras perder alimentación. El siguiente paso depende de cómo prefiera conducir el usuario.
+El usuario informó de una mejora clara al desviarse ligeramente del eje y de atascos al llevar el stick a las diagonales. Desconectó la Pico y dejó en pausa el ensayo. Se [compararon las consignas en Windows](../experiments/stick-sectors.md) sin tocar la WH. No asumir que RC50H sigue en RAM tras perder alimentación. La prioridad indicada es depurar el stick antes del trabajo de red.
+
+**Qué se consiguió.** Desde los botones TEST del Cytron se pasó al control por GameSir directo a la WH, con la KAVAN para los motores y el USB del PC para la WH. El impulso corto produjo sonido sin desplazamiento claramente observado. Con el ensayo de 1,5 s el usuario sí observó desplazamiento y distinguió el sentido invertido. Después se pasó a conducción sostenida. Queda por confirmar explícitamente cada sentido tras la corrección. La Pi 5 y el panel quedaron fuera de ese recorrido de control.
+
+**Cómo funcionaba el último ensayo.** [RC50H](../../deploy/pico/floor_control.py) requiere enlace, neutro sin botones y A mantenido para conducir. B desarma. Usa PWM a 16 kHz, intervalos nominales de 40 ms, rampa independiente y espera de 80 ms en inversión. El temporizador de 150 ms protege ante bloqueo del bucle. Esos plazos son del código. No se midió la distancia de frenado ni la latencia física ante desconexión. La salida de diagnóstico RC50H no es la trama LUXRC1 del panel.
+
+**Incidencias separadas.** En el [estudio de diagonales](../experiments/stick-sectors.md) se reprodujo la caída de consigna por software con entradas sintéticas. A 45° y recorrido circular completo se pidieron +34 y +10. A 60° se pidieron +18 y 0. La [goma de una rueda](chassis.md) patinó de forma esporádica según el usuario. No atribuirle el defecto del stick. Tampoco se verificó la hipótesis de batería baja.
+
+**Continuidad.** El usuario cuestionó el uso repetido de RAM para el software habitual de la WH. Quiere actualizar los archivos del robot desde la fuente de Windows y poder arrancar sin el PC. Aún falta integrar el control en el arranque, conservar la configuración privada, comprobar las versiones tras reinicio y validar la correspondencia con el panel. El banco de experimentos sigue siendo la Pico 2 W.

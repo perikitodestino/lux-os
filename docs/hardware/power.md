@@ -1,13 +1,17 @@
 # Alimentación y autonomía
 
 **Alcance.** Tracción, Pi 5, autonomía, recarga manual y automática, estación de carga e integración con LuxOS.
-**Estado.** 15 de diciembre de 2026 · lluvia de ideas a largo plazo desde el PC. Sin selección de batería para la Pi, compra prevista, implementación ni ensayos de autonomía. Revisar desde cero cuando se plantee incorporar la Pi al chasis.
+**Estado.** 16 de diciembre de 2026. Tracción probada en suelo. Alimentación móvil de la Pi en estudio. Sin selección de batería para la Pi, compra prevista, implementación ni ensayos de autonomía. Revisar desde cero cuando se plantee incorporar la Pi al chasis.
 
 ## Objetivos y prioridades del usuario
 
 Lux debe poder volver a una base y recargarse por sí mismo en el futuro. Una hora de funcionamiento del robot entre cargas sería razonable. Al principio se enchufará a mano. Se busca un presupuesto intermedio para el conjunto, incluidos alimentación, cargador, conexiones y montaje. No hay un importe cerrado. Interesa conocer la carga desde LuxOS, mostrarla en el panel y gestionar el apagado.
 
-Primero se probará la plataforma inferior de madera con el mando, la Pico WH y los motores TT, sin depender de la Pi 5. Retomar este estudio cuando esa plataforma funcione y se conozcan mejor el peso y el espacio disponible. Siguen abiertas la incorporación de [motores con encoder](motor-options.md) y la fabricación de los pisos por corte láser o fresado. Antes de filtrar productos, confirmar presupuesto y prioridades de esa etapa.
+En las [primeras maniobras](drivetrain.md#registro) la KAVAN alimentó la tracción y el PC alimentó la Pico WH por USB. El usuario percibió pérdida de fuerza. No se midió la tensión bajo carga ni se determinó el estado de carga a partir del LED del cargador.
+
+Para salir de la habitación se planteó usar la carga inversa por cable del POCO F7 solo para la WH, manteniendo la KAVAN en tracción. Queda comprobar alimentación sostenida y arranque del control tras desconectar el PC. No se probó el móvil como fuente de la WH ni de la Pi 5.
+
+La plataforma inferior ya se movió sin depender de la Pi 5. Retomar este estudio cuando esa plataforma funcione y se conozcan mejor el peso y el espacio disponible. Los TT con encoder están [pedidos](purchases.md). Sigue abierta la fabricación de los pisos por corte láser o fresado. Antes de filtrar productos, confirmar presupuesto y prioridades de esa etapa.
 
 ## Evolución propuesta, sin versiones asignadas
 
