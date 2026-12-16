@@ -1,8 +1,8 @@
 # Tracción de Lux · del GameSir a los cuatro motores TT
 
 **Alcance.** Pico WH RP2040, BLE, LUXRC1, dos Cytron MDD3A, cuatro ruedas, programación PWM, primera marcha, calibración sin encoders y diagnóstico.
-**Estado.** Preparación local para un solo MDD3A. El mapa de dos drivers sigue previsto.
-**Punto de reanudación.** 16 de diciembre de 2026. Cuatro TT, KAVAN y un Cytron con TEST probado por el usuario. Ver [montaje temporal](gpio.md). En Windows se preparó la conversión por laterales y se limitó la subida desde reposo. Cinco pruebas de cálculo superadas. Ensayo temporal en RAM, sin despliegue en flash. Antes de conducir falta integrar PWM, corte ante fallos y validar sentidos con las ruedas levantadas.
+**Estado.** Primeras maniobras en suelo con cuatro TT, KAVAN y un MDD3A. El mapa de dos drivers sigue previsto.
+**Punto de reanudación.** 16 de diciembre de 2026. Pruebas físicas en pausa. En el [montaje temporal](gpio.md) se probó RC50H en RAM. La Pico se desconectó después. Mejor control cerca de los ejes, aún se atasca en diagonales. Ver el registro final y el [estudio de cuatro sectores](../experiments/stick-sectors.md) antes de proponer cambios. El estudio es una hipótesis de escritorio, sin aprobación ni carga en el robot.
 
 ## Para retomar en otro chat
 
@@ -525,4 +525,6 @@ El ensayo se pierde al reiniciar. No pertenece al manifiesto de arranque. Tras n
 
 Tras el ensayo de impulso se pasó a control temporal con A mantenido. El usuario confirmó giro correcto y avance invertido en el primer montaje. La fuente [floor_control.py](../../deploy/pico/floor_control.py) invierte traslación conservando giro, limita al 50 % y elimina la caducidad de 1,5 s por petición expresa. Un informe sin cambios sigue vigente hasta nuevo informe o desconexión detectada. El temporizador de bloqueo del bucle es independiente.
 
-RC50H usa StickMixer de drive.py. Bloqueo horizontal a 15° hasta salir de 19°, vertical a 10° hasta salir de 14°, transición gradual hacia las diagonales. Siete pruebas de cálculo en Windows. Pendiente validar sensaciones y tracción. Carga solo en RAM sobre WH identificada, concatenando drive.py, wheel_output.py y floor_control.py sin reimportar drive desde flash. No sustituye main.py ni activa este filtro en el simulador residente.
+RC50H usa StickMixer de drive.py. Bloqueo horizontal a 15° hasta salir de 19°, vertical a 10° hasta salir de 14°, transición gradual hacia las diagonales. Siete pruebas de cálculo en Windows. Carga solo en RAM sobre WH identificada, concatenando drive.py, wheel_output.py y floor_control.py sin reimportar drive desde flash. No sustituye main.py ni activa este filtro en el simulador residente.
+
+El usuario informó de una mejora clara al desviarse ligeramente del eje y de atascos al llevar el stick a las diagonales. Desconectó la Pico y dejó en pausa el ensayo. Se [compararon las consignas en Windows](../experiments/stick-sectors.md) sin tocar la WH. No asumir que RC50H sigue en RAM tras perder alimentación. El siguiente paso depende de cómo prefiera conducir el usuario.

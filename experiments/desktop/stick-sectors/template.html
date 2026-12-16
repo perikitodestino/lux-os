@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lux · Simulador del stick</title>
+<style>
+:root{color-scheme:dark;--ink:#eff5f4;--dim:#a1b3b8;--mint:#78ebc4;--gold:#ffcc83;--blue:#a8bcff;--edge:#293538}
+*{box-sizing:border-box}
+body{margin:0;background:#0a1012;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{width:min(1030px,94%);margin:clamp(16px,4vh,55px) auto}
+header,section>div,.row,.keys,.presets,.reading{display:flex;align-items:center}
+header,.row,.reading{justify-content:space-between}
+header{margin-bottom:20px}
+.brand,small,output,.number,.status,summary{font:600 13px/1.5 Consolas,monospace}
+.brand,small,.status{letter-spacing:.09em;text-transform:uppercase}
+.brand,.accent{color:var(--mint)}
+.status{font-size:11px;color:var(--dim);border:1px solid var(--edge);padding:.35rem .65rem;border-radius:4px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;font-weight:650}
+h2{font-size:21px;font-weight:600;letter-spacing:-.03em}
+p,small,footer,summary{color:var(--dim)}
+.panel{display:grid;grid-template-columns:1fr 1.09fr;border:1px solid var(--edge);border-radius:18px;background:#111a1d;overflow:hidden}
+section{padding:clamp(15px,2.4vw,32px);min-width:0}
+.control{background:#0e1618;border-right:1px solid var(--edge)}
+#dial{display:block;width:min(100%,390px);margin:0 auto;user-select:none;touch-action:none;cursor:crosshair}
+#dial text{font:600 12px system-ui;letter-spacing:.05em;text-anchor:middle;fill:currentColor}
+.ring{fill:none;stroke:#e0e9fa;stroke-opacity:.19}
+.keys,.presets{gap:7px;flex-wrap:wrap}
+button{color:var(--ink);font:inherit;font-size:14px;cursor:pointer;background:#182427;border:1px solid #334144;border-radius:8px;flex:1;padding:8px 6px}
+button:hover{border-color:var(--dim)}
+button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#19362f}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+label{display:grid;grid-template-columns:62px 1fr 56px;gap:12px;align-items:center;margin-top:12px;font-size:14px}
+output{text-align:right;font-size:16px}
+input{width:100%;margin:0;accent-color:var(--mint);cursor:pointer}
+.results{display:flex;flex-direction:column;gap:18px;justify-content:center}
+.comparison{display:block}
+.reading{gap:12px;font-size:14px;margin-top:10px}
+.reading span:first-child{width:70px}
+.track{height:10px;border-radius:2px;flex:1;position:relative;background:#27353a}
+.track:after{content:"";position:absolute;inset:-3px auto -3px 50%;width:1px;background:#d3dede}
+.bar{position:absolute;height:100%;background:var(--tone);border-radius:2px}
+.number{text-align:right;font-size:17px;width:62px;color:var(--tone)}
+#old{--tone:var(--gold)}
+#new{--tone:var(--mint)}
+#action{font-size:clamp(21px,2.5vw,28px);font-weight:620;letter-spacing:-.035em;color:var(--tone)}
+.rule{border-top:1px solid var(--edge);padding-top:18px}
+#reason{min-height:3em;font-size:14px}
+#hid{letter-spacing:normal}
+footer{font-size:13px;margin:14px 5px}
+summary{cursor:pointer;color:var(--ink)}
+details{margin-top:10px}
+details p{max-width:85ch;margin-top:7px}
+@media(max-width:750px){
+  main{max-width:480px}
+  .panel{grid-template-columns:1fr}
+  .control{border-right:none;border-bottom:1px solid var(--edge)}
+  #dial{max-width:300px}
+  .status{font-size:10px}
+  .results{gap:14px}
+  .brand,small{font-size:11px}
+  button{font-size:13px}
+}
+</style>
+<main>
+<header><div><div class="brand">Lux / Movimiento</div><h1>Las diagonales del stick</h1></div><span class="status">Solo simulación</span></header>
+<div class="panel">
+<section class="control">
+  <div class="row"><small>Stick izquierdo</small><small id="hid"></small></div>
+  <svg id="dial" viewBox="-180 -180 360 360" role="img" aria-label="Stick virtual. Arrastra el punto o usa los deslizadores inferiores.">
+    <g id="sectors"></g>
+    <circle class="ring" r="141"/><circle class="ring" r="105.75"/><circle class="ring" r="70.5"/><circle class="ring" r="35.25"/>
+    <path d="M-141 0H141M0 -141V141" class="ring" stroke-dasharray="3 4"/>
+    <path d="M-100 -100L100 100M100 -100L-100 100" stroke="#ffcc83" stroke-opacity=".62" stroke-dasharray="3 4"/>
+    <rect x="-11.1" y="-11.1" width="22.2" height="22.2" fill="#12191a" stroke="#90a5a9" rx="2"/>
+    <g color="#84eac8"><text y="-154">AVANZAR</text><text y="165">RETROCEDER</text></g>
+    <g color="#b4c5ff"><text transform="translate(-155 0) rotate(-90)">GIRO IZQ.</text><text transform="translate(155 0) rotate(90)">GIRO DER.</text></g>
+    <line id="ray" stroke="#fafafa" stroke-width="2.5"/>
+    <circle id="knob" r="10" fill="#f3fff9" stroke="#081417" stroke-width="3"/>
+  </svg>
+  <div class="presets" aria-label="Ángulos de ejemplo"></div>
+  <label>Ángulo<input id="angle" type="range" min="0" max="359" value="45"><output for="angle" id="degrees"></output></label>
+  <label>Recorrido<input id="radius" type="range" min="0" max="100" step="5" value="100"><output for="radius" id="distance"></output></label>
+</section>
+<section class="results">
+  <div class="row"><h2>Orden por lado</h2><small>Tope ±50 %</small></div>
+  <div class="comparison" id="old"><small>RC50H · Desde el centro</small></div>
+  <div class="comparison rule" id="new"><small>Propuesta · Cuatro sectores</small><div id="action" aria-live="polite"></div></div>
+  <div class="rule"><small>Simular llegada a este punto desde</small></div>
+  <div class="keys">
+    <button data-prev="0">El centro</button><button data-prev="1">Recta</button><button data-prev="2">Giro</button>
+  </div>
+  <p id="reason"></p>
+</section>
+</div>
+<footer>
+  Arrastra el punto para recorrer el stick. El signo + indica avance y el signo − indica marcha atrás. Cada barra representa dos motores.
+  <details><summary>Cómo leer esta simulación</summary>
+    <p>En ámbar, cerca de cada diagonal, la propuesta conserva la maniobra anterior. Desde el centro elige el eje más cercano y da prioridad al giro si hay empate exacto. Los botones de llegada permiten comparar la misma posición con distintos antecedentes.</p>
+    <p>Los datos salen de un recorrido circular ideal, redondeado a coordenadas del mando. RC50H se calcula para cada punto partiendo del reposo. La propuesta recuerda el gesto al arrastrar. Se muestran objetivos de PWM antes de las rampas y de la corrección del cableado. La velocidad real de Lux depende también del suelo, la carga y los motores.</p>
+  </details>
+</footer>
+</main>
+<script>
+const data=__TABLE__;
+const $=id=>document.getElementById(id);
+const dial=$('dial'), angle=$('angle'), radius=$('radius');
+const names={F:'Avanzar',B:'Retroceder',R:'Girar a la derecha',L:'Girar a la izquierda','-':'Parado'};
+const signs={F:[1,1],B:[-1,-1],R:[1,-1],L:[-1,1],'-':[0,0]};
+const polar=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
+for(let i=0;i<4;i++){
+  const mid=i*90;
+  for(const [a,b,color] of [[-38,38,i%2?'#222f4f':'#143a32'],[38,52,'#52422c']]){
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','M0 0 L'+polar(mid+a,141)+' A141 141 0 0 1 '+polar(mid+b,141)+' Z');
+    path.setAttribute('fill',color);$('sectors').append(path);
+  }
+}
+for(const id of ['old','new']){
+  for(const side of ['Izquierda','Derecha']){
+    $(id).insertAdjacentHTML('beforeend','<div class="reading"><span>'+side+'</span><div class="track"><div class="bar"></div></div><span class="number"></span></div>');
+  }
+}
+function bars(id,values){
+  $(id).querySelectorAll('.reading').forEach((row,i)=>{
+    const v=values[i], bar=row.querySelector('.bar');
+    bar.style.left=(50+Math.min(0,v))+'%';bar.style.width=Math.abs(v)+'%';
+    row.querySelector('.number').textContent=(v>0?'+':v<0?'−':'')+Math.abs(v)+' %';
+  });
+}
+let last=1;
+function render(prev=last){
+  const a=Number(angle.value),r=Number(radius.value);
+  const [x,y,lft,rgt,duty,choice]=data[r/5][a];
+  const mode=choice[prev], [cx,cy]=polar(a,141*r/100);
+  last=mode==='-'?0:'FB'.includes(mode)?1:2;
+  $('ray').setAttribute('x2',cx);$('ray').setAttribute('y2',cy);
+  $('knob').setAttribute('cx',cx);$('knob').setAttribute('cy',cy);
+  $('degrees').value=a+'°';$('distance').value=r+' %';$('hid').textContent='HID  '+x+' / '+y;
+  bars('old',[lft,rgt]);bars('new',signs[mode].map(s=>s*duty));
+  $('action').textContent=names[mode];
+  $('new').style.setProperty('--tone',last===2?'var(--blue)':'var(--mint)');
+  document.querySelectorAll('[data-prev]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.prev)===prev)));
+  document.querySelectorAll('[data-angle]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.angle)===a)));
+  $('reason').textContent=!last?'El stick está en la zona de reposo. Se detienen los dos lados y se olvida el gesto anterior.':
+    choice[1]===choice[2]?'Fuera de la franja ámbar, la dirección queda clara. El recorrido del stick determina la intensidad.':
+    prev===1?'En la franja ámbar mantienes la recta. Para girar, acerca un poco más el stick a la horizontal.':
+    prev===2?'En la franja ámbar sigues girando. Para ir en recta, acerca un poco más el stick a la vertical.':
+    Math.abs(x-128)===Math.abs(y-128)?'Empate exacto al salir del centro. En este ejemplo gana el giro.':'Desde el centro manda el eje más cercano. La siguiente lectura ya tendrá en cuenta esta maniobra.';
+}
+for(const a of [0,38,45,52,60,90]){
+  const b=document.createElement('button');b.textContent=a+'°';b.dataset.angle=a;
+  b.onclick=()=>{angle.value=a;render()};document.querySelector('.presets').append(b);
+}
+document.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>render(Number(b.dataset.prev)));
+for(const slider of [angle,radius])slider.oninput=()=>render();
+function point(e){
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(dial.getScreenCTM().inverse());
+  angle.value=(Math.round(Math.atan2(p.x,-p.y)*180/Math.PI)+360)%360;
+  radius.value=Math.min(100,5*Math.round(Math.hypot(p.x,p.y)*20/141));render();
+}
+dial.onpointerdown=e=>{if(e.isPrimary){dial.setPointerCapture(e.pointerId);point(e)}};
+dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))point(e)};
+render();
+</script>
+</html>

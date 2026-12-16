@@ -9,6 +9,7 @@ Busca una prueba por su nombre, componente o GPIO. Cada ficha empieza con su alc
 | --- | --- | --- | --- |
 | Movimiento | [Paso a paso Freenove](freenove-stepper.md) | 28BYJ-48, ULN2003, GP15, GP14, GP13, GP12 | Vuelta nominal en RAM y recuperación de la telemetría RC. |
 | Movimiento | [GameSir por Bluetooth en la Pico WH](gamesir-ble-input.md) | GameSir G7 Pro 8K, BLE, HID, 0x1812, mando, stick, RC | Conexión directa y lectura de A, B, X, Y y del eje horizontal izquierdo. |
+| Movimiento | [Diagonales del stick](stick-sectors.md) | GameSir, RC50H, sectores, rotación, histéresis, PWM, rampas | Comparación de órdenes por lado y cambios de dirección. Simulación local sin hardware. |
 | Entrada | [Chispa al vuelo](touch-flight.md) | TTP223, sensor táctil, GP16, GP28, juego | Juego web y entrada física por USB validados tras corregir SIG y GND. |
 | Sensores | [HW-484 de sonido](sound-sensor.md) | HW-484, micrófono, sonido, A0, D0, GP26, GP17, Govee H6008, palmadas | Ajuste de sensibilidad y control de luz por doble palmada. |
 | Sensores | [BMP180 y DHT11 de banco](bmp180-barometer.md) | BMP180, DHT11, temperatura, humedad, presión, altura, GP4, GP5, GP21, I²C0 | Comparación de temperaturas en directo por USB, altura con cero local. |
