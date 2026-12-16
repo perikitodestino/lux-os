@@ -3,6 +3,14 @@
 **Alcance.** Distribución del robot, pines físicos, masas, dos MDD3A e IMU.
 **Estado.** Aprobado. Falta prueba eléctrica y mecánica.
 
+## Montaje temporal con un MDD3A · 16 de diciembre de 2026
+
+M1 agrupa el lateral izquierdo y M2 el derecho. M1A → GP10, M1B → GP11, M2A → GP12, M2B → GP13. GND al pin físico 18. Con alimentación USB independiente, 5V0 queda libre. El avance previsto usa M1A y M2B. M1B como retroceso izquierdo se deduce del par, pues se repitió M2B en el mensaje. Pendiente de comprobación física.
+
+La función paired_pwm de wheel_output.py solo calcula valores en el PC. No está conectada a salidas físicas. El segundo driver requerirá retirar esta agrupación.
+
+## Distribución con dos MDD3A
+
 Distribución aprobada el 8 de diciembre de 2026 para la Pico WH, con el USB arriba y un MDD3A a cada lado. Los dos bloques de cuatro señales y sus masas quedan enfrentados. Las entradas A y B se indican tal como aparecen en el Cytron. El número de pin físico corresponde al conector de 40 pines de la Pico.
 
 | Rueda | Cytron y canal | Entrada A | Entrada B |

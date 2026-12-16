@@ -1,7 +1,7 @@
 """Test command calculations on the host without importing the hardware loop."""
 import unittest
 from drive import mix
-from wheel_output import WheelOutput, REVERSAL_HOLD_MS
+from wheel_output import paired_pwm, PAIR_PINS, WheelOutput, REVERSAL_HOLD_MS
 
 
 class Wheels(unittest.TestCase):
@@ -15,7 +15,8 @@ class Wheels(unittest.TestCase):
 
     def test_reversal_waits_at_zero_and_stop_is_immediate(self):
         wheel = WheelOutput()
-        self.assertEqual(wheel.update(100, 40), 100)
+        self.assertEqual([wheel.update(100, 40) for _ in range(7)],
+                         [16, 32, 48, 64, 80, 96, 100])
         values = [wheel.update(-100, 40) for _ in range(20)]
         zero = values.index(0)
         reverse = next(i for i, v in enumerate(values) if v < 0)
@@ -23,3 +24,34 @@ class Wheels(unittest.TestCase):
         self.assertGreater(values[reverse], -100)
         self.assertEqual(values[-1], -100)
         self.assertEqual(wheel.update(0, 40), 0)
+
+    def test_paired_mapping(self):
+        self.assertEqual(PAIR_PINS, (10, 11, 12, 13))
+        full = 65535
+        for x, y, expected in (
+            (128, 0, (full, 0, 0, full)),
+            (128, 255, (0, full, full, 0)),
+            (255, 0, (full, 0, 0, 0)),
+            (0, 0, (0, 0, 0, full)),
+            (255, 128, (full, 0, full, 0)),
+            (0, 128, (0, full, 0, full)),
+        ):
+            self.assertEqual(paired_pwm(mix(x, y)[0], True), expected)
+
+    def test_disabled_invalid_and_stop(self):
+        off = (0,) * 4
+        self.assertEqual(paired_pwm([100] * 4), off)
+        for values in ([100, 0, 0, 0], [101]*4, [1.5]*4, [], [0]*4):
+            self.assertEqual(paired_pwm(values, True), off)
+        outputs = [WheelOutput() for _ in range(4)]
+        for brake in (False, True):
+            commands, _ = mix(128, 0, brake)
+            wheels = [w.update(c, 40) for w, c in zip(outputs, commands)]
+            self.assertEqual(paired_pwm(wheels, True), off if brake else (10486, 0, 0, 10486))
+
+    def test_reverse_after_brief_neutral(self):
+        wheel = WheelOutput()
+        self.assertEqual(wheel.update(-100, 40), -16)
+        self.assertEqual(wheel.update(0, 40), 0)
+        self.assertEqual(wheel.update(100, 40), 0)
+        self.assertEqual(wheel.update(100, 40), 16)

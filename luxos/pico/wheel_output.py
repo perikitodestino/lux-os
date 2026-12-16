@@ -13,7 +13,6 @@ class WheelOutput:
         self.value = 0.0
         self.last_direction = 0
         self.zero_ms = REVERSAL_HOLD_MS
-        self.ramping_up = False
 
     def update(self, target, elapsed_ms):
         step = RAMP_POINTS_PER_SECOND * elapsed_ms / 1000
@@ -24,7 +23,6 @@ class WheelOutput:
             else:
                 self.zero_ms = min(REVERSAL_HOLD_MS, self.zero_ms + elapsed_ms)
             self.value = 0
-            self.ramping_up = False
             return 0
 
         if self.last_direction and wanted != self.last_direction:
@@ -36,13 +34,30 @@ class WheelOutput:
             self.zero_ms += elapsed_ms
             if self.zero_ms < REVERSAL_HOLD_MS:
                 return 0
-            self.ramping_up = True
 
         self.last_direction = wanted
         self.zero_ms = 0
-        if self.ramping_up and abs(self.value) + step < abs(target):
+        if abs(self.value) + step < abs(target):
             self.value += wanted * step
         else:
             self.value = target
-            self.ramping_up = False
         return round(self.value)
+
+
+# Temporary single MDD3A, in header order M1A, M1B, M2A, M2B.
+PAIR_PINS = (10, 11, 12, 13)
+
+
+def paired_pwm(wheels, enabled=False):
+    """Convert protected FL/FR/RL/RR percentages to four unsigned duties."""
+    off = (0, 0, 0, 0)
+    if not enabled or len(wheels) != 4:
+        return off
+    left, right, rear_left, rear_right = wheels
+    if left != rear_left or right != rear_right:
+        return off
+    if any(type(v) is not int or abs(v) > 100 for v in wheels):
+        return off
+    # Positive left drives M1A. Positive right drives M2B.
+    return tuple((max(0, v) * 65535 + 50) // 100
+                 for v in (left, -left, -right, right))

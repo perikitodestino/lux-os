@@ -1,7 +1,7 @@
 # Tracción de Lux · del GameSir a los cuatro motores TT
 
 **Alcance.** Pico WH RP2040, BLE, LUXRC1, dos Cytron MDD3A, cuatro ruedas, programación PWM, primera marcha, calibración sin encoders y diagnóstico.
-**Estado.** 12 de diciembre de 2026 · revisión del código local en Windows sobre `8f3632f`. Simulación operativa. Pendientes las salidas físicas, el ajuste y las pruebas con carga.
+**Punto de reanudación.** 16 de diciembre de 2026. Cuatro TT, KAVAN y un Cytron con TEST probado por el usuario. Ver [montaje temporal](gpio.md). En Windows se preparó la conversión por laterales y se limitó la subida desde reposo. Cinco pruebas de cálculo superadas. Sin despliegue. Antes de conducir falta integrar PWM, corte ante fallos y validar sentidos con las ruedas levantadas.
 **Punto de reanudación.** Un TT con rueda montado en madera. Escuadras, dos drivers y batería pendientes de recepción confirmada. Empezar por la fase 0. No se ha habilitado la potencia.
 
 ## Para retomar en otro chat
@@ -79,7 +79,7 @@ Siempre en orden **FL, FR, RL, RR** mirando desde arriba y orientado hacia el fr
 +100 → +84 → +68 → +52 → +36 → +20 → +4 → 0 → 0 → −16 → −32 → −48 → −64 → −80 → −96 → −100
 ```
 
-Hasta 16 puntos por ciclo, 400 puntos/s. El primer cero llega a los 280 ms y el primer valor negativo a los 360 ms. El código limita el tiempo computado a 40 ms por actualización. Con retrasos el proceso puede durar más. Si llega una petición de cero, el valor se hace cero en la siguiente actualización, incluso durante la rampa. La espera protege la inversión y no demuestra que la rueda haya dejado de girar. **Desde reposo se puede pedir +100 directamente.** Falta limitar los arranques físicos.
+Hasta 16 puntos por ciclo, 400 puntos/s. El primer cero llega a los 280 ms y el primer valor negativo a los 360 ms. El código limita el tiempo computado a 40 ms por actualización. Con retrasos el proceso puede durar más. Si llega una petición de cero, el valor se hace cero en la siguiente actualización, incluso durante la rampa. La espera protege la inversión y no demuestra que la rueda haya dejado de girar. Desde el 16 de diciembre la fuente del PC limita también la subida desde reposo a 16 puntos por ciclo de 40 ms.
 
 El [ensayo GameSir](../experiments/gamesir-ble-input.md) incluye pérdida de conexión y confirmación del usuario al reconectar con el stick desplazado. La barrera de centrado se vio en el coche virtual. Falta cronometrar el corte real desde la pérdida de radio hasta la detención mecánica.
 
