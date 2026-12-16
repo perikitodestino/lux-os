@@ -5,7 +5,7 @@
 
 ## Montaje temporal con un MDD3A · 16 de diciembre de 2026
 
-M1 agrupa el lateral izquierdo y M2 el derecho. M1A → GP10, M1B → GP11, M2A → GP12, M2B → GP13. GND al pin físico 18. Con alimentación USB independiente, 5V0 queda libre. El avance previsto usa M1A y M2B. M1B como retroceso izquierdo se deduce del par, pues se repitió M2B en el mensaje. Pendiente de comprobación física.
+M1 agrupa el lateral izquierdo y M2 el derecho. M1A → GP10, M1B → GP11, M2A → GP12, M2B → GP13. GND al pin físico 18. Con alimentación USB independiente, 5V0 queda libre. En suelo, José Antonio confirmó avance y retroceso invertidos con giro correcto. El 16 de diciembre se corrigió en la fuente local de floor_control.py la traslación conservando el giro. Para avanzar en recta se prevén M1B y M2A. Pendiente de validar en el montaje.
 
 La función paired_pwm de wheel_output.py solo calcula valores en el PC. No está conectada a salidas físicas. El segundo driver requerirá retirar esta agrupación.
 

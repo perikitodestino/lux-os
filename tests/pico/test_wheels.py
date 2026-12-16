@@ -1,6 +1,6 @@
 """Test command calculations on the host without importing the hardware loop."""
 import unittest
-from drive import mix
+from drive import mix, StickMixer
 from wheel_output import paired_pwm, PAIR_PINS, WheelOutput, REVERSAL_HOLD_MS
 
 
@@ -55,3 +55,26 @@ class Wheels(unittest.TestCase):
         self.assertEqual(wheel.update(0, 40), 0)
         self.assertEqual(wheel.update(100, 40), 0)
         self.assertEqual(wheel.update(100, 40), 16)
+
+    def test_pivot_and_straight_hysteresis(self):
+        stick = StickMixer()
+        for x in (28, 228):
+            for y in (102, 96, 160, 154):
+                self.assertEqual(stick.update(x, y), mix(x, 128))
+            stick.update(x, 93)
+            self.assertIsNone(stick.lock)
+            stick.update(x, 98)
+            self.assertIsNone(stick.lock)
+            stick.update(128, 128)
+        for y in (28, 228):
+            for x in (145, 152, 104):
+                self.assertEqual(stick.update(x, y), mix(128, y))
+            stick.update(153, y)
+            self.assertIsNone(stick.lock)
+            self.assertEqual(stick.update(128, 128), mix(128, 128))
+
+    def test_diagonals_preserve_original_mix(self):
+        stick = StickMixer()
+        for x in (38, 218):
+            for y in (38, 218):
+                self.assertEqual(stick.update(x, y), mix(x, y))
