@@ -28,6 +28,14 @@ Distingue siempre la orden, la aceptación por la Pi y el resultado físico obse
 - En Chispa, la búsqueda o el menú pausan el vuelo. Un diálogo o control con foco conserva sus pulsaciones. Un nuevo enlace al sensor establece la línea base de toques.
 - La preferencia de movimiento reducido suprime las transiciones de apertura y los efectos decorativos. La simulación y el juego conservan el movimiento imprescindible para interpretar una orden o jugar.
 
+## Navegación entre secciones
+
+Desde el 16 de diciembre de 2026 [Shell.astro](../../luxos/web/src/layouts/Shell.astro) usa [ClientRouter de Astro](https://docs.astro.build/en/reference/modules/astro-transitions/). Los enlaces internos cambian el contenido sin recargar el documento y sin fundidos ni desplazamientos. Se conserva la isla de navegación con sus nuevas propiedades por ruta. Los diálogos se cierran antes del intercambio. Si modificas la URL de una vista, conserva `history.state` para que Atrás y Adelante sigan funcionando.
+
+- Mantén los enlaces HTML normales. El buscador activa el enlace seleccionado también con Intro. La portada elige el historial completo y las otras vistas usan el resumen, sea cual sea el punto de entrada.
+- En React, libera recursos al desmontar cada isla. En scripts de página usa [onPage](../../luxos/web/src/lib/page.ts) con un selector exclusivo de la vista. Crea el estado en `astro:page-load` y devuelve la función de limpieza. Vincula los eventos globales a la señal de cada visita para quitarlos en `astro:before-swap`. Consulta el [ciclo de navegación](https://docs.astro.build/en/guides/view-transitions/#lifecycle-events).
+- Comprueba entrada directa, salida y segunda visita desde otra sección. Verifica que desaparezcan las consultas anteriores y que volver no duplique lecturas, canales de eventos ni controles de teclado.
+
 ## Pausa del panel
 
 Desde el 16 de diciembre de 2026 hay un único botón entre la búsqueda y la campana. Al detener las lecturas muestra el símbolo de reproducción en ámbar y «Datos en pausa». La pausa manual se guarda en la sesión de la pestaña. La automática responde a la visibilidad del documento, también al minimizar. Al volver se pide una muestra actual solo si no había pausa manual. Las demás pestañas y el muestreo de la Pi siguen su curso.

@@ -60,7 +60,7 @@ function QuickLinks({ hardware, units }: { hardware: HardwareStatus; units?: Ove
 }
 
 export default function Dashboard({ initial, initialStatus }: { initial: Overview; initialStatus: HardwareStatus }) {
-  const system = useOverview(initial);
+  const system = useOverview(initial, true);
   const status = useHardware(initialStatus);
   const memory = system?.memory;
   const count = Object.values(system?.units ?? {}).filter(value => value === "active").length;

@@ -34,7 +34,11 @@ import "../../styles/lab.css";
 </Shell>
 <script>
   import { Flight } from "../../game/flight";
+  import { onPage } from "../../lib/page";
   import { makeScene } from "../../game/scene";
-  const canvas = document.querySelector<HTMLCanvasElement>("[data-preview]");
-  if (canvas) makeScene(canvas)(new Flight(), 1);
+
+  onPage("[data-preview]", () => {
+    const canvas = document.querySelector<HTMLCanvasElement>("[data-preview]");
+    if (canvas) makeScene(canvas)(new Flight(), 1);
+  });
 </script>

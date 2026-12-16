@@ -37,50 +37,54 @@ const groups = [
 </Shell>
 
 <script>
+  import { onPage } from "../../lib/page";
   import { pollUpdates } from "../../lib/updates";
-  const status = document.querySelector("#imu-status");
-  const model = document.querySelector<HTMLElement>("#imu-model");
-  const cells = document.querySelectorAll<HTMLElement>("[data-channel]");
-  const labels: Record<string, string> = {
-    live: "En directo",
-    missing: "IMU sin respuesta por I²C",
-    identity: "Identificación de sensor inesperada",
-    offline: "Sin lecturas recientes",
-  };
-  const formatters = [2, 3].map((digits) => new Intl.NumberFormat("es", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }));
 
-  function show(sample: { state: string; identity?: number; acceleration?: number[]; rotation?: number[] }) {
-    if (model) {
-      const name = sample.identity === 0x70 ? "MPU-6500" : sample.identity === 0x68 ? "MPU-6050" : "";
-      model.textContent = sample.state === "live" ? name : "";
-      model.hidden = !model.textContent;
-    }
-    const label = labels[sample.state] ?? labels.offline;
-    if (status && status.textContent !== label) {
-      status.textContent = label;
-      status.setAttribute("data-live", String(sample.state === "live"));
-    }
-    for (const cell of cells) {
-      const values = cell.dataset.channel === "acceleration" ? sample.acceleration : sample.rotation;
-      const value = values?.[Number(cell.dataset.axis)];
-      const digits = Number(cell.dataset.digits);
-      cell.textContent = typeof value === "number" ? formatters[digits - 2].format(value) : "—";
-    }
-  }
+  onPage("#imu-status", () => {
+    const status = document.querySelector("#imu-status");
+    const model = document.querySelector<HTMLElement>("#imu-model");
+    const cells = document.querySelectorAll<HTMLElement>("[data-channel]");
+    const labels: Record<string, string> = {
+      live: "En directo",
+      missing: "IMU sin respuesta por I²C",
+      identity: "Identificación de sensor inesperada",
+      offline: "Sin lecturas recientes",
+    };
+    const formatters = [2, 3].map((digits) => new Intl.NumberFormat("es", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }));
 
-  pollUpdates(async signal => {
-    try {
-      const response = await fetch("/api/sensors/imu", {
-        cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(2000)]),
-      });
-      if (!response.ok) throw new Error("IMU unavailable");
-      const sample = await response.json();
-      if (!signal.aborted) show(sample);
-    } catch {
-      if (!signal.aborted) show({ state: "offline" });
+    function show(sample: { state: string; identity?: number; acceleration?: number[]; rotation?: number[] }) {
+      if (model) {
+        const name = sample.identity === 0x70 ? "MPU-6500" : sample.identity === 0x68 ? "MPU-6050" : "";
+        model.textContent = sample.state === "live" ? name : "";
+        model.hidden = !model.textContent;
+      }
+      const label = labels[sample.state] ?? labels.offline;
+      if (status && status.textContent !== label) {
+        status.textContent = label;
+        status.setAttribute("data-live", String(sample.state === "live"));
+      }
+      for (const cell of cells) {
+        const values = cell.dataset.channel === "acceleration" ? sample.acceleration : sample.rotation;
+        const value = values?.[Number(cell.dataset.axis)];
+        const digits = Number(cell.dataset.digits);
+        cell.textContent = typeof value === "number" ? formatters[digits - 2].format(value) : "—";
+      }
     }
-  }, () => status?.getAttribute("data-live") === "true" ? 200 : 1000);
+
+    return pollUpdates(async signal => {
+      try {
+        const response = await fetch("/api/sensors/imu", {
+          cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(2000)]),
+        });
+        if (!response.ok) throw new Error("IMU unavailable");
+        const sample = await response.json();
+        if (!signal.aborted) show(sample);
+      } catch {
+        if (!signal.aborted) show({ state: "offline" });
+      }
+    }, () => status?.getAttribute("data-live") === "true" ? 200 : 1000);
+  });
 </script>

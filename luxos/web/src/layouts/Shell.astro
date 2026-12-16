@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import Navigation from "../components/Navigation";
 import { route } from "../lib/catalog";
 import { getOverview } from "../server/system";
@@ -16,24 +17,32 @@ const initial = { ...await getOverview(), history: [] };
 Astro.response.headers.set("Cache-Control", "no-store");
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101010" />
     <meta name="robots" content="noindex,nofollow" />
     <link rel="icon" type="image/svg+xml" href="/lux.svg" />
+    <ClientRouter fallback="swap" />
     <title>{title} · LuxOS</title>
     <script is:inline>
       try {
         if (localStorage.getItem("lux.nav") === "compact") document.documentElement.dataset.compact = "true";
       } catch {}
     </script>
+    <script>
+      document.addEventListener("astro:before-swap", event => {
+        if (document.documentElement.dataset.compact === "true") {
+          event.newDocument.documentElement.dataset.compact = "true";
+        }
+      });
+    </script>
   </head>
   <body>
     <a class="skip" href="#content">Saltar al contenido</a>
     <div class="workspace">
-      <Navigation initial={initial} title={title} subtitle={subtitle} path={path} client:load />
+      <Navigation transition:persist="lux-navigation" initial={initial} title={title} subtitle={subtitle} path={path} client:load />
       <main id="content" tabindex="-1">
         <slot />
       </main>

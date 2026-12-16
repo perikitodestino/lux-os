@@ -27,3 +27,9 @@
 - En las 13 vistas locales se comprobó navegación en pausa, reanudación y nueva pausa. Configuración conserva la consulta inicial. Con una API simulada se verificó la renovación y el cierre de una sesión Live durante la pausa.
 - En la Pi se instaló solo la web. Versión anterior en ~/.local/state/lux/backups/web-20261216-pause/web-before. El resto de unidades conservó sus procesos. Desde la LAN la hora de la muestra de CPU se mantuvo fija sin peticiones periódicas y avanzó al pulsar reproducir. Sin desbordamiento horizontal en diez anchos entre 320 y 1366 px.
 - El navegador de pruebas mantenía visibles ambas pestañas. Se simuló el evento de visibilidad y el valor de document.hidden sobre la web publicada. Se comprobó la suspensión, la reanudación y la prioridad manual. Sin pruebas físicas de voz, cámara, sensores o movimiento.
+
+## Navegación con ClientRouter · 16 de diciembre de 2026
+
+- Windows y Pi 5. Astro comprobó 68 archivos sin errores ni avisos. Compilación correcta en ambos equipos. Las 11 pruebas de Node incluyen la retirada de scripts y su segunda inicialización.
+- En local se probaron búsqueda por DHT11 con Intro, Atrás, Adelante, menú compacto, pausa manual, menú móvil, reentrada en Chispa y retirada de consultas del banco. Una sesión Live simulada emitió la cancelación al abandonar Conversación. Sin pruebas físicas de voz, cámara, sensores o motores.
+- En la Pi se comprobaron las 13 rutas antes de publicar y se conservó la versión previa en ~/.local/state/lux/backups/web-20261216-router/web-before. Solo se reinició lux-web. En la LAN se hicieron 17 cambios de sección desde Audio sin sustituir la cabecera ni registrar errores de página. Al volver al resumen se recuperó la gráfica y cesaron las consultas de la IMU.

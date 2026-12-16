@@ -62,7 +62,10 @@ function Finder({ close }: { close: () => void }) {
           autoComplete="off" value={query} onChange={e => { setSelected(0); setQuery(e.target.value); }}
           onKeyDown={event => {
             if (!items.length) return;
-            if (event.key === "Enter") location.assign(items[selected].href);
+            if (event.key === "Enter") {
+              event.preventDefault();
+              list.current?.querySelectorAll("a")[selected]?.click();
+            }
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
               setSelected((selected + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length);
@@ -108,7 +111,7 @@ export default function Navigation({ initial, title, path, subtitle }: Props) {
   const [compact, setCompact] = useState(false);
   const [shortcut, setShortcut] = useState("Ctrl K");
   const [welcome, setWelcome] = useState({ message: "Resumen", date: "Estado de Lux" });
-  const system = useOverview(initial);
+  const system = useOverview(initial, home);
   const hardware = useHardware(undefined, home || current.active === "/system/" || overlay === "alerts");
   const alerts = issues(system, hardware);
   const disk = system?.disk;
@@ -129,10 +132,13 @@ export default function Navigation({ initial, title, path, subtitle }: Props) {
         if (!event.repeat) setOverlay(value => value === "search" ? null : "search");
       }
     };
+    const closeOverlay = () => setOverlay(null);
+    document.addEventListener("astro:before-swap", closeOverlay);
     const closeDrawer = () => { if (window.innerWidth > 1040) setOverlay(value => value === "menu" ? null : value); };
     window.addEventListener("keydown", key);
     window.addEventListener("resize", closeDrawer);
     return () => {
+      document.removeEventListener("astro:before-swap", closeOverlay);
       if (stopClock) stopClock();
       window.removeEventListener("keydown", key);
       window.removeEventListener("resize", closeDrawer);

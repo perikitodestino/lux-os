@@ -21,82 +21,86 @@
 </section>
 
 <script>
+  import { onPage } from "../lib/page";
   import { pollUpdates } from "../lib/updates";
-  type Sample = {
-    state: string;
-    temperature?: number;
-    pressure?: number;
-    dht11?: { state: string; temperature?: number; humidity?: number };
-  };
-  const status = document.querySelector<HTMLElement>("#bmp180-status")!;
-  const temperature = document.querySelector<HTMLElement>("#bmp180-temperature")!;
-  const dhtStatus = document.querySelector<HTMLElement>("#dht11-status")!;
-  const dhtTemperature = document.querySelector<HTMLElement>("#dht11-temperature")!;
-  const humidity = document.querySelector<HTMLElement>("#dht11-humidity")!;
-  const difference = document.querySelector<HTMLElement>("#temperature-difference")!;
-  const pressure = document.querySelector<HTMLElement>("#bmp180-pressure")!;
-  const height = document.querySelector<HTMLElement>("#bmp180-height")!;
-  const zero = document.querySelector<HTMLButtonElement>("#bmp180-zero")!;
-  const reading = new Intl.NumberFormat("es", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const signed = new Intl.NumberFormat("es", {
-    minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero",
-  });
-  const precise = new Intl.NumberFormat("es", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const labels: Record<string, string> = {
-    live: "En directo",
-    missing: "Sensor sin respuesta por I²C",
-    identity: "Identificación inesperada",
-    calibration: "Error de compensación",
-    range: "Lectura fuera de rango",
-    offline: "Sin lecturas recientes",
-  };
-  let reference: number | undefined;
-  let latestPressure: number | undefined;
 
-  function showHeight() {
-    height.textContent = latestPressure !== undefined && reference !== undefined
-      ? reading.format(44330 * (1 - (latestPressure / reference) ** (1 / 5.255))) + " m"
-      : "—";
-  }
+  onPage("#bmp180-status", () => {
+    type Sample = {
+      state: string;
+      temperature?: number;
+      pressure?: number;
+      dht11?: { state: string; temperature?: number; humidity?: number };
+    };
+    const status = document.querySelector<HTMLElement>("#bmp180-status")!;
+    const temperature = document.querySelector<HTMLElement>("#bmp180-temperature")!;
+    const dhtStatus = document.querySelector<HTMLElement>("#dht11-status")!;
+    const dhtTemperature = document.querySelector<HTMLElement>("#dht11-temperature")!;
+    const humidity = document.querySelector<HTMLElement>("#dht11-humidity")!;
+    const difference = document.querySelector<HTMLElement>("#temperature-difference")!;
+    const pressure = document.querySelector<HTMLElement>("#bmp180-pressure")!;
+    const height = document.querySelector<HTMLElement>("#bmp180-height")!;
+    const zero = document.querySelector<HTMLButtonElement>("#bmp180-zero")!;
+    const reading = new Intl.NumberFormat("es", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const signed = new Intl.NumberFormat("es", {
+      minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero",
+    });
+    const precise = new Intl.NumberFormat("es", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const labels: Record<string, string> = {
+      live: "En directo",
+      missing: "Sensor sin respuesta por I²C",
+      identity: "Identificación inesperada",
+      calibration: "Error de compensación",
+      range: "Lectura fuera de rango",
+      offline: "Sin lecturas recientes",
+    };
+    let reference: number | undefined;
+    let latestPressure: number | undefined;
 
-  zero.addEventListener("click", () => {
-    reference = latestPressure;
-    showHeight();
-  });
-
-  function show(sample: Sample) {
-    const label = "BMP180 · " + (labels[sample.state] ?? labels.offline);
-    if (status.textContent !== label) status.textContent = label;
-    const dht = sample.dht11;
-    const dhtMessage = dht?.state === "missing" ? "Sensor sin respuesta" : labels[dht?.state ?? "offline"] ?? labels.offline;
-    const dhtLabel = "DHT11 · " + dhtMessage;
-    if (dhtStatus.textContent !== dhtLabel) dhtStatus.textContent = dhtLabel;
-    const live = sample.state === "live" && Number.isFinite(sample.temperature)
-      && Number.isFinite(sample.pressure) && sample.pressure! > 0;
-    status.dataset.live = String(live);
-    latestPressure = live ? sample.pressure : undefined;
-    zero.disabled = !live;
-    temperature.textContent = live ? reading.format(sample.temperature!) + " °C" : "—";
-    pressure.textContent = live ? precise.format(sample.pressure!) + " hPa" : "—";
-    const dhtLive = dht?.state === "live" && Number.isFinite(dht.temperature)
-      && Number.isFinite(dht.humidity);
-    dhtStatus.dataset.live = String(dhtLive);
-    dhtTemperature.textContent = dhtLive ? reading.format(dht.temperature!) + " °C" : "—";
-    humidity.textContent = dhtLive ? reading.format(dht.humidity!) + " %" : "—";
-    difference.textContent = live && dhtLive
-      ? signed.format(dht.temperature! - sample.temperature!) + " °C"
-      : "—";
-    showHeight();
-  }
-
-  pollUpdates(async signal => {
-    try {
-      const response = await fetch("/api/sensors/bmp180", { signal: AbortSignal.any([signal, AbortSignal.timeout(2000)]) });
-      if (!response.ok) throw new Error("BMP180 unavailable");
-      const sample = await response.json();
-      if (!signal.aborted) show(sample);
-    } catch {
-      if (!signal.aborted) show({ state: "offline" });
+    function showHeight() {
+      height.textContent = latestPressure !== undefined && reference !== undefined
+        ? reading.format(44330 * (1 - (latestPressure / reference) ** (1 / 5.255))) + " m"
+        : "—";
     }
-  }, 500);
+
+    zero.addEventListener("click", () => {
+      reference = latestPressure;
+      showHeight();
+    });
+
+    function show(sample: Sample) {
+      const label = "BMP180 · " + (labels[sample.state] ?? labels.offline);
+      if (status.textContent !== label) status.textContent = label;
+      const dht = sample.dht11;
+      const dhtMessage = dht?.state === "missing" ? "Sensor sin respuesta" : labels[dht?.state ?? "offline"] ?? labels.offline;
+      const dhtLabel = "DHT11 · " + dhtMessage;
+      if (dhtStatus.textContent !== dhtLabel) dhtStatus.textContent = dhtLabel;
+      const live = sample.state === "live" && Number.isFinite(sample.temperature)
+        && Number.isFinite(sample.pressure) && sample.pressure! > 0;
+      status.dataset.live = String(live);
+      latestPressure = live ? sample.pressure : undefined;
+      zero.disabled = !live;
+      temperature.textContent = live ? reading.format(sample.temperature!) + " °C" : "—";
+      pressure.textContent = live ? precise.format(sample.pressure!) + " hPa" : "—";
+      const dhtLive = dht?.state === "live" && Number.isFinite(dht.temperature)
+        && Number.isFinite(dht.humidity);
+      dhtStatus.dataset.live = String(dhtLive);
+      dhtTemperature.textContent = dhtLive ? reading.format(dht.temperature!) + " °C" : "—";
+      humidity.textContent = dhtLive ? reading.format(dht.humidity!) + " %" : "—";
+      difference.textContent = live && dhtLive
+        ? signed.format(dht.temperature! - sample.temperature!) + " °C"
+        : "—";
+      showHeight();
+    }
+
+    return pollUpdates(async signal => {
+      try {
+        const response = await fetch("/api/sensors/bmp180", { signal: AbortSignal.any([signal, AbortSignal.timeout(2000)]) });
+        if (!response.ok) throw new Error("BMP180 unavailable");
+        const sample = await response.json();
+        if (!signal.aborted) show(sample);
+      } catch {
+        if (!signal.aborted) show({ state: "offline" });
+      }
+    }, 500);
+  });
 </script>

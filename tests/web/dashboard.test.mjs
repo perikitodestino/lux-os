@@ -155,3 +155,30 @@ test("tab suspension cancels pending reads, ignores late results and respects ma
   hide(false);
   assert.equal(calls.length, 3);
 });
+
+test("client navigation mounts a script once per visit and disposes it before leaving", async t => {
+  const { onPage } = await import("../../luxos/web/src/lib/page.ts");
+  let onSensor = false;
+  const doc = Object.assign(new EventTarget(), { querySelector: () => onSensor });
+  globalThis.document = doc;
+  t.after(() => { delete globalThis.document; });
+  const events = [];
+  onPage("#sensor", signal => {
+    events.push("start");
+    signal.addEventListener("abort", () => events.push("abort"));
+    return () => events.push("stop");
+  });
+  const load = () => doc.dispatchEvent(new Event("astro:page-load"));
+  const leave = () => doc.dispatchEvent(new Event("astro:before-swap"));
+  load();
+  for (let i = 0; i < 2; i++) {
+    onSensor = true;
+    load();
+    load();
+    leave();
+    onSensor = false;
+    load();
+    leave();
+  }
+  assert.deepEqual(events, ["start", "abort", "stop", "start", "abort", "stop"]);
+});

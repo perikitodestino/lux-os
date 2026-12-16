@@ -41,9 +41,16 @@ export function resource<T>(url: string, interval: number) {
   };
 }
 
-// Only the front page plots the history. Other routes need a smaller heartbeat.
-const summary = typeof window !== "undefined" && location.pathname !== "/";
-export const useOverview = resource<Overview>(summary ? "/api/overview?summary" : "/api/overview", summary ? 5000 : sampleInterval);
+// The same tab can visit both routes without reloading this module.
+const useHistory = resource<Overview>("/api/overview", sampleInterval);
+const useSummary = resource<Overview>("/api/overview?summary", 5000);
+
+export function useOverview(initial: Overview, history = false) {
+  const full = useHistory(initial, history);
+  const summary = useSummary(initial, !history);
+  return history ? full : summary;
+}
+
 export const useHardware = resource<HardwareStatus>("/api/status", 3000);
 export const useAudio = resource<HardwareStatus>("/api/status?audio", 3000);
 

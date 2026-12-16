@@ -106,7 +106,7 @@ export default function CameraView({ initialSource, available }: { initialSource
               reconnect();
               const url = new URL(window.location.href);
               url.searchParams.set("source", next);
-              window.history.replaceState(null, "", url);
+              window.history.replaceState(window.history.state, "", url);
             }}
           >
             <option value="csi">CSI</option>
