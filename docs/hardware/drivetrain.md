@@ -2,7 +2,7 @@
 
 **Alcance.** Pico WH RP2040, BLE, LUXRC1, dos Cytron MDD3A, cuatro ruedas, programación PWM, primera marcha, calibración sin encoders y diagnóstico.
 **Estado.** Preparación local para un solo MDD3A. El mapa de dos drivers sigue previsto.
-**Punto de reanudación.** 16 de diciembre de 2026. Cuatro TT, KAVAN y un Cytron con TEST probado por el usuario. Ver [montaje temporal](gpio.md). En Windows se preparó la conversión por laterales y se limitó la subida desde reposo. Cinco pruebas de cálculo superadas. Sin despliegue. Antes de conducir falta integrar PWM, corte ante fallos y validar sentidos con las ruedas levantadas.
+**Punto de reanudación.** 16 de diciembre de 2026. Cuatro TT, KAVAN y un Cytron con TEST probado por el usuario. Ver [montaje temporal](gpio.md). En Windows se preparó la conversión por laterales y se limitó la subida desde reposo. Cinco pruebas de cálculo superadas. Ensayo temporal en RAM, sin despliegue en flash. Antes de conducir falta integrar PWM, corte ante fallos y validar sentidos con las ruedas levantadas.
 
 ## Para retomar en otro chat
 
@@ -514,3 +514,9 @@ Confirmación del usuario, fase alcanzada, siguiente paso y cuestiones abiertas
 **Mensaje que se puede usar al reanudar**
 
 > Lee AGENTS.md y docs/hardware/drivetrain.md. Comprueba qué fase y qué material están confirmados. Retoma desde el primer punto pendiente, conserva el GameSir y la telemetría y coordina conmigo antes de mover ningún motor.
+
+### 16 de diciembre de 2026 · preparación en suelo
+
+Windows, Pico WH identificada por USB y RP2040 confirmado en REPL. Se compararon las cuatro fuentes residentes. Solo wheel_output.py difería del PC. Se cargaron en RAM la versión local de ese módulo y [floor_probe.py](../../deploy/pico/floor_probe.py) con allow_pulse=False. La placa publicó cuatro consignas PWM nulas durante búsqueda BLE. Son valores leídos por software, sin medición eléctrica ni validación de giro.
+
+El ensayo se pierde al reiniciar. No pertenece al manifiesto de arranque. Tras neutro, A más stick izquierdo recto hacia delante supera el umbral del ensayo. El modo seco consume el intento con consignas nulas. No habilitar potencia sin coordinarlo con José Antonio. Los límites propuestos de 30 % y 180 ms son provisionales. Falta validar el enlace, el corte y el sentido físico.
