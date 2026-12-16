@@ -5,7 +5,7 @@ type Output = { volume: number; muted: boolean };
 type Change = { volume: number } | { muted: boolean };
 const endpoint = "/api/audio/volume";
 
-export default function VolumeControl() {
+export default function VolumeControl({ compact = false }: { compact?: boolean }) {
   const [output, setOutput] = useState<Output | null>(null);
   const [draft, setDraft] = useState(0);
   const [busy, setBusy] = useState(true);
@@ -57,16 +57,19 @@ export default function VolumeControl() {
       try {
         if (pending.current || editing.current || dragPointer.current !== null || document.hidden) return;
         const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
-        if (!response.ok) return;
+        if (!response.ok) throw new Error();
         const state: Output = await response.json();
         if (controller.signal.aborted || version !== revision.current) return;
         setOutput(state);
         setDraft(Math.min(state.volume, 100));
         setError("");
       } catch {
-        // Keep the last reading until the output responds again.
+        if (!controller.signal.aborted && version === revision.current && !editing.current && dragPointer.current === null) {
+          setOutput(null);
+          setError("Se ha perdido la conexión con la salida de audio.");
+        }
       } finally {
-        if (!controller.signal.aborted) timer = setTimeout(refresh, 800);
+        if (!controller.signal.aborted) timer = setTimeout(refresh, compact ? 3000 : 800);
       }
     }
 
@@ -90,7 +93,7 @@ export default function VolumeControl() {
       window.removeEventListener("pointercancel", releasePointer);
       window.removeEventListener("blur", releaseOnBlur);
     };
-  }, [request]);
+  }, [request, compact]);
 
   useEffect(() => {
     if (busy || !output || !editing.current) return;
@@ -103,16 +106,23 @@ export default function VolumeControl() {
   }, [busy, draft, output, request]);
 
   const Icon = output?.muted ? VolumeX : Volume2;
+  if (compact) {
+    return output ? <button className="btn mute-shortcut" type="button" disabled={busy}
+      aria-label={output.muted ? "Quitar silencio" : "Silenciar altavoces"} title={output.muted ? "Quitar silencio" : "Silenciar altavoces"}
+      onClick={() => void request({ muted: !output.muted })}>
+      <Icon size={15} />{error ? "Error" : output.muted ? "Silencio" : draft + " %"}
+    </button> : <span className="muted">{busy ? "Leyendo…" : "Sin control"}</span>;
+  }
   return (
-    <section className="camera-option audio-panel" aria-label="Salida de audio">
+    <section className="panel volume-panel" aria-label="Salida de audio">
       <div className="audio-title">
-        <span className="card-icon"><Icon size={28} aria-hidden="true" /></span>
+        <span className="tile-icon"><Icon size={18} aria-hidden="true" /></span>
         <div><h2>Altavoces</h2><p>Tarjeta de sonido USB de Lux</p></div>
       </div>
       {output ? (
         <div className="audio-controls">
           <label htmlFor="speaker-volume">Volumen</label>
-          <output htmlFor="speaker-volume">{draft === 100 && output.volume > 100 ? output.volume : draft}%</output>
+          <output data-muted={output.muted} htmlFor="speaker-volume">{draft === 100 && output.volume > 100 ? output.volume : draft} %</output>
           <input
             id="speaker-volume"
             type="range"
@@ -131,15 +141,15 @@ export default function VolumeControl() {
               setDraft(event.currentTarget.valueAsNumber);
             }}
           />
-          <button type="button" className="camera-button" disabled={busy || draft !== Math.min(output.volume, 100)}
+          <button type="button" className="btn" disabled={busy || draft !== Math.min(output.volume, 100)}
             onClick={() => void request({ muted: !output.muted })}>
-            {output.muted ? "Quitar silencio" : "Silenciar"}
+            <Icon size={16} />{output.muted ? "Quitar silencio" : "Silenciar"}
           </button>
         </div>
       ) : busy ? <p role="status">Comprobando la salida de audio…</p> : (
         <>
-          <p role="alert">{error}</p>
-          <button type="button" className="camera-button" onClick={() => void request()}>Reintentar</button>
+          <p className="warning" role="alert">{error}</p>
+          <button type="button" className="btn" onClick={() => void request()}>Reintentar</button>
         </>
       )}
       {output && error && <p className="settings-error" role="alert">{error}</p>}

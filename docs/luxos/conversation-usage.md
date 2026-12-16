@@ -29,9 +29,9 @@ La Pi puede cargar un perfil personal desde `~/.config/lux-conversacion/profile.
 
 ## Hablar
 
-La tarjeta **Conversación** de la portada abre el control web. El panel usa el modo elegido en **Configuración**. En pulsación mantenida, espera a ver **Grabando** antes de hablar. En GPT-Live, **Iniciar conversación** y **Terminar conversación** abren y cierran una sesión. Si se pierde el contacto con la pestaña que inició la captura o sesión, la Pi cierra esa entrada.
+El acceso **Hablar con Lux** del resumen o la entrada **Conversación** del menú abre el control web. La grabación empieza solo al accionarlo. Si falta un dispositivo de audio, se ofrece acceso a Audio. El panel usa el modo elegido en **Configuración**. En pulsación mantenida, espera a ver **Grabando** antes de hablar. En GPT-Live, **Iniciar conversación** y **Terminar conversación** abren y cierran una sesión. Si se pierde el contacto con la pestaña que inició la captura o sesión, la Pi cierra esa entrada.
 
-Para un turno clásico más largo, pulsa **Hablar** y desliza hacia arriba antes de soltar, o selecciona **Grabar sin mantener**. Cuando acabes, usa **Enviar grabación** para pedir la respuesta o **Cancelar** para descartar el audio.
+Para un turno clásico más largo, pulsa **Mantén pulsado para hablar** y desliza hacia arriba antes de soltar, o selecciona **Grabar sin mantener**. Cuando acabes, usa **Enviar grabación** para pedir la respuesta o **Cancelar** para descartar el audio.
 
 - **Pulsación mantenida.** Pulsa y espera a ver Grabando, habla y suelta para recibir la respuesta. En este modo Lux puede guardar recuerdos, abrir una nueva conversación o activar el modo pez.
 - **GPT-Live 1.1.** Pulsa y suelta. Después de «Activado» puedes hablar varios turnos. Una segunda pulsación corta el micrófono y el audio de salida. Piper dice «Desactivado» al cerrar. GPT-Live mantiene el hilo durante esa sesión y usa el perfil local cuando existe. El historial SQLite pertenece al modo de pulsación mantenida.

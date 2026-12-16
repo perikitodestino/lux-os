@@ -1,0 +1,23 @@
+---
+import Shell from "../layouts/Shell.astro";
+import Diagnostics from "../components/Diagnostics";
+import Devices from "../components/Devices";
+import { getOverview } from "../server/system";
+import { getStatus } from "../server/status";
+import "../styles/devices.css";
+
+const [system, hardware] = await Promise.all([getOverview(), getStatus()]);
+---
+<Shell subtitle="Recursos, servicios y conexiones de Lux.">
+  <div class="split">
+    <Diagnostics initial={{ ...system, history: [] }} client:load />
+    <div class="stack">
+      <Devices initial={hardware} all client:load />
+      <section class="panel">
+        <h2 class="eyebrow">Telemetría</h2>
+        <p class="panel-note">La conexión USB indica que hay una placa. Para comprobar si llegan órdenes del mando, abre Movimiento.</p>
+        <a class="btn" href="/drive/">Ver movimiento</a>
+      </section>
+    </div>
+  </div>
+</Shell>

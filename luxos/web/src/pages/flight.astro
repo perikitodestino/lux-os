@@ -1,178 +1,68 @@
 ---
-import { ArrowLeft, Trophy, RotateCcw, Zap, Pointer, Keyboard, MousePointer2 } from "lucide-react";
+import { Trophy, RotateCcw, Pointer, Keyboard, MousePointer2 } from "lucide-react";
+import Shell from "../layouts/Shell.astro";
 ---
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#121126" />
-    <title>Chispa al vuelo · Lux OS</title>
-  </head>
-  <body>
-    <main>
-      <nav>
-        <a href="/sensors/"><ArrowLeft size={16} aria-hidden="true" /> Sensores</a>
-        <div id="sensor" title="Nivel de la entrada digital y toques desde que arrancó el lector">
-          <i></i><span>GP16 = <b id="level">—</b></span><span id="taps">—</span>
-        </div>
-      </nav>
-      <header>
-        <h1><Zap fill="currentColor" strokeWidth={2.2} aria-hidden="true" />Chispa <em>al vuelo</em></h1>
-        <div class="stats">
-          <div>Puntos <strong id="score">0</strong></div>
-          <div><Trophy size={17} aria-hidden="true" /> Récord <strong id="record">0</strong></div>
-        </div>
-      </header>
-      <div class="cabinet">
-        <div class="screen">
-          <canvas id="sky" width="480" height="270" aria-label="Guía a Chispa entre los pistones. Cada toque da un impulso."></canvas>
-          <div id="prompt">Toca para volar</div>
-          <div id="result" role="status" hidden>
-            <strong id="outcome"></strong>
-            <span id="points"></span>
-          </div>
-        </div>
-        <footer>
-          <div class="keys">
-            <span><Pointer size={17} aria-hidden="true" /> Sensor</span>
-            <span><Keyboard size={18} aria-hidden="true" /> Espacio</span>
-            <span><MousePointer2 size={16} aria-hidden="true" /> Clic</span>
-          </div>
-          <button type="button" id="restart" title="Reiniciar (R)" aria-keyshortcuts="R">
-            <RotateCcw size={17} strokeWidth={2.5} aria-hidden="true" /> Reiniciar
-          </button>
-        </footer>
+<Shell>
+  <div class="panel arcade">
+    <div class="panel-head">
+      <div id="sensor" title="Nivel de la entrada digital y toques desde que arrancó el lector">
+        <i class="dot"></i><span>GP16 · <b id="level">—</b></span><span id="taps">—</span>
       </div>
-    </main>
-    <script>
-      import "../game/play";
-    </script>
-  </body>
-</html>
-
+      <div class="stats">
+        <div>Puntos <strong id="score">0</strong></div>
+        <div><Trophy size={16} aria-hidden="true" /> Récord <strong id="record">0</strong></div>
+      </div>
+    </div>
+    <div class="screen">
+      <canvas id="sky" tabindex="0" role="button" aria-keyshortcuts="Space" width="480" height="270" aria-label="Guía a Chispa entre los pistones. Cada toque da un impulso."></canvas>
+      <div id="prompt">Preparando el vuelo…</div>
+      <div id="result" role="status" hidden>
+        <strong id="outcome"></strong>
+        <span id="points"></span>
+      </div>
+    </div>
+    <footer class="panel-foot">
+      <div class="keys">
+        <span><Pointer size={17} aria-hidden="true" /> Sensor táctil</span>
+        <span><Keyboard size={18} aria-hidden="true" /> Espacio</span>
+        <span><MousePointer2 size={16} aria-hidden="true" /> Clic</span>
+      </div>
+      <button type="button" id="restart" class="btn" title="Reiniciar (R)" aria-keyshortcuts="R">
+        <RotateCcw size={17} strokeWidth={2.5} aria-hidden="true" /> Reiniciar
+      </button>
+    </footer>
+  </div>
+</Shell>
+<script>
+  import "../game/play";
+</script>
 <style>
-  :global(*) { box-sizing: border-box; }
-  body {
-    min-height: 100svh;
-    margin: 0;
-    padding: 18px 0 24px;
-    display: grid;
-    place-items: center;
-    font: 500 1rem/1.25 "Segoe UI", system-ui, sans-serif;
-    color: #fffaf0;
-    background:
-      radial-gradient(ellipse at 42% 42%, #50325f99, transparent 70%),
-      radial-gradient(#38315180 .8px, transparent .9px) 0 0 / 17px 17px, #100f21;
+  .arcade { margin-inline: auto; max-width: min(1120px, max(700px, calc((100dvh - 337px) * 16 / 9))); }
+  .panel-head { flex-wrap: wrap; margin-bottom: 15px; }
+  .stats, .stats div, .keys, .keys span, #sensor { display: flex; align-items: center; gap: 8px; }
+  .stats, .keys { flex-wrap: wrap; gap: 18px; }
+  .stats, .keys, #sensor { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .stats strong { font-size: 22px; color: white; }
+  .stats :global(svg) { color: #ffce7f; }
+  #sensor[data-pressed=true] i { background: var(--mint); }
+  .screen { position: relative; }
+  canvas { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; border-radius: var(--inner); cursor: pointer; touch-action: none; }
+  #prompt, #result {
+    display: grid; justify-items: center; gap: 4px; background: #111e; color: var(--text); text-align: center;
+    font-weight: 550; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    border-radius: 14px; padding: 12px 20px; font-size: clamp(14px,1.5vw,22px); pointer-events: none; white-space: nowrap;
   }
-  main { width: min(94vw, max(620px, calc((100svh - 235px) * 1.7778)), 1130px); }
-  nav, header, footer, .stats, .keys, h1, a, button, .keys span, .stats div, #sensor {
-    display: flex;
-    align-items: center;
-  }
-  nav, header, footer { justify-content: space-between; gap: 12px; }
-  nav { color: #bdb8db; font-size: .9rem; }
-  a { color: inherit; gap: 7px; text-decoration: none; }
-  a:hover { color: #fff; }
-  #sensor { font: 600 .82rem/1.2 ui-monospace, Consolas, monospace; gap: 8px; }
-  #sensor i { height: 9px; width: 9px; background: #827c9c; border-radius: 50%; }
-  #sensor[data-pressed="true"] { color: #71ffe1; }
-  #sensor[data-pressed="true"] i { background: currentColor; box-shadow: 0 0 12px currentColor; }
-  #taps { border-left: 1px solid #49425e; padding-left: 10px; }
-  header { margin: 18px 0 19px; }
-  h1 {
-    margin: 0;
-    font: italic 1000 clamp(1.7rem, min(4.5vw, 6.4vh), 3.6rem)/1.1 "Arial Black", system-ui, sans-serif;
-    letter-spacing: -.065em;
-    text-shadow: 0 3px #8b457e, 0 5px #221737;
-    white-space: nowrap;
-  }
-  h1 em { margin-left: .21em; color: #ffd567; }
-  h1 :global(svg) { width: .87em; height: 1.05em; margin-right: .18em; color: #ffd567; filter: drop-shadow(0 3px #e75a6b); }
-  .stats { gap: clamp(12px, 2.4vw, 30px); }
-  .stats div { color: #dfd9f5; gap: 8px; font-size: .95rem; font-weight: 600; }
-  .stats strong { color: #fff; font: 900 1.9rem/1 ui-monospace, Consolas, monospace; }
-  .stats div:last-child :is(strong, :global(svg)) { color: #ffd567; }
-  .cabinet {
-    border: 1px solid #615587;
-    border-radius: 19px;
-    padding: 10px 10px 0;
-    background: linear-gradient(150deg,#443762,#211d3c 50%,#292344);
-    box-shadow: inset 0 2px #ffffff12, 0 6px #110c23, 0 18px 48px #08081899;
-  }
-  .screen { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 3px #141127; }
-  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; touch-action: none; cursor: pointer; }
-  canvas[data-phase="over"] { cursor: default; }
-  #prompt, #result { position: absolute; pointer-events: none; user-select: none; }
-  #prompt {
-    top: 31%; left: 22.5%; transform: translate(-50%, -50%);
-    padding: .5em .9em;
-    background: #211b40;
-    font-size: clamp(.72rem, min(1.7vw, 2.35vh), 1.2rem);
-    font-weight: 800;
-    white-space: nowrap;
-    box-shadow: 0 3px #0f1030;
-    border-radius: 7px;
-  }
-  #prompt::after {
-    content: "";
-    position: absolute;
-    left: calc(50% - 6px); bottom: -6px;
-    width: 12px; height: 12px; transform: rotate(45deg);
-    background: inherit; box-shadow: 3px 3px #0f1030;
-  }
-  #result:not([hidden]) {
-    inset: 0;
-    background: #17113391;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: .45rem;
-    font-size: clamp(1.6rem, 5vw, 4rem);
-    letter-spacing: -.04em;
-    text-shadow: 0 .06em #8b457e, 0 .11em #1a1631;
-  }
-  #result strong { font-weight: 950; }
-  #points { color: #ffdc72; font: bold .56em ui-monospace, Consolas, monospace; }
-  footer { padding: 13px 6px 12px 12px; }
-  .keys { gap: clamp(15px, 2.5vw, 32px); color: #dcd7f3; font-size: .93rem; }
-  .keys span, button { gap: 7px; }
-  .keys :global(svg) { color: #b3a5db; }
-  button {
-    border: 0; border-radius: 9px; padding: 11px 20px;
-    background: #ffda70; color: #231933; box-shadow: 0 3px #d07b50;
-    font: 750 .96rem/1.2 "Segoe UI", system-ui, sans-serif; cursor: pointer;
-  }
-  button:hover { background: #ffea98; }
-  button:active { transform: translateY(2px); box-shadow: 0 1px #d07b50; }
-  :focus-visible { outline: 3px solid #82ffe0; outline-offset: 4px; }
-  @media (max-width: 650px) {
-    header { flex-wrap: wrap; margin-block: 18px 13px; }
-    h1 { font-size: 8.5vw; }
-    .stats { width: 100%; justify-content: space-between; }
-    .stats strong { font-size: 1.35rem; }
-    .stats div, nav, #sensor { font-size: .77rem; }
-    .cabinet { padding: 6px 6px 0; border-radius: 14px; }
-    footer { padding: 11px 3px 12px; }
-    .keys { gap: 9px; font-size: .8rem; }
-    .keys span { gap: 4px; }
-    .keys span:nth-child(2) { display: none; }
-    button { font-size: .85rem; padding: 10px 12px; }
-    #prompt { font-size: min(2.9vw, .9rem); }
-  }
-  @media (max-height: 510px) and (orientation: landscape) {
-    body { padding: 6px 0 10px; }
-    main { width: min(96vw, calc((100svh - 110px) * 1.7778)); }
-    nav { font-size: .74rem; }
-    #sensor { font-size: .68rem; }
-    header { margin-block: 4px 8px; flex-wrap: nowrap; }
-    h1 { font-size: 1.15rem; }
-    .stats { width: auto; }
-    .stats strong { font-size: 1.1rem; }
-    .stats div { font-size: .75rem; gap: 4px; }
-    .cabinet { padding: 5px 5px 0; }
-    footer { padding: 6px 5px 8px; }
-    .keys { font-size: .73rem; }
-    button { padding: 6px 11px; font-size: .75rem; }
+  #result span { font-size: .86em; color: var(--mint-soft); }
+  #prompt { border-radius: 32px; }
+  @media (max-width: 640px) {
+    .arcade { padding: 12px; }
+    .arcade .panel-foot { margin: 12px -12px -12px; padding: 12px; }
+    .keys { gap: 10px; font-size: 12px; }
+    .keys span:last-child { display: none; }
+    .stats { gap: 14px; }
+    .stats strong { font-size: 18px; }
+    .panel-head { gap: 4px 12px; margin-bottom: 10px; }
+    #sensor { font-size: 12px; }
+    #prompt, #result { padding: 8px 12px; }
   }
 </style>

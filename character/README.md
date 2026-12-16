@@ -1,7 +1,7 @@
 # Lux · personaje y memoria
 
 **Alcance.** Identidad, lore aprobado, conversación, memoria privada, perfil, código y recuperación de la voz.
-**Estado.** La Pi 5 mantiene la memoria activa. Windows conserva copias verificadas en la carpeta privada del personaje desde el 13 de diciembre de 2026.
+**Estado.** La Pi 5 mantiene la memoria activa. Windows conserva copias verificadas en la carpeta privada del personaje desde el 13 de diciembre de 2026. La última copia de estado verificada tras el cambio del panel es del 16 de diciembre de 2026.
 
 Esta es la carpeta del personaje de Lux en `D:\Lux\character`. Si falla la microSD, aquí quedan su identidad, su código de conversación y el estado que tenía en el último respaldo verificado.
 
@@ -48,7 +48,7 @@ python character/tools/snapshot_pi.py --verify (Join-Path $copy.FullName 'charac
 
 ## Mantener el código en las dos ubicaciones
 
-Edita la fuente operativa donde corresponda en LuxOS, el despliegue o las pruebas. **En el mismo cambio** actualiza `character/source/` con la herramienta de espejo. La fuente del personaje conserva las rutas originales debajo de ese directorio. Si añades un componente de conversación en otra ruta, incorpora esa ruta a la lista de la herramienta. Si retiras un fichero, revisa y retira también su copia antigua.
+Edita la fuente operativa donde corresponda en LuxOS, el despliegue o las pruebas. **En el mismo cambio** actualiza `character/source/` con la herramienta de espejo. La fuente del personaje conserva las rutas originales debajo de ese directorio. Si añades un componente web de conversación, incorpora su ruta relativa a `luxos/web` en `WEB_SOURCES` de [snapshot_pi.py](tools/snapshot_pi.py). Esa lista se comparte entre el respaldo y el espejo. Para una fuente fuera del panel usa `SCOPES` en [sync_sources.py](tools/sync_sources.py). El espejo conserva las piezas de voz. El marco común y la aplicación completa se reconstruyen desde [el panel de LuxOS](../luxos/web/README.md). Si retiras un fichero, revisa y retira también su copia antigua.
 
 ~~~powershell
 python character/tools/sync_sources.py

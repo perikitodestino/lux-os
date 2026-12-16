@@ -156,6 +156,14 @@ async function findUsbCamera() {
   }
 }
 
+export async function cameraInputs() {
+  const [usb, csi] = await Promise.all([
+    findUsbCamera().then(Boolean).catch(() => undefined),
+    sessions.csi && !sessions.csi.closing ? Promise.resolve("available") : listCamera(),
+  ]);
+  return { usb: usb ?? false, csi: csi === "available" };
+}
+
 function rememberUsb(state: CameraPresence) {
   usbPresence = state;
   usbCheckedUntil = Date.now() + cameraCheckInterval;

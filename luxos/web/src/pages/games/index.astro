@@ -1,0 +1,40 @@
+---
+import { Play, ScanFace, LockKeyhole } from "lucide-react";
+import Shell from "../../layouts/Shell.astro";
+import { games } from "../../lib/catalog";
+import "../../styles/lab.css";
+---
+<Shell subtitle="Juegos con sensores, teclado o pantalla táctil.">
+  <div class="split">
+    <section class="panel game-shelf">
+      <h2 class="eyebrow">Banco de pruebas</h2>
+      {games.map(({ href, title, description, equipment }) => (
+        <a href={href} class="featured-game">
+          {href === "/flight/" && <canvas data-preview width="480" height="270" aria-hidden="true"></canvas>}
+          <div class="game-copy">
+            <div>
+              <p class="mono">{equipment}</p>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </div>
+            <span class="btn primary"><Play size={16} />Jugar</span>
+          </div>
+        </a>
+      ))}
+    </section>
+    <section class="panel game-shelf">
+      <h2 class="eyebrow">Con el robot</h2>
+      <div class="inset future-game">
+        <ScanFace size={24} aria-hidden="true" />
+        <h3>Juegos con cámara</h3>
+        <span class="chip"><LockKeyhole size={12} />En desarrollo</span>
+      </div>
+    </section>
+  </div>
+</Shell>
+<script>
+  import { Flight } from "../../game/flight";
+  import { makeScene } from "../../game/scene";
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-preview]");
+  if (canvas) makeScene(canvas)(new Flight(), 1);
+</script>

@@ -1,17 +1,9 @@
-import { execFile } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
-import { promisify } from "node:util";
 
 import { unknownStatus, type AudioPort, type HardwareStatus, type Jack, type Presence } from "../lib/status";
 import { findAudioCardIndex, readPipeWireCard, type Route } from "./audio-hardware";
 import { getCameraPresence } from "./camera";
-
-const exec = promisify(execFile);
-const commandOptions = {
-  timeout: 1800,
-  maxBuffer: 2 * 1024 * 1024,
-  env: { ...process.env, LC_ALL: "C" },
-};
+import { getUnits } from "./system";
 
 function jackState(routes: Route[], profile: number, direction: string): Jack {
   const matching = routes.filter((route) =>
@@ -61,6 +53,7 @@ async function probeAudio(): Promise<Pick<HardwareStatus, "microphone" | "speake
 }
 
 async function probePico(): Promise<Presence> {
+  if (process.platform !== "linux") return "unknown";
   try {
     const ports = await readdir("/dev/serial/by-id");
     return ports.some((port) => port.startsWith("usb-MicroPython_Board")) ? "available" : "missing";
@@ -70,28 +63,23 @@ async function probePico(): Promise<Presence> {
 }
 
 async function probeConversation(): Promise<HardwareStatus["conversation"]> {
-  try {
-    const { stdout } = await exec("systemctl", ["--user", "show", "lux-voice.service", "-p", "ActiveState", "--value"], commandOptions);
-    const state = stdout.trim();
-    return state === "active" ? "active" : /^[a-z]+$/.test(state) ? "inactive" : "unknown";
-  } catch {
-    return "unknown";
-  }
+  const state = (await getUnits())["lux-voice"];
+  return state === "failed" ? "inactive" : state;
 }
 
-async function readStatus(): Promise<HardwareStatus> {
-  const camera = getCameraPresence();
+async function readStatus() {
   const [audio, pico, conversation] = await Promise.all([
     probeAudio(), probePico(), probeConversation(),
   ]);
-  return { camera, ...audio, pico, conversation };
+  return { ...audio, pico, conversation };
 }
 
-let cache: { until: number; status: Promise<HardwareStatus> } | undefined;
+let cache: { until: number; status: ReturnType<typeof readStatus> } | undefined;
 
-export function getStatus() {
+export async function getStatus(withCamera = true): Promise<HardwareStatus> {
+  const camera = withCamera ? getCameraPresence() : "unknown";
   if (!cache || Date.now() >= cache.until) {
     cache = { until: Date.now() + 2000, status: readStatus() };
   }
-  return cache.status;
+  return { ...await cache.status, camera };
 }

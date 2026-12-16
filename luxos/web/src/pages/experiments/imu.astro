@@ -1,0 +1,89 @@
+---
+import Shell from "../../layouts/Shell.astro";
+import "../../styles/readings.css";
+
+const axes = ["X", "Y", "Z"];
+const groups = [
+  { title: "Aceleración", unit: "g", key: "acceleration", digits: 3 },
+  { title: "Velocidad angular", unit: "°/s", key: "rotation", digits: 2 },
+];
+---
+
+<Shell subtitle="Aceleración y velocidad angular en los tres ejes.">
+  <section class="panel readings" aria-labelledby="imu-title">
+    <header class="row">
+      <div>
+        <h2 id="imu-title">IMU</h2>
+        <p id="imu-model" hidden></p>
+      </div>
+      <p class="chip" id="imu-status" role="status">Conectando…</p>
+    </header>
+    <div class="imu-groups">
+      {groups.map(({ title, unit, key, digits }) => (
+        <div class="inset imu-group">
+          <h3>{title} <span>({unit})</span></h3>
+          <dl>
+            {axes.map((axis, index) => (
+              <div>
+                <dt>{axis}</dt>
+                <dd data-channel={key} data-axis={index} data-digits={digits}>—</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  </section>
+</Shell>
+
+<script>
+  const status = document.querySelector("#imu-status");
+  const model = document.querySelector<HTMLElement>("#imu-model");
+  const cells = document.querySelectorAll<HTMLElement>("[data-channel]");
+  const labels: Record<string, string> = {
+    live: "En directo",
+    missing: "IMU sin respuesta por I²C",
+    identity: "Identificación de sensor inesperada",
+    offline: "Sin lecturas recientes",
+  };
+  const formatters = [2, 3].map((digits) => new Intl.NumberFormat("es", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }));
+
+  function show(sample: { state: string; identity?: number; acceleration?: number[]; rotation?: number[] }) {
+    if (model) {
+      const name = sample.identity === 0x70 ? "MPU-6500" : sample.identity === 0x68 ? "MPU-6050" : "";
+      model.textContent = sample.state === "live" ? name : "";
+      model.hidden = !model.textContent;
+    }
+    const label = labels[sample.state] ?? labels.offline;
+    if (status && status.textContent !== label) {
+      status.textContent = label;
+      status.setAttribute("data-live", String(sample.state === "live"));
+    }
+    for (const cell of cells) {
+      const values = cell.dataset.channel === "acceleration" ? sample.acceleration : sample.rotation;
+      const value = values?.[Number(cell.dataset.axis)];
+      const digits = Number(cell.dataset.digits);
+      cell.textContent = typeof value === "number" ? formatters[digits - 2].format(value) : "—";
+    }
+  }
+
+  async function refresh() {
+    try {
+      if (document.hidden) return;
+      const response = await fetch("/api/sensors/imu", {
+        cache: "no-store", signal: AbortSignal.timeout(2000),
+      });
+      if (!response.ok) throw new Error("IMU unavailable");
+      show(await response.json());
+    } catch {
+      show({ state: "offline" });
+    } finally {
+      setTimeout(refresh, status?.getAttribute("data-live") === "true" && !document.hidden ? 200 : 1000);
+    }
+  }
+
+  void refresh();
+</script>

@@ -1,0 +1,60 @@
+.drive-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px,1fr); align-items: start; gap: var(--gap); }
+.gamepad { grid-column: 2; }
+.traction { grid-area: 1 / 1; }
+.drive-grid .panel-head { flex-wrap: wrap; }
+.pad-body {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px; place-items: center;
+  padding: clamp(14px,2vw,30px); background: var(--canvas); border: 1px solid var(--border);
+  border-radius: 40px 40px 68px 68px;
+}
+.pad-body small { display: block; text-align: center; margin-top: 9px; color: var(--muted); font-size: 13px; }
+.pad-body small b { display: block; font: 12px var(--mono); color: var(--soft); margin-top: 3px; }
+.stick {
+  width: 84px; height: 84px; border-radius: 50%; border: 1px solid var(--edge);
+  outline: 4px solid var(--panel); display: grid; place-items: center; margin-inline: auto;
+  background: linear-gradient(90deg, transparent 49%, #282828 50%, transparent 51%),
+    linear-gradient(transparent 49%, #282828 50%, transparent 51%);
+}
+.stick i { display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--mint); box-shadow: inset 0 0 0 4px #0001; }
+.pad-face { width: 106px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.pad-face span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--edge); background: var(--inset); }
+.pad-face [data-down=true] { background: var(--mint); color: var(--ink); }
+.pad-body > :last-child { grid-column: 1 / -1; }
+.drive-info { color: var(--muted); margin-top: 22px; }
+.drive-info strong { color: var(--text); text-align: end; }
+.drive-info > div + div { margin-top: 10px; }
+.drive-track {
+  overflow: hidden; width: 100%; height: clamp(270px,35vh,410px); position: relative; border: 1px solid var(--border); border-radius: var(--inner);
+  background: radial-gradient(circle, #393939 1.1px, transparent 1.2px) center / 22px 22px, var(--canvas);
+}
+.drive-car {
+  position: absolute; width: 46px; height: 60px; top: 50%; left: 50%; margin: -30px 0 0 -23px; display: grid; place-items: center;
+  border-radius: 13px 13px 8px 8px; background: #19382c; border: 1px solid var(--mint); box-shadow: 0 6px 12px #0006;
+}
+.drive-car::before { content: ""; width: 18px; height: 3px; border-radius: 2px; position: absolute; top: 4px; background: var(--mint-soft); }
+.drive-wheel {
+  position: absolute; width: 10px; height: 21px; border-radius: 3px; outline: 1px solid #444;
+  background: repeating-linear-gradient(0deg,#232323 0 4px,#898989 4px 6px); animation: drive-tread linear infinite;
+}
+@keyframes drive-tread { to { background-position: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .drive-wheel { animation: none; } }
+.drive-readings { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-block: 20px; }
+.drive-readings > div { background: var(--inset); border-radius: 12px; padding: 14px; }
+.drive-readings span { display: block; color: var(--muted); font-size: 13px; }
+.drive-readings strong { display: block; font-size: clamp(17px,1.42vw,23px); font-weight: 500; margin: 4px 0 9px; font-variant-numeric: tabular-nums; }
+.wheel-power { position: relative; background: #393939; height: 4px; border-radius: 4px; }
+.wheel-power i { position: absolute; background: var(--mint); height: 4px; border-radius: 4px; }
+.wheel-power::after { content: ""; position: absolute; width: 1px; height: 8px; left: 50%; top: -2px; background: #888; }
+.traction { container-type: inline-size; }
+@container (max-width: 478px) { .drive-readings { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 800px) {
+  .drive-grid { grid-template-columns: minmax(0,1fr); }
+  .gamepad { grid-column: 1; }
+  .pad-body { grid-template-columns: repeat(3,1fr); }
+  .pad-body > :last-child { grid-column: auto; }
+}
+@media (max-width: 480px) {
+  .pad-body { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pad-body > :last-child { grid-column: 1 / -1; }
+  .pad-face { width: 94px; }
+}

@@ -35,6 +35,12 @@ Registra unidades activas y habilitadas, preferencias y propietario USB. Espera 
 
 Si falla, detén los procesos nuevos, aparta el árbol fallido y repón el árbol anterior en su ruta original, unidades y drop-ins incluidos. Recarga systemd y restaura el estado previo respetando los ajustes de usuario. Para la migración del 12 de diciembre, la copia privada está en `~/.local/share/lux-backups/20261212/original/lux-os` y las unidades en `../units` respecto a original. El antiguo pico-rc.conf se integró en lux-voice.service.
 
+### Actualización exclusiva del panel
+
+Para una entrega web basta preparar `web` en una carpeta nueva junto a la instalación activa, con la misma ruta relativa hacia `../pi5/main.py`. Incluye `src/`, `public/`, manifiestos, configuración y README si se conservan las fuentes en la Pi. Instala con el archivo de bloqueo y compila en la Pi. Comprueba el servidor provisional en bucle local con un puerto libre. Nunca intercambies el directorio con el servidor de prueba aún abierto.
+
+Al actualizar el panel el 16 de diciembre de 2026 se detuvo únicamente `lux-web` con voz en reposo y movimiento sin señal. La instalación anterior completa se conservó en `~/.local/state/lux/backups/web-20261216-gantry/web-before`. Para volver a esa versión, tras comprobar que sigue siendo la correcta, detén solo `lux-web`, aparta la carpeta web nueva sin sobrescribir otra copia, devuelve `web-before` a `~/.local/share/lux-os/web` y arranca la unidad si antes estaba activa. Verifica desde la LAN. El resto de los servicios conserva sus rutas.
+
 ### Comprobación
 
 ```sh

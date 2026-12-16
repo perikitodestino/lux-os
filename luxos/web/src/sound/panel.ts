@@ -23,11 +23,11 @@ function show(id: string, value: string) {
 function draw() {
   const { width, height } = canvas;
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#23323c";
+  ctx.fillStyle = "#303030";
   for (let y = height / 4; y < height; y += height / 4) ctx.fillRect(0, y, width, 1);
   samples.forEach((value, index) => {
     const h = Math.max(2, value / 65535 * height);
-    ctx.fillStyle = value >= slider.valueAsNumber ? "#73ebce" : "#597e90";
+    ctx.fillStyle = value >= slider.valueAsNumber ? "#2ddb91" : "#737373";
     ctx.fillRect(width - (samples.length - index) * 9, height - h, 7, h);
   });
   ctx.fillStyle = "#ffd48a";
@@ -60,7 +60,7 @@ function report(state: State) {
   show("hits", String(state.hits));
   show("pairs", String(state.pairs));
   show("mode", !state.available ? "Govee sin configurar" : state.enabled
-    ? "Control por palmadas activo" : "Modo de prueba · luz sin cambios");
+    ? state.live ? "Control por palmadas activo" : "Control activado · Sin señal del sensor" : "Modo de prueba · luz sin cambios");
   if (lastPair !== undefined && state.lastPair && lastPair !== state.lastPair) {
     flashUntil = performance.now() + 1300;
   }
@@ -104,7 +104,7 @@ reset.addEventListener("click", () => { void change({ reset: true }); });
 async function readState() {
   const version = generation;
   try {
-    if (pending) return;
+    if (pending || document.hidden) return;
     const response = await fetch("/api/sensors/claps", { signal: AbortSignal.timeout(2000) });
     if (!response.ok) throw new Error();
     const state: State = await response.json();
@@ -127,12 +127,13 @@ async function readState() {
     show("feedback", "Sin datos del detector");
     slider.disabled = enabled.disabled = reset.disabled = true;
   } finally {
-    setTimeout(readState, 160);
+    setTimeout(readState, document.hidden || sensorStatus.dataset.live !== "true" ? 800 : 160);
   }
 }
 
 async function refresh() {
   try {
+    if (document.hidden) return;
     const response = await fetch("/api/sensors/sound", { signal: AbortSignal.timeout(1500) });
     if (!response.ok) throw new Error();
     const reading = await response.json();
@@ -153,10 +154,14 @@ async function refresh() {
       show("digital", "—");
     }
   } catch {
+    samples.length = 0;
+    draw();
+    show("range", "—");
+    show("digital", "—");
     show("status", "Sin conexión");
     sensorStatus.dataset.live = "false";
   } finally {
-    setTimeout(refresh, 40);
+    setTimeout(refresh, document.hidden || sensorStatus.dataset.live !== "true" ? 600 : 40);
   }
 }
 void readState();

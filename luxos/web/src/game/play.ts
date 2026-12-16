@@ -11,6 +11,7 @@ const restart = document.querySelector<HTMLButtonElement>("#restart")!;
 const sensor = document.getElementById("sensor")!;
 const level = document.getElementById("level")!;
 const taps = document.getElementById("taps")!;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const storageKey = "lux.chispa.best";
 
 let flight = new Flight();
@@ -50,12 +51,14 @@ function frame(now: number) {
     remainder -= STEP;
   }
   if (phase !== flight.phase || points !== flight.score) updateHud();
-  if (phase !== "over" && phase !== "paused") render(flight, now / 1000);
+  if (phase !== "over" && phase !== "paused") {
+    render(flight, phase === "ready" && reduceMotion.matches ? 0 : now / 1000);
+  }
   requestAnimationFrame(frame);
 }
 
 function flap() {
-  if (document.hidden) return;
+  if (document.hidden || document.querySelector("dialog[open]")) return;
   const phase = flight.phase;
   flight.flap();
   if (phase !== flight.phase) updateHud();
@@ -76,19 +79,24 @@ canvas.addEventListener("pointerdown", (event) => {
   flap();
 });
 window.addEventListener("keydown", (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.target === restart) return;
-  if (event.code === "Space") {
+  if (event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;
+  if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea")) return;
+  if (event.code === "Space" || (event.code === "Enter" && event.target === canvas)) {
     event.preventDefault();
     if (!event.repeat) flap();
   }
   if (event.code === "KeyR" && !event.repeat) reset();
 });
-document.addEventListener("visibilitychange", () => {
+function pause() {
   lastTime = remainder = 0;
-  if (document.hidden && flight.phase === "flying") {
+  if (flight.phase === "flying") {
     flight.phase = "paused";
     updateHud();
   }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+document.addEventListener("focusin", event => {
+  if (event.target instanceof Element && event.target.closest("dialog")) pause();
 });
 
 interface Reading { taps: number; pressed: boolean }
@@ -100,7 +108,7 @@ function onReading(sample: Reading | null) {
   // A fresh subscription establishes a baseline. Never replay taps after a disconnect.
   if (sample && lastTaps !== undefined && sample.taps > lastTaps) {
     flap();
-    sensor.animate([{ color: "#fff" }, { color: "#73ebce" }], 300);
+    if (!reduceMotion.matches) sensor.animate([{ color: "#fff" }, { color: "#2ddb91" }], 300);
   }
   lastTaps = sample?.taps;
 }

@@ -1,0 +1,37 @@
+.camera-layout { grid-template-columns: minmax(0, 1.8fr) minmax(305px, 1fr); }
+.camera-view { padding: clamp(14px,1.4vw,24px); }
+.camera-source, .camera-toolbar, .camera-option-title, .gesture-count {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.camera-source { margin-bottom: 16px; }
+.camera-source select { min-width: 122px; }
+.camera-frame {
+  position: relative; aspect-ratio: 4/3; background: var(--canvas); border-radius: var(--inner);
+  display: grid; place-items: center; overflow: hidden;
+}
+.camera-frame[data-source=usb] { aspect-ratio: 16/9; }
+.camera-frame img, .camera-overlay { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: contain; }
+.camera-overlay { pointer-events: none; stroke: var(--mint); fill: none; stroke-width: 2; }
+.camera-feedback { display: grid; justify-items: center; text-align: center; gap: 13px; padding: 18px; color: var(--muted); }
+.camera-feedback svg { color: #858585; }
+.camera-toolbar { margin-top: 16px; }
+.camera-toolbar p { flex-basis: 100%; }
+.camera-option { display: grid; gap: 16px; }
+.camera-option h2 { font-size: 17px; }
+.camera-option-title h2, .gesture-count, .camera-connection { display: flex; align-items: center; gap: 10px; }
+.camera-option-title svg { color: var(--soft); }
+.camera-option .toggle { display: flex; flex-direction: row-reverse; font-size: 13px; }
+.face-status { color: var(--muted); font-size: 13px; }
+.face-status[data-detected=true] { color: var(--mint-soft); }
+.gesture-count { background: var(--inset); border-radius: var(--inner); padding: 11px 15px; }
+.gesture-count output { font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.gesture-count button { margin-left: auto; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.direction-pad {
+  display: grid; grid-template-areas: ". up ." "left down right"; gap: 6px; justify-content: center;
+}
+.direction-pad button { display: grid; place-items: center; background: var(--hover); border-radius: 12px; width: 46px; height: 42px; }
+@media (max-width: 840px) {
+  .camera-layout { grid-template-columns: minmax(0,1fr); }
+  .camera-options { grid-template-columns: repeat(auto-fit,minmax(min(275px,100%),1fr)); align-items: start; }
+  .camera-frame[data-source=usb]:has(.camera-feedback) { min-height: 210px; }
+}

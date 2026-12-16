@@ -1,5 +1,5 @@
-<section class="bmp180" aria-labelledby="bmp180-title">
-  <header>
+<section class="panel readings bmp180" aria-labelledby="bmp180-title">
+  <header class="row">
     <h2 id="bmp180-title">BMP180 y DHT11</h2>
     <div>
       <p id="bmp180-status" role="status">BMP180 · Conectando…</p>
@@ -14,7 +14,10 @@
     <div><dt>Presión local</dt><dd id="bmp180-pressure">—</dd></div>
     <div><dt>Altura relativa</dt><dd id="bmp180-height">—</dd></div>
   </dl>
-  <button type="button" id="bmp180-zero" disabled>Poner altura a cero</button>
+  <div class="panel-foot">
+    <span>El cero de altura solo se conserva en esta pestaña.</span>
+    <button class="btn" type="button" id="bmp180-zero" disabled>Poner altura a cero</button>
+  </div>
 </section>
 
 <script>
@@ -87,41 +90,16 @@
 
   async function refresh() {
     try {
+      if (document.hidden) return;
       const response = await fetch("/api/sensors/bmp180", { signal: AbortSignal.timeout(2000) });
       if (!response.ok) throw new Error("BMP180 unavailable");
       show(await response.json());
     } catch {
       show({ state: "offline" });
     } finally {
-      setTimeout(refresh, 500);
+      setTimeout(refresh, document.hidden ? 1500 : 500);
     }
   }
 
   void refresh();
 </script>
-
-<style>
-  .bmp180 {
-    max-width: 860px;
-    margin-bottom: 20px;
-    padding: clamp(18px, 3vw, 32px);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: #141d25;
-  }
-  header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
-  h2 { margin: 0; font-size: 1.8rem; }
-  p { color: var(--muted); margin: 0; text-align: right; }
-  p[data-live="true"] { color: var(--accent); }
-  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
-  dl div { border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-  dt { color: var(--muted); }
-  dd { margin: 4px 0 0; font-size: clamp(1.05rem, 3vw, 1.6rem); font-variant-numeric: tabular-nums; }
-  button { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; color: inherit; background: transparent; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: default; }
-  @media (max-width: 580px) {
-    header { flex-wrap: wrap; }
-    p { text-align: left; }
-    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-</style>

@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-type Sample = { link: string; report?: string; age?: number; buttons?: string[]; wheels?: number[]; mode?: string };
+import { driveState, stopped, type Sample } from "../lib/drive";
+
 const offline = { link: "offline" };
-const stopped = [0, 0, 0, 0];
-const neutral = [128, 128, 128, 128, 8, 0];
-const labels: Record<string, string> = {
-  offline: "Pico sin señal USB", searching: "Buscando GameSir", scanning: "Buscando GameSir",
-  "scan-stop": "Buscando GameSir", connecting: "Conectando por Bluetooth",
-  connected: "GameSir conectado",
-};
 const motion: Record<string, string> = {
   idle: "Parado", brake: "Frenando", forward: "Avance", reverse: "Marcha atrás",
   turn: "Giro en marcha", rotate: "Rotación en parado", "await-neutral": "Centra el stick izquierdo",
@@ -21,10 +15,7 @@ export default function DrivePanel() {
   const track = useRef<HTMLDivElement>(null);
   const wheels = useRef(stopped);
   const position = useRef({ x: 0, y: 0, angle: 0 });
-  const commands = sample.wheels ?? stopped;
-  const bytes = sample.link === "connected" && sample.report
-    ? (sample.report.match(/../g) ?? []).map((value) => parseInt(value, 16)) : neutral;
-  const active = sample.link === "connected" ? sample.buttons ?? [] : [];
+  const { fresh, connected, commands, bytes, active, label } = driveState(sample);
 
   useEffect(() => { wheels.current = commands; }, [commands]);
 
@@ -33,22 +24,40 @@ export default function DrivePanel() {
     let timer: ReturnType<typeof setTimeout>;
     let controller: AbortController;
     async function read() {
-      controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 650);
+      if (document.hidden) return;
+      let delay = 800;
+      const request = controller = new AbortController();
+      const timeout = setTimeout(() => request.abort(), 650);
       try {
-        const response = await fetch("/api/drive", { signal: controller.signal });
+        const response = await fetch("/api/drive", { signal: request.signal, cache: "no-store" });
         if (!response.ok) throw new Error("Drive unavailable");
         const data = await response.json() as Sample;
-        if (running) setSample(data);
+        delay = data.link === "offline" ? 800 : 55;
+        if (running && controller === request && !document.hidden) setSample(data);
       } catch {
-        if (running) setSample(offline);
+        if (running && controller === request) setSample(offline);
       } finally {
         clearTimeout(timeout);
-        if (running) timer = setTimeout(read, 55);
+        if (running && controller === request && !document.hidden) timer = setTimeout(read, delay);
+      }
+    }
+    function visible() {
+      controller?.abort();
+      clearTimeout(timer);
+      if (document.hidden) {
+        setSample(offline);
+      } else {
+        void read();
       }
     }
     void read();
-    return () => { running = false; clearTimeout(timer); controller?.abort(); };
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      running = false;
+      clearTimeout(timer);
+      controller?.abort();
+      document.removeEventListener("visibilitychange", visible);
+    };
   }, []);
 
   useEffect(() => {
@@ -57,7 +66,9 @@ export default function DrivePanel() {
     function draw(now: number) {
       const dt = Math.min(0.05, (now - previous) / 1000);
       previous = now;
-      const [left, right] = wheels.current;
+      const [frontLeft, frontRight, rearLeft, rearRight] = wheels.current;
+      const left = (frontLeft + rearLeft) / 2;
+      const right = (frontRight + rearRight) / 2;
       const pose = position.current;
       pose.angle += (left - right) * 0.018 * dt;
       const speed = (left + right) * 0.45;
@@ -72,33 +83,40 @@ export default function DrivePanel() {
   }, []);
 
   const stick = (index: number, label: string) => <div>
-    <div className="stick" aria-label={label}><i style={{
-      transform: "translate(" + (bytes[index] - 128) / 5 + "px," + (bytes[index + 1] - 128) / 5 + "px)",
+    <div className="stick" aria-hidden="true"><i style={{
+      transform: "translate(" + ((bytes?.[index] ?? 128) - 128) / 5 + "px," + ((bytes?.[index + 1] ?? 128) - 128) / 5 + "px)",
     }} /></div>
-    <small>{label} · {bytes[index]}, {bytes[index + 1]}</small>
+    <small>{label}<b>{bytes ? bytes[index] + ", " + bytes[index + 1] : "—"}</b></small>
   </div>;
 
-  return <section className="drive-panel">
-    <h1>Movimiento</h1>
-    <p className="drive-status" data-connected={sample.link === "connected"}>{labels[sample.link] ?? sample.link}</p>
-    <div className="drive-grid">
-      <section className="drive-card">
-        <h2>Mando</h2>
+  return <div className="drive-grid">
+      <section className="panel gamepad">
+        <div className="panel-head"><h2 className="eyebrow">GameSir G7 Pro</h2>
+          <p className="chip" role="status" data-ok={connected}>
+            <i className="dot" data-ok={connected} />{label}
+          </p>
+        </div>
         <div className="pad-body">
           {stick(0, "Izquierdo")}
-          <div className="pad-face" aria-label="Botones A, B, X e Y">
+          <div className="pad-face" role="group" aria-label="Botones A, B, X e Y">
             {buttons.map((name, i) => <span key={name}
               style={{gridColumn:[2,1,3,2][i],gridRow:[1,2,2,3][i]}}
               data-down={active.includes(name)}>{name}</span>)}
           </div>
           {stick(2, "Derecho")}
         </div>
-        <p>{active.length ? "Pulsado · " + active.join(" · ") : "Sin pulsaciones"}</p>
+        <div className="drive-info">
+          <div className="row"><span>Botones</span><strong>{active.length ? active.join(" · ") : connected ? "Sin pulsaciones" : "—"}</strong></div>
+          <div className="row"><span>Control</span><strong>{!connected ? "Sin mando" : sample.armed ? "Habilitado" : "Esperando punto neutro"}</strong></div>
+        </div>
+        <div className="panel-foot"><span>Stick izquierdo para mover · B para frenar</span></div>
       </section>
-      <section className="drive-card">
-        <h2>Simulación de tracción</h2>
-        <div className="drive-track" ref={track} aria-label="Vista superior del coche virtual">
-          <div className="drive-car" ref={car}>▲
+      <section className="panel traction">
+        <div className="panel-head"><h2 className="eyebrow">Simulación de tracción</h2>
+          <span className="chip">{fresh ? motion[sample.mode ?? "idle"] ?? "Parado" : "Sin datos"}</span>
+        </div>
+        <div className="drive-track" ref={track} role="img" aria-label="Vista superior del robot virtual">
+          <div className="drive-car" ref={car}><img width={22} height={22} alt="" src="/lux.svg" />
             {commands.map((value, i) => <i key={i} className="drive-wheel" style={{
               left: i % 2 === 0 ? "-.48rem" : undefined, right: i % 2 === 1 ? "-.48rem" : undefined,
               top: i < 2 ? ".2rem" : undefined, bottom: i >= 2 ? ".2rem" : undefined,
@@ -109,13 +127,18 @@ export default function DrivePanel() {
           </div>
         </div>
         <div className="drive-readings">
-          {commands.map((value, i) => <span key={i}>{["Del. izq.", "Del. der.", "Tras. izq.", "Tras. der."][i]} {value}%</span>)}
+          {commands.map((value, i) => <div key={i}>
+            <span>{["Del. izq.", "Del. der.", "Tras. izq.", "Tras. der."][i]}</span>
+            <strong>{fresh ? value + " %" : "—"}</strong>
+            <div className="wheel-power">
+              <i style={{ left: Math.min(50, 50 + value / 2) + "%", width: Math.abs(value) / 2 + "%" }} />
+            </div>
+          </div>)}
         </div>
-        <div className="drive-pose">
-          <span>{motion[sample.mode ?? "idle"] ?? "Parado"} · B para frenar</span>
-          <button type="button" onClick={() => { position.current = { x: 0, y: 0, angle: 0 }; }}>Centrar coche</button>
+        <div className="panel-foot">
+          <span>Consignas de la Pico · Sin medición de velocidad</span>
+          <button type="button" className="btn" onClick={() => { position.current = { x: 0, y: 0, angle: 0 }; }}>Centrar simulación</button>
         </div>
       </section>
-    </div>
-  </section>;
+    </div>;
 }

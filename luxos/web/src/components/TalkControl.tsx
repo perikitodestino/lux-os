@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp, Lock, Mic, Send, Square } from "lucide-react";
+import { ArrowUp, AudioLines, Lock, Mic, MicOff, Send, Settings2, Square } from "lucide-react";
 
+import { useAudio } from "../lib/observe";
+import { missingAudio } from "../lib/device";
+import type { HardwareStatus } from "../lib/status";
 import type { VoiceAction, VoiceStatus } from "../lib/conversation";
 
 const endpoint = "/api/conversation";
@@ -33,7 +36,9 @@ async function send(action: VoiceAction, client: string, keepalive = false): Pro
   return response.json();
 }
 
-export default function TalkControl() {
+export default function TalkControl({ initial }: { initial: HardwareStatus }) {
+  const hardware = useAudio(initial);
+  const blocked = missingAudio(hardware);
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const [error, setError] = useState("");
   const [livePending, setLivePending] = useState(false);
@@ -107,6 +112,7 @@ export default function TalkControl() {
     }
 
     function releasePage() {
+      if (!current.current?.owned && !classicInput.current && !liveRequested.current) return;
       clearClassic();
       liveRequested.current = false;
       void send("cancel", client.current, true).catch(() => undefined);
@@ -126,7 +132,7 @@ export default function TalkControl() {
   }, [clearClassic, command]);
 
   const live = status?.mode === "live";
-  const idle = status?.state === "idle";
+  const idle = status?.state === "idle" && !blocked;
   const canEnd = status?.owned && (status.state === "starting" || status.state === "listening");
   const capturing = status?.state === "recording" || status?.state === "listening";
 
@@ -153,19 +159,30 @@ export default function TalkControl() {
     void command(canEnd ? "finish" : "start");
   }
 
+  const unavailable = !status || status.state === "off" || status.state === "unavailable";
+  const missing = blocked && status?.state === "idle";
+  const Icon = capturing ? AudioLines : unavailable || missing ? MicOff : Mic;
   return (
-    <section className="camera-option audio-panel talk-panel" aria-label="Control de voz">
-      {status?.mode && <h2>{live ? "GPT-Live 1.1" : "Pulsación mantenida"}</h2>}
+    <section className="panel talk-panel" aria-label="Control de voz">
+      <div className="panel-head">
+        <h2 className="eyebrow">{status?.mode ? live ? "GPT-Live 1.1" : "Modo clásico" : "Control de voz"}</h2>
+        <a className="link" href="/settings/"><Settings2 size={16} />Configurar</a>
+      </div>
+      <div className="talk-body">
+      <div className="talk-symbol" data-on={capturing} data-off={unavailable || missing}>
+        <Icon size={34} aria-hidden="true" />
+      </div>
       <p className="talk-status" role="status" data-capturing={capturing}>
-        <span className="status-dot" aria-hidden="true" />
-        {locked && status?.owned && status.state === "recording"
+        {missing ? "Falta un dispositivo de audio" : locked && status?.owned && status.state === "recording"
           ? "Grabando sin mantener pulsado"
           : status ? labels[status.state] : "Conectando con Lux…"}
       </p>
       {status?.state === "off" ? (
-        <a className="back-link" href="/settings/">Activar conversación en Configuración</a>
+        <a className="btn" href="/settings/">Ir a Configuración</a>
+      ) : missing ? (
+        <a className="btn" href="/audio/">Ver micrófono y altavoces</a>
       ) : live ? (
-        <button type="button" className="camera-button talk-button" disabled={livePending || (!idle && !canEnd)}
+        <button type="button" className="btn primary talk-button" disabled={livePending || (!idle && !canEnd)}
           onClick={toggleLive}>
           {canEnd ? <Square size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
           {canEnd ? "Terminar conversación" : "Iniciar conversación"}
@@ -173,13 +190,13 @@ export default function TalkControl() {
       ) : status?.mode === "classic" && (
         locked ? (
           <div className="talk-actions">
-            <button type="button" className="camera-button talk-button"
+            <button type="button" className="btn primary talk-button"
               disabled={!status.owned || status.state !== "recording"}
               onClick={() => endClassic("finish", "locked")}>
               <Send size={18} aria-hidden="true" />
               Enviar grabación
             </button>
-            <button type="button" className="camera-button talk-button"
+            <button type="button" className="btn talk-button"
               onClick={() => endClassic("cancel", "locked")}>
               Cancelar
             </button>
@@ -187,7 +204,7 @@ export default function TalkControl() {
         ) : (
           <>
             <div className="talk-actions">
-              <button type="button" className="camera-button talk-button" aria-disabled={!idle && !status.owned}
+              <button type="button" className="btn primary talk-button hold" aria-disabled={!idle && !status.owned}
                 aria-pressed={status.owned && capturing} onPointerDown={(event) => {
                   if (event.button !== 0 || !startClassic("held")) return;
                   pointer.current = { id: event.pointerId, startY: event.clientY };
@@ -223,7 +240,7 @@ export default function TalkControl() {
                 <Mic size={18} aria-hidden="true" />
                 Mantén pulsado para hablar
               </button>
-              <button type="button" className="camera-button talk-button" disabled={!idle}
+              <button type="button" className="btn talk-button" disabled={!idle}
                 onClick={() => startClassic("locked")}>
                 <Lock size={16} aria-hidden="true" />
                 Grabar sin mantener
@@ -233,6 +250,7 @@ export default function TalkControl() {
           </>
         )
       )}
+      </div>
       {(error || status?.error) && <p className="settings-error" role="alert">{error || status?.error}</p>}
     </section>
   );

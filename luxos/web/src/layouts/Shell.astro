@@ -1,34 +1,42 @@
 ---
-import { Cpu } from "lucide-react";
+import Navigation from "../components/Navigation";
+import { route } from "../lib/catalog";
+import { getOverview } from "../server/system";
 import "../styles/global.css";
+import "../styles/shell.css";
 
 interface Props {
-  title: string;
+  title?: string;
+  subtitle?: string;
 }
 
-const { title } = Astro.props;
+const path = Astro.url.pathname;
+const { title = route(path).title, subtitle } = Astro.props;
+const initial = { ...await getOverview(), history: [] };
+Astro.response.headers.set("Cache-Control", "no-store");
 ---
-
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0d1318" />
-    <title>{title} · Lux OS</title>
+    <meta name="theme-color" content="#101010" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/lux.svg" />
+    <title>{title} · LuxOS</title>
+    <script is:inline>
+      try {
+        if (localStorage.getItem("lux.nav") === "compact") document.documentElement.dataset.compact = "true";
+      } catch {}
+    </script>
   </head>
   <body>
-    <header class="masthead">
-      <div class="wrap masthead-inner">
-        <a class="brand" href="/" aria-label="Lux OS, inicio">
-          <span class="brand-icon"><Cpu size={24} strokeWidth={1.7} aria-hidden="true" /></span>
-          <span>Lux OS</span>
-        </a>
-        <span class="masthead-label">Panel de control</span>
-      </div>
-    </header>
-    <main class="wrap main">
-      <slot />
-    </main>
+    <a class="skip" href="#content">Saltar al contenido</a>
+    <div class="workspace">
+      <Navigation initial={initial} title={title} subtitle={subtitle} path={path} client:load />
+      <main id="content" tabindex="-1">
+        <slot />
+      </main>
+    </div>
   </body>
 </html>

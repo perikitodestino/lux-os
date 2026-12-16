@@ -3,27 +3,49 @@
 **Alcance.** Panel Astro, React y TypeScript de la Pi 5.
 **Estado.** Aplicación Node independiente, desplegada en el puerto 4321.
 
-Panel local de Lux en Astro con React y TypeScript. La portada tiene seis tarjetas. En **Cámara** se puede elegir CSI o USB, descargar un JPEG del directo y activar el seguimiento facial y los gestos en USB. Consulta la preparación de [OpenCV y YuNet](../../docs/experiments/usb-face-tracking.md) y [MediaPipe](../../docs/experiments/usb-hand-gestures.md) para restaurar la detección en otra instalación.
+## Uso
+
+Abre [LuxOS en la red local](http://lux.local:4321/). El panel está en español y usa un tema oscuro. El menú es plegable y recuerda su tamaño en el navegador. Ctrl + K (⌘ K en Mac) busca también por sensor, modelo o función. Escape cierra la búsqueda. La campana muestra el estado actual de los dispositivos. Para agregar una sección o revisar una pantalla, empieza por la [guía de diseño](../../docs/design/README.md).
+
+- **Resumen** reúne actividad y accesos rápidos. La acción Hablar con Lux abre el control sin empezar a grabar. Si hay salida de sonido, el botón de volumen de la fila Audio alterna el silencio.
+- **Robot** reúne Conversación, Cámara, Audio y Movimiento. La simulación representa las [consignas de la Pico](../../docs/luxos/protocols/drive.md). Sensores integrados, Navegación y Energía quedan reservados.
+- **Laboratorio** separa [Experimentos](src/pages/experiments/index.astro) de [Juegos](src/pages/games/index.astro). Los marcadores de `/sensors/` llevan al banco. Se conservan `/sound/` y `/flight/`. El catálogo puede filtrar pruebas con lecturas recientes. Entrar al catálogo no carga programas en las placas.
+- **Sistema** reúne el diagnóstico del equipo y la configuración de voz.
+
+## Datos del resumen
+
+[El colector](src/server/system.ts) toma muestras cada dos segundos desde la primera consulta. Se conserva un máximo de 60 muestras en RAM por proceso. El reinicio de Node vacía la ventana. La CPU se calcula por diferencia entre contadores de tiempo de todos los núcleos. Cada barra corresponde a una muestra del último minuto con escala relativa al máximo de la ventana. La frecuencia se lee del primer núcleo. La temperatura proviene de la primera zona térmica de la Pi. La memoria se calcula con MemAvailable de Linux y el disco se refiere al volumen desde el que se ejecuta la web.
+
+El mapa de red suma los bytes recibidos y transmitidos por segundo en las interfaces distintas de la de bucle local. Incluye el propio tráfico del panel. Se lee de arriba abajo por columnas, de izquierda a derecha. La intensidad es relativa al pico de los dos últimos minutos. Las celdas discontinuas indican que falta una muestra. Para inspeccionar valores, usa el puntero o las flechas con el gráfico enfocado.
+
+La portada pide `/api/overview` cada dos segundos. Las demás vistas consultan una versión sin historial cada cinco segundos. El colector consulta en bloque el estado de cuatro servicios de usuario con una caché de tres segundos. Los indicadores de presencia USB no verifican modelos ni autorizan operaciones de firmware.
+
+## Vídeo, audio y conversación
+
+En **Cámara** se puede elegir CSI o USB, descargar un JPEG del directo y activar el seguimiento facial y los gestos en USB. Consulta la preparación de [OpenCV y YuNet](../../docs/experiments/usb-face-tracking.md) y [MediaPipe](../../docs/experiments/usb-hand-gestures.md) para restaurar la detección en otra instalación.
 
 La vista inicia la cámara a demanda, comparte una captura por fuente entre las pestañas abiertas y libera el sensor al cerrar la última vista. El vídeo se sirve como MJPEG a 15 FPS. CSI usa `rpicam-vid` a 640 × 480 y USB usa FFmpeg a 1280 × 720. La descarga de fotos se guarda en el navegador.
 
-La portada consulta `/api/status` cada tres segundos. Cuando la Pi enumera la cámara CSI, el panel comprueba que entregue un fotograma antes de habilitar la tarjeta. La comprobación reutiliza el directo si ya está abierto y, en reposo, conserva el resultado durante quince segundos. El estado de la Pico indica si aparece por USB y el de conversación si su servicio está activo. El audio distingue los puertos de captura y reproducción de la tarjeta ALSA `Device` (configurable con `LUX_AUDIO_CARD`). El estado de los jacks solo se puede mostrar cuando PipeWire lo conoce. El adaptador Unitek de Lux expone la entrada y la salida, pero informa disponibilidad desconocida en ambos jacks.
+La portada consulta `/api/status` cada tres segundos. Cuando la Pi enumera la cámara CSI, el panel comprueba que entregue un fotograma antes de marcarla como detectada. Si solo se detecta USB y el enlace no especifica una fuente, se selecciona USB. Las consultas de audio omiten esta comprobación de vídeo. La comprobación reutiliza el directo si ya está abierto y, en reposo, conserva el resultado durante quince segundos. El estado de la Pico indica si aparece por USB y el de conversación si su servicio está activo. El audio distingue los puertos de captura y reproducción de la tarjeta ALSA `Device` (configurable con `LUX_AUDIO_CARD`). El estado de los jacks solo se puede mostrar cuando PipeWire lo conoce. El adaptador Unitek de Lux expone la entrada y la salida, pero informa disponibilidad desconocida en ambos jacks.
 
 La sección Audio ajusta el volumen de salida (0–100 %) y el silencio de esa misma tarjeta a través de PipeWire. El ajuste se aplica a lo que salga por sus altavoces. El panel refleja también los cambios hechos por otro control, como el [encoder del banco de pruebas](../../docs/experiments/rotary-audio.md).
 
 En Configuración, **Conversación** controla `lux-voice.service` y **Modo de voz** elige pulsación mantenida o GPT-Live 1.1. Los dos ajustes quedan guardados por separado en la Pi.
 
-La tarjeta **Conversación** abre el pulsador web de ambos modos. El audio entra y sale por la Pi. Para activar esta función en una instalación existente, copia también la unidad actualizada `deploy/pi5/lux-voice.service` y recarga systemd. La unidad crea el directorio privado del socket que usa el panel.
+La sección **Conversación** abre el pulsador web de ambos modos. El audio entra y sale por la Pi. Para activar esta función en una instalación existente, copia también la unidad actualizada `deploy/pi5/lux-voice.service` y recarga systemd. La unidad crea el directorio privado del socket que usa el panel.
 
-Desde esta carpeta:
+## Desarrollo y despliegue
+
+Para trabajar desde esta carpeta ejecuta los siguientes comandos.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
+node --test ../../tests/web/dashboard.test.mjs
 pnpm dev
 ```
 
-Para desplegar en la Pi, ejecuta `pnpm build` desde esta carpeta y activa la unidad de usuario desde la raíz del repositorio de Lux:
+Para desplegar desde el repositorio sigue la [guía de servicios](../../docs/installation/services.md). Compila con `pnpm build` y mantén el directorio web junto a `pi5/`. Para una primera instalación la unidad de usuario se activa desde la raíz del repositorio de Lux.
 
 ```sh
 install -D -m 644 deploy/web/lux-web.service ~/.config/systemd/user/lux-web.service

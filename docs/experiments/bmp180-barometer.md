@@ -12,7 +12,7 @@
 
 La Pico 2 W respondió por USB como RP2350. En I²C0 a 100 kHz apareció la dirección 0x77 y el registro 0xD0 devolvió 0x55. El [lector MicroPython](../../experiments/pico2w/sensors/bmp180/read_sensor.py) usa los coeficientes del sensor y sobremuestreo 3. La primera trama real entregó 24,1 °C y 1025,27 hPa. Se comprobó el cálculo con el vector de referencia de Bosch (15,0 °C y 699,64 hPa). [Ficha técnica BMP180](https://www.mouser.com/datasheet/2/783/BST-BMP180-DS000-1509579.pdf).
 
-El [lector de la Pi](../../experiments/pico2w/sensors/bmp180/run_on_pi.py) carga el programa en RAM y actualiza cada medio segundo una muestra consultada por **Sensores → BMP180**. Se validó en el navegador la lectura real y que **Poner altura a cero** fija la presión de referencia en esa pestaña. La fórmula da una altura relativa aproximada. Falta comparar el desplazamiento estimado con una diferencia física conocida. El ensayo transmite la última muestra y no guarda un histórico.
+El [lector de la Pi](../../experiments/pico2w/sensors/bmp180/run_on_pi.py) carga el programa en RAM y actualiza cada medio segundo una muestra consultada por **Experimentos → Clima**. Se validó en el navegador la lectura real y que **Poner altura a cero** fija la presión de referencia en esa pestaña. La fórmula da una altura relativa aproximada. Falta comparar el desplazamiento estimado con una diferencia física conocida. El ensayo transmite la última muestra y no guarda un histórico.
 
 ## Comparación con DHT11
 

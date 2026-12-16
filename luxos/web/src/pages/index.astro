@@ -2,11 +2,11 @@
 import Shell from "../layouts/Shell.astro";
 import Dashboard from "../components/Dashboard";
 import { getStatus } from "../server/status";
+import { getOverview } from "../server/system";
+import "../styles/overview.css";
 
-Astro.response.headers.set("Cache-Control", "no-store");
-const status = await getStatus();
+const [initial, initialStatus] = await Promise.all([getOverview(), getStatus()]);
 ---
-
-<Shell title="Inicio">
-  <Dashboard initialStatus={status} client:load />
+<Shell>
+  <Dashboard initial={initial} initialStatus={initialStatus} client:load />
 </Shell>

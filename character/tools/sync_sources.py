@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from snapshot_pi import WEB_SOURCES
+
 
 ROOT = Path(__file__).resolve().parents[2]
 MIRROR = ROOT / "character" / "source"
@@ -14,13 +16,7 @@ SCOPES = (
     "luxos/pi5/modules/playback/audio.py",
     "luxos/pi5/main.py",
     "luxos/pi5/config.example.toml",
-    "luxos/web/src/components/ConversationControl.tsx",
-    "luxos/web/src/lib/conversation.ts",
-    "luxos/web/src/pages/conversation.astro",
-    "luxos/web/src/pages/settings.astro",
-    "luxos/web/src/pages/api/conversation.ts",
-    "luxos/web/src/pages/api/settings/conversation.ts",
-    "luxos/web/src/server/conversation.ts",
+    *(f"luxos/web/{name}" for name in WEB_SOURCES),
     "deploy/pi5/install-dependencies.sh",
     "deploy/pi5/lux-voice.service",
     "deploy/pi5/piper-requirements.txt",

@@ -14,6 +14,8 @@ python3 tools/check_docs.py
 
 En Windows usa `python tools/check_docs.py` y, para las pruebas de cálculo, `$env:PYTHONPATH='luxos/pico'` seguido de `python -m unittest discover -s tests/pico` en esa sesión. No importes el bucle principal de MicroPython en el host. Las pruebas Python para Linux incluyen casos de systemd y voz con dobles de prueba.
 
+Para las pruebas del panel, con las dependencias de `luxos/web` ya instaladas, ejecuta `node --test tests/web/dashboard.test.mjs` en la raíz y sigue la [revisión de interfaz](../design/quality-checklist.md).
+
 El validador documental comprueba cabeceras, enlaces relativos de archivos versionados y cobertura de índices. Revisa manualmente el significado y las anclas, y comprueba que las rutas de instalación se corresponden con las unidades. Git detecta espacios y conflictos con `git diff --check`.
 
 Si el cambio toca conversación, comprueba también el [espejo de fuentes](../../character/README.md) con `python character/tools/sync_sources.py --check`. Esta comprobación compara los dos árboles por contenido.

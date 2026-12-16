@@ -1,0 +1,22 @@
+# Revisión de una entrega de interfaz
+
+**Alcance.** Verificación visual, funcional y de accesibilidad del panel, con separación entre simulación, servicios y hardware.
+**Estado.** Procedimiento y evidencia del rediseño del 16 de diciembre de 2026.
+
+## Antes de publicar
+
+1. Confirmar qué URLs y tareas se conservan. Buscar entradas antiguas en las guías, el catálogo y el menú. Revisar la sección activa y el acceso de regreso.
+2. En `luxos/web` ejecutar `pnpm install --frozen-lockfile`, `pnpm check` y `pnpm build`. En la raíz ejecutar `node --test tests/web/dashboard.test.mjs`, `python tools/check_docs.py` y `git diff --check`. Si interviene la voz, comprobar el [espejo del personaje](../../character/README.md).
+3. Revisar escritorio amplio, portátil de 1366 × 768, tableta y móvil hasta 320 px. Probar con y sin periféricos, con nombres largos y con reducción de movimiento. Comparar jerarquía y alineaciones con la [referencia](design-system.md).
+4. Recorrer con teclado el menú, búsqueda, diálogos, gráficos y formularios. Comprobar cierre, foco de regreso, color, zoom, lectura de estados y zonas táctiles. Una herramienta automática solo cubre parte de estos casos.
+5. Con respuestas simuladas comprobar el flujo normal y un fallo por tarea. Prestar atención al arrastre de volumen, silencio rápido, bloqueo de voz, activación de Live, USB frente a CSI, caída de telemetría, referencia de altura y control del juego sin sensor.
+6. Preparar una versión aparte en la Pi y cotejar el servicio, el archivo instalado y los estados de entrada. Sustituir solo la web con la voz en reposo y sin maniobra activa. Conservar la versión previa y el procedimiento de [retorno](../installation/services.md). Comprobar desde la LAN después del cambio.
+
+## Evidencia del 16 de diciembre
+
+- Windows y Raspberry Pi 5. Comprobación de Astro y compilación para Node. Las nueve pruebas de [dashboard.test.mjs](../../tests/web/dashboard.test.mjs) cubren cálculos, muestras ausentes, rutas, búsqueda, señal de mando y distinción entre puerto y jack.
+- Navegador con API simulada en Windows. Se probaron el envío clásico, bloqueo, cancelación, Live, apagado, control de sonido durante el arrastre, silencio rápido, cuatro órdenes independientes, A y B, pérdida de telemetría, eventos de gestos, reinicio de contador, cambio a CSI, lecturas de banco, umbral y cambio del control de palmadas. Se comprobó recuperación de conexión y retorno del foco.
+- El juego se inició desde el navegador y alcanzó un punto con Espacio. Se comprobó pausa al buscar y reinicio. El sensor táctil conserva su [validación física anterior](../experiments/touch-flight.md).
+- La Pi permitía comprobar la CPU, temperatura, RAM, disco, red, servicios y el caso de periféricos ausentes. No se repitieron ensayos físicos de micrófono, altavoces, cámara, mando, sensores, luz o ruedas. El estado de la instalación se mantiene en [estado actual](../project/current-state.md).
+- La compilación de la Pi se recorrió en Playwright en 13 vistas y 10 tamaños de ventana entre 320 y 1440 px. La revisión de axe-core 4.14.1 con reglas WCAG 2.0 y 2.1 A/AA y buenas prácticas no devolvió infracciones automáticas a 1366 y 390 px en los estados examinados. No equivale a certificar accesibilidad.
+- Tras activar el puerto 4321 se comprobó en la LAN que las 13 vistas respondían, el resumen se actualizaba sin recarga y la búsqueda por DHT11 devolvía Clima. Los PID del núcleo, voz y lector de movimiento y los hashes de la configuración y preferencias de voz se mantuvieron. La [captura de referencia](references/overview.webp) corresponde al servidor de prueba de esa misma compilación en la Pi.

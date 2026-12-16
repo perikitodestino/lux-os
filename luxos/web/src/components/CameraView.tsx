@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Camera, ScanFace } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Camera, CameraOff, ScanFace, Move } from "lucide-react";
 import { cameraSource, type CameraSource } from "../lib/camera";
 import HandGestures from "./HandGestures";
 
@@ -12,9 +12,9 @@ const directions = [
 
 type Face = { box: [number, number, number, number] };
 
-export default function CameraView({ initialSource }: { initialSource: CameraSource }) {
+export default function CameraView({ initialSource, available }: { initialSource: CameraSource; available: boolean }) {
   const [source, setSource] = useState(initialSource);
-  const [connection, setConnection] = useState<"opening" | "live" | "error">("opening");
+  const [connection, setConnection] = useState<"opening" | "live" | "error">(available ? "opening" : "error");
   const [attempt, setAttempt] = useState(0);
   const [takingPhoto, setTakingPhoto] = useState(false);
   const [photoError, setPhotoError] = useState("");
@@ -79,13 +79,13 @@ export default function CameraView({ initialSource }: { initialSource: CameraSou
   }
 
   return (
-    <div className="camera-layout">
-      <section className="camera-view" aria-label="Vídeo en directo">
+    <div className="split camera-layout">
+      <section className="panel camera-view" aria-label="Vídeo en directo">
         <div className="camera-source">
-          <label htmlFor="camera-source">Cámara</label>
+          <label className="eyebrow" htmlFor="camera-source">Fuente de vídeo</label>
           <select
             id="camera-source"
-            className="camera-button"
+            disabled={takingPhoto}
             value={source}
             onChange={(event) => {
               const next = cameraSource(event.target.value);
@@ -104,9 +104,9 @@ export default function CameraView({ initialSource }: { initialSource: CameraSou
         <div className="camera-frame" data-source={source}>
           {connection === "error" ? (
             <div className="camera-feedback">
-              <Camera size={35} aria-hidden="true" />
-              <p>No se pudo abrir la cámara.</p>
-              <button type="button" className="camera-button" onClick={reconnect}>Reintentar</button>
+              <CameraOff size={32} aria-hidden="true" />
+              <p>No se pudo abrir la cámara {source.toUpperCase()}.</p>
+              <button type="button" className="btn" onClick={reconnect}>Reintentar</button>
             </div>
           ) : (
             <img
@@ -136,23 +136,38 @@ export default function CameraView({ initialSource }: { initialSource: CameraSou
           )}
         </div>
         <div className="camera-toolbar">
-          <span className={`camera-connection ${connection}`} role="status">
-            <span className="status-dot" />
+          <span className="chip camera-connection" data-ok={connection === "live"} role="status">
+            <i className="dot" data-ok={connection === "live"} />
             {connection === "opening" ? "Conectando…" : connection === "live" ? "En directo" : "Sin señal"}
           </span>
-          <button type="button" className="camera-button photo-button" disabled={takingPhoto || connection === "error"} onClick={takePhoto}>
+          <button type="button" className="btn primary" disabled={takingPhoto || connection !== "live"} onClick={takePhoto}>
             <Camera size={19} aria-hidden="true" />
             {takingPhoto ? "Haciendo foto…" : "Hacer foto"}
           </button>
-          {photoError && <p className="camera-warning" role="alert">{photoError}</p>}
+          {photoError && <p className="error" role="alert">{photoError}</p>}
         </div>
       </section>
 
-      <aside className="camera-options" aria-label="Opciones de cámara">
-        <section className="camera-option">
+      <aside className="stack camera-options" aria-label="Opciones de cámara">
+        <section className="panel camera-option">
+          <div className="camera-option-title"><h2><ScanFace size={18} />Seguimiento facial</h2></div>
+          <label className="toggle">
+            <input type="checkbox" role="switch" disabled={source !== "usb" || (connection !== "live" && !tracking)}
+              checked={tracking} onChange={(event) => changeTracking(event.target.checked)} />
+            Activar seguimiento
+          </label>
+          <p className="face-status" role="status">
+            {source !== "usb" ? "Disponible con la cámara USB" : !tracking ? "Desactivado" : connection !== "live" ? "Sin vídeo USB" : {
+              opening: "Iniciando seguimiento…", searching: "Buscando cara",
+              found: "Siguiendo cara", error: "Seguimiento sin señal",
+            }[trackingState]}
+          </p>
+        </section>
+        <HandGestures key={source} usb={source === "usb"} live={connection === "live"} />
+        <section className="panel camera-option">
           <div className="camera-option-title">
-            <h2>Movimiento</h2>
-            <span className="camera-off">Desactivado</span>
+            <h2><Move size={18} />Movimiento</h2>
+            <span className="chip">En desarrollo</span>
           </div>
           <div className="direction-pad" aria-label="Dirección">
             {directions.map(({ name, icon: Icon, area }) => (
@@ -162,30 +177,6 @@ export default function CameraView({ initialSource }: { initialSource: CameraSou
             ))}
           </div>
         </section>
-        <section className="camera-option face-option">
-          <ScanFace size={23} aria-hidden="true" />
-          <div>
-            <h2>Seguimiento facial</h2>
-            <label>
-              <input
-                type="checkbox"
-                disabled={source !== "usb" || (connection !== "live" && !tracking)}
-                checked={tracking}
-                onChange={(event) => changeTracking(event.target.checked)}
-              />
-              Activar seguimiento
-            </label>
-            <p className="face-status" role="status">
-              {source !== "usb" ? "Disponible con la cámara USB" : !tracking ? "Desactivado" : {
-                opening: "Iniciando seguimiento…",
-                searching: "Buscando cara",
-                found: "Siguiendo cara",
-                error: "Seguimiento sin señal",
-              }[trackingState]}
-            </p>
-          </div>
-        </section>
-        <HandGestures key={source} usb={source === "usb"} live={connection === "live"} />
       </aside>
     </div>
   );

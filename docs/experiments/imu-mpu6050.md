@@ -11,7 +11,7 @@ Con la Pico sin USB, conecta VCC a 3V3(OUT) (pin físico 36), GND a GND (8), SDA
 
 El lector histórico usaba una unidad transitoria lux-imu con RuntimeDirectory=lux-imu. Una repetición requiere adaptar los scripts al [banco RP2350](../../experiments/pico2w/README.md) sin parar la voz ni el lector de movimiento.
 
-Abre **Sensores → IMU** en el panel. El [programa de la Pico](../../archive/experiments/imu/read_imu.py) muestrea unas diez veces por segundo. El [lector USB](../../archive/experiments/imu/run_on_pi.py) convierte los valores a g y °/s. El panel solicita la última lectura cada 200 ms y borra los valores cuando dejan de llegar. En reposo, la magnitud de la aceleración debe rondar 1 g y la rotación debe estar cerca de 0 °/s. Al girar la placa cambian los ejes de aceleración y aparece velocidad angular durante el giro.
+Abre **Experimentos → Orientación** en el panel. El [programa de la Pico](../../archive/experiments/imu/read_imu.py) muestrea unas diez veces por segundo. El [lector USB](../../archive/experiments/imu/run_on_pi.py) convierte los valores a g y °/s. El panel solicita la última lectura cada 200 ms en directo y borra los valores cuando dejan de llegar. En reposo, la magnitud de la aceleración debe rondar 1 g y la rotación debe estar cerca de 0 °/s. Al girar la placa cambian los ejes de aceleración y aparece velocidad angular durante el giro.
 
 Para terminar usa `systemctl --user stop lux-imu`. El lector intenta reiniciar el programa habitual de la Pico al cerrar. Puedes consultar el registro con `journalctl --user -u lux-imu`.
 

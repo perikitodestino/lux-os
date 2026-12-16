@@ -1,0 +1,38 @@
+.bench .panel-head { flex-wrap: wrap; }
+.segments { display: flex; padding: 4px; background: var(--canvas); border: 1px solid var(--border); border-radius: 30px; }
+.segments button { padding: 8px 14px; border-radius: 23px; color: var(--muted); font-size: 13px; }
+.segments button:hover { color: var(--text); }
+.segments button[aria-pressed=true] { color: var(--text); background: var(--hover); }
+.bench-entry, .lab-crosslink { display: grid; align-items: center; gap: 20px; }
+.bench-entry { padding: clamp(17px,2.4vw,36px) 12px; grid-template-columns: auto 1fr auto auto; border-top: 1px solid var(--border); }
+.bench-entry:last-child { padding-bottom: 12px; }
+.bench-entry .tile-icon { width: 44px; height: 44px; border-radius: 13px; }
+.bench-copy h3 { font-size: 17px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
+.bench-copy h3 span { color: var(--muted); }
+.bench-copy p, .lab-crosslink p { color: var(--muted); margin-top: 5px; }
+.bench-entry > svg, .lab-crosslink > svg { color: var(--muted); }
+.bench-entry:hover h3, .bench-entry:hover .tile-icon, .lab-crosslink:hover h3 { color: var(--mint-soft); }
+.lab-crosslink { grid-template-columns: auto 1fr auto; }
+.lab-crosslink:hover { border-color: var(--edge); }
+.no-signals { padding: 50px 20px; text-align: center; }
+.no-signals h3 { margin-bottom: 16px; }
+.game-shelf { display: grid; gap: 18px; }
+.featured-game { display: block; overflow: hidden; border-radius: var(--inner); background: var(--inset); }
+.featured-game:hover .btn { background: #64e7ae; }
+.featured-game canvas { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; }
+.game-copy { padding: 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+.game-copy > div { flex: 1 1 245px; }
+.game-copy h3 { font-size: 22px; letter-spacing: -.025em; margin-block: 4px 8px; }
+.game-copy p { color: var(--muted); }
+.future-game { padding: 26px; display: grid; justify-items: start; gap: 13px; }
+.future-game svg { color: var(--muted); }
+.future-game h3 { font-size: 17px; }
+@media (max-width: 700px) {
+  .bench-entry { grid-template-columns: auto 1fr auto; gap: 14px; padding: 23px 0; align-items: start; }
+  .bench-entry .chip { grid-column: 2; justify-self: start; }
+  .bench-entry > svg { grid-area: 1 / 3; margin-top: 5px; }
+  .bench-copy h3 span { width: 100%; }
+  .bench-copy p, .lab-crosslink p { font-size: 13px; }
+  .segments button { min-height: 38px; }
+  .game-copy { padding: 16px; }
+}

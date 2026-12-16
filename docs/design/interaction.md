@@ -1,0 +1,35 @@
+# Interacción, estados y accesibilidad
+
+**Alcance.** Significado de las señales, foco, teclado, recuperación, animación y operaciones físicas del panel.
+**Estado.** Contrato de interacción desde el 16 de diciembre de 2026.
+
+## Qué puede afirmar la interfaz
+
+| Evidencia | Interpretación y comportamiento |
+| --- | --- |
+| La API de resumen responde | El panel está en línea. Las cuatro unidades y los periféricos tienen estados independientes. |
+| Se pierde la consulta | Retirar indicadores de éxito afectados, mostrar la pérdida de conexión y reintentar sin recargar la página. |
+| Dispositivo ausente | Mantener acceso a la vista que permite diagnosticarlo. Inhabilitar acciones sin respaldo, como fotografiar sin vídeo. |
+| Puerto de sonido detectado y jack desconocido | Mostrar «Puerto disponible». El adaptador puede carecer de detección de inserción. Conservar los controles compatibles. |
+| Voz activa y sin tarjeta de sonido | Mostrar el servicio activo y explicar qué falta al abrir Conversación. No iniciar un turno desde la portada. |
+| Dispositivo MicroPython por USB | Mostrar la presencia de USB. El estado del GameSir se deduce de la telemetría de movimiento. Para identificar una placa rigen las instrucciones de AGENTS.md. |
+| Orden de rueda igual a cero | Es un valor legítimo con telemetría reciente. Cuando caduca, usar raya y retirar la animación de avance. |
+| Función de futuro | Candado, nombre y control inerte. Fuera de la búsqueda hasta tener un destino real. |
+
+Distingue siempre la orden, la aceptación por la Pi y el resultado físico observado. Una respuesta HTTP satisfactoria puede probar el cambio de preferencia. Para verificar sonido, tracción o reconocimiento se requiere el montaje correspondiente.
+
+## Entrada y salida
+
+- Conservar enlaces reales, un título principal por vista y foco visible. El primer enlace de teclado permite saltar al contenido. Los rótulos del estado deben entenderse sin color ni puntero.
+- Ctrl + K o ⌘ K abre la búsqueda. Se admiten varias palabras, mayúsculas y consultas sin tilde. Las flechas eligen, Intro abre y Escape cierra incluso con texto escrito. El foco vuelve al control de origen. El menú móvil utiliza un diálogo nativo.
+- En la portada, las flechas, Inicio y Fin permiten recorrer los gráficos. El valor accesible debe incluir la hora, unidad o ausencia de muestra. Evitar anunciar cada fotograma o cada muestra a los lectores de pantalla.
+- En el modo clásico, una pulsación inicia captura, soltar envía y deslizar hacia arriba bloquea. También existe **Grabar sin mantener** con envío y cancelación. Conservar la renovación y propiedad del turno. En Live comprobar inicio y final. Ver [guía de voz](../luxos/conversation-usage.md).
+- Durante un arrastre de volumen o umbral, separar el valor que edita la persona del que devuelve el servidor. Las respuestas antiguas no deben mover el deslizador.
+- En Chispa, la búsqueda o el menú pausan el vuelo. Un diálogo o control con foco conserva sus pulsaciones. Un nuevo enlace al sensor establece la línea base de toques.
+- La preferencia de movimiento reducido suprime las transiciones de apertura y los efectos decorativos. La simulación y el juego conservan el movimiento imprescindible para interpretar una orden o jugar.
+
+## Coste y privacidad
+
+Compartir suscripciones entre islas mediante [observe.ts](../../luxos/web/src/lib/observe.ts). Proteger solicitudes con tiempo límite y limpiar temporizadores y conexiones al salir. Pausar la consulta visual en segundo plano cuando la tarea lo permita. Una sesión de voz abierta tiene su propia lógica de renovación.
+
+No enviar secretos, registros privados, recuerdos del personaje ni imágenes de cámara a la portada o a la documentación. Las fuentes tipográficas y el símbolo se sirven desde la Pi. Para ensayos de botones que cambian el mundo físico o consumen saldo usar respuestas simuladas en el entorno local y documentar su alcance.

@@ -56,13 +56,11 @@ export default function HandGestures({ usb, live }: { usb: boolean; live: boolea
   }, [enabled, usb, live]);
 
   return (
-    <section className="camera-option face-option gesture-option">
-      <Hand size={23} aria-hidden="true" />
-      <div>
-        <h2>Gestos</h2>
-        <label>
+    <section className="panel camera-option">
+        <div className="camera-option-title"><h2><Hand size={18} />Gestos</h2></div>
+        <label className="toggle">
           <input
-            type="checkbox"
+            type="checkbox" role="switch"
             disabled={!usb || (!live && !enabled)}
             checked={enabled}
             onChange={(event) => {
@@ -75,9 +73,10 @@ export default function HandGestures({ usb, live }: { usb: boolean; live: boolea
         <p className="face-status" role="status" data-detected={enabled && live && status === "detected"}>
           {!usb ? "Disponible con la cámara USB" : !enabled ? "Desactivado" : !live ? "Sin vídeo USB" : labels[status]}
         </p>
-        <p className="gesture-count">Peinetas <output aria-label="Peinetas contadas">{total ?? 0}</output></p>
-        <button type="button" className="camera-button" disabled={!total} onClick={() => setTotal(0)}>Poner a cero</button>
-      </div>
+        <div className="gesture-count">
+          Peinetas <output aria-label="Peinetas contadas">{total ?? 0}</output>
+          <button type="button" disabled={!total} onClick={() => setTotal(0)}>Poner a cero</button>
+        </div>
     </section>
   );
 }

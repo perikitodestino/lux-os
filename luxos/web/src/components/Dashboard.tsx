@@ -1,85 +1,88 @@
-import { useEffect, useState } from "react";
+import {
+  Activity, ArrowRight, ArrowUpRight, AudioLines, Camera, Clock3, Gauge, MemoryStick,
+  MessagesSquare, Server, Thermometer, type LucideIcon,
+} from "lucide-react";
+import { cameraText, missingAudio, portText } from "../lib/device";
+import { driveState, type Sample } from "../lib/drive";
+import { resource, useHardware, useOverview } from "../lib/observe";
+import { unknownStatus, type HardwareStatus } from "../lib/status";
+import { duration, number, services, size, usage, type Overview } from "../lib/system";
+import VolumeControl from "./VolumeControl";
+import { NetworkActivity, Processor } from "./Activity";
 
-import { unknownStatus, type AudioPort, type HardwareStatus } from "../lib/status";
-import SectionCard, { type Section } from "./SectionCard";
+const useDriveLink = resource<Sample>("/api/drive", 1500);
 
-function describeAudio(label: string, port: AudioPort) {
-  if (port.state === "missing") return `${label}: sin dispositivo`;
-  if (port.state === "unknown") return `${label}: estado sin comprobar`;
-  const jack = port.jack === "plugged" ? "jack conectado"
-    : port.jack === "unplugged" ? "jack desconectado"
-    : "jack sin detección";
-  return `${label}: puerto disponible · ${jack}`;
+function Metric({ title, icon: Icon, value, note, href }: {
+  title: string; icon: LucideIcon; value: string; note: string; href: string;
+}) {
+  return <a className="panel metric" href={href}>
+    <div className="row"><h2 className="eyebrow">{title}</h2><span className="tile-icon"><Icon size={16} /></span></div>
+    <p>{value}</p><small>{note}</small>
+  </a>;
 }
 
-export default function Dashboard({ initialStatus }: { initialStatus: HardwareStatus }) {
-  const [hardware, setHardware] = useState(initialStatus);
-
-  useEffect(() => {
-    let active = true;
-    let request: AbortController | undefined;
-    let timer: ReturnType<typeof setTimeout>;
-
-    async function refresh() {
-      request = new AbortController();
-      const timeout = setTimeout(() => request?.abort(), 4000);
-      try {
-        const response = await fetch("/api/status", { cache: "no-store", signal: request.signal });
-        if (!response.ok) throw new Error("Status unavailable");
-        const update: HardwareStatus = await response.json();
-        if (active) setHardware(update);
-      } catch {
-        if (active) setHardware(unknownStatus);
-      } finally {
-        clearTimeout(timeout);
-        if (active) timer = setTimeout(refresh, 3000);
-      }
-    }
-
-    timer = setTimeout(refresh, 3000);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      request?.abort();
-    };
-  }, []);
-
-  const camera = {
-    available: { description: "Abre el panel de la cámara de Lux.", statusLabel: "Detectada", href: "/camera/" },
-    missing: { description: "La Pi no detecta cámaras CSI ni USB.", statusLabel: "No detectada", href: "/camera/" },
-    unavailable: { description: "No se pudo obtener imagen de la cámara.", statusLabel: "Sin señal", href: "/camera/" },
-    unknown: { description: "La Pi no pudo comprobar la cámara.", statusLabel: "Sin comprobar" },
-  }[hardware.camera];
-  const sections: Section[] = [
-    { id: "camera", title: "Cámara", ...camera },
-    {
-      id: "audio", title: "Audio", description: "Estado y volumen de la tarjeta de sonido de Lux.", href: "/audio/",
-      details: [describeAudio("Micrófono", hardware.microphone), describeAudio("Altavoces", hardware.speaker)],
-    },
-    { id: "sensors", title: "Sensores", description: "Lecturas de los sensores conectados.", href: "/sensors/" },
-    { id: "drive", title: "Movimiento", description: "Mando GameSir y simulación de tracción.", href: "/drive/" },
-    { id: "voice", title: "Conversación", description: "Habla con Lux desde el panel.", href: "/conversation/" },
-    { id: "settings", title: "Configuración", description: "Enciende la conversación y elige su modo de voz.", href: "/settings/" },
+function QuickLinks({ hardware, units }: { hardware: HardwareStatus; units?: Overview["units"] }) {
+  const { microphone, speaker, camera, pico } = hardware;
+  const movement = driveState(useDriveLink(undefined, !!units && pico !== "missing"));
+  const audio = speaker.state === "available" && speaker.jack !== "unplugged";
+  const voice = units?.["lux-voice"] ?? hardware.conversation;
+  const links = [
+    { title: "Conversación", href: "/conversation/", icon: MessagesSquare, ok: voice === "active" && !missingAudio(hardware),
+      status: voice === "active" ? missingAudio(hardware) ? "Falta audio" : "Activa" : voice === "inactive" ? "Apagada" : voice === "failed" ? "Error" : "Sin comprobar",
+      text: voice === "active" ? "Servicio de voz activo" : "Control de voz" },
+    { title: "Cámara", href: "/camera/", icon: Camera, ok: camera === "available", status: cameraText[camera],
+      text: "Vídeo, fotos y reconocimiento" },
+    { title: "Audio", href: "/audio/", icon: AudioLines, ok: audio,
+      status: portText(speaker), text: "Micrófono · " + portText(microphone).toLowerCase() },
+    { title: "Movimiento", href: "/drive/", icon: Gauge, ok: movement.connected,
+      status: pico === "missing" ? "Sin conexión USB" : movement.label, text: "GameSir y simulación de ruedas" },
   ];
+  return <section className="panel shortcuts" aria-labelledby="shortcuts-title">
+    <div className="row">
+      <h2 className="eyebrow" id="shortcuts-title">Accesos rápidos</h2>
+      <span className="mono">Estado</span>
+    </div>
+    <div className="shortcut-list">
+      {links.map(({ title, href, icon: Icon, ok, status, text }) =>
+        <div key={href} className="quick-row">
+          <div className="tile-icon"><Icon size={17} /></div>
+          <div><h3><a href={href}>{title}</a></h3><p>{text}</p></div>
+          {href === "/audio/" && audio ? <VolumeControl compact /> :
+            <span className="availability" data-ok={ok}><i className="dot" data-ok={ok} />{status}</span>}
+          <ArrowUpRight className="shortcut-arrow" size={16} />
+        </div>)}
+    </div>
+    <div className="panel-foot">
+      <span className="inline"><Activity size={16} />Estado del sistema</span>
+      <a className="btn primary" href="/system/">Ver diagnóstico<ArrowRight size={16} /></a>
+    </div>
+  </section>;
+}
 
+export default function Dashboard({ initial, initialStatus }: { initial: Overview; initialStatus: HardwareStatus }) {
+  const system = useOverview(initial);
+  const status = useHardware(initialStatus);
+  const memory = system?.memory;
+  const count = Object.values(system?.units ?? {}).filter(value => value === "active").length;
+  const complete = system && !Object.values(system.units).includes("unknown");
+  const history = system?.history ?? [];
   return (
-    <>
-      <div className="dashboard-heading">
-        <h1>Módulos</h1>
-        <div className="system-status" aria-label="Estado de Lux">
-          <span data-active={hardware.pico === "available"}>
-            <span className="status-dot" />
-            {hardware.pico === "available" ? "Pico por USB" : hardware.pico === "missing" ? "Pico no detectada" : "Pico sin comprobar"}
-          </span>
-          <span data-active={hardware.conversation === "active"}>
-            <span className="status-dot" />
-            {hardware.conversation === "active" ? "Servicio de voz activo" : hardware.conversation === "inactive" ? "Servicio de voz inactivo" : "Servicio de voz sin comprobar"}
-          </span>
-        </div>
-      </div>
-      <div className="section-grid" aria-label="Módulos de Lux">
-        {sections.map((section) => <SectionCard key={section.id} {...section} />)}
-      </div>
-    </>
+    <div className="overview">
+      <Processor history={history} cores={system?.cores} frequency={system?.frequency} />
+      <section className="metrics" aria-label="Recursos del equipo">
+        <Metric icon={Thermometer} title="Temperatura" href="/system/#resources"
+          value={system?.temperature == null ? "—" : number(system.temperature, 1) + " °C"}
+          note={system?.temperature == null ? "Sin lectura" : "Procesador"} />
+        <Metric icon={MemoryStick} title="Memoria" href="/system/#resources"
+          value={memory ? usage(memory) + " %" : "—"}
+          note={memory ? size(memory.used) + " de " + size(memory.total) : "Sin lectura"} />
+        <Metric icon={Clock3} title="Encendido" href="/system/#resources"
+          value={system ? duration(system.uptime) : "—"} note="Desde el arranque" />
+        <Metric icon={Server} title="Servicios" href="/system/#services"
+          value={complete ? count + "/" + Object.keys(services).length : "—"} note={complete ? "En ejecución" : "Sin comprobar"} />
+      </section>
+      <QuickLinks hardware={system ? status ?? unknownStatus : unknownStatus} units={system?.units} />
+      <NetworkActivity history={history} />
+    </div>
   );
 }

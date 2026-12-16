@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Speech } from "lucide-react";
+import { AudioLines, Mic, Speech } from "lucide-react";
 
-import type { ConversationChange, ConversationMode, ConversationStatus } from "../lib/conversation";
+import type { ConversationChange, ConversationStatus } from "../lib/conversation";
 
 const endpoint = "/api/settings/conversation";
 
@@ -42,7 +42,7 @@ export default function ConversationControl() {
       setStatus(result);
       setBusy(false);
     } catch (failure) {
-      setError(failure instanceof Error && failure.message ? failure.message : "No se pudo aplicar el ajuste.");
+      setError(failure instanceof Error && failure.message.startsWith("El servicio") ? failure.message : "No se pudo aplicar el ajuste de conversación.");
       await refresh();
     }
   }
@@ -53,10 +53,10 @@ export default function ConversationControl() {
     : status.enabled ? "Activada en configuración · servicio detenido" : "Desactivada en configuración · servicio aún activo";
 
   return (
-    <section className="camera-option audio-panel" aria-labelledby="conversation-title">
-      <div className="settings-row">
+    <section className="panel preferences" aria-labelledby="conversation-title">
+      <div className="settings-row row">
         <div className="audio-title">
-          <span className="card-icon"><Speech size={28} aria-hidden="true" /></span>
+          <span className="tile-icon"><Speech size={18} aria-hidden="true" /></span>
           <div>
             <h2 id="conversation-title">Conversación</h2>
             <p id="conversation-state" role="status">{stateLabel}</p>
@@ -69,21 +69,29 @@ export default function ConversationControl() {
             <span aria-hidden="true" />
           </button>
         ) : !busy && (
-          <button type="button" className="camera-button" onClick={() => { setError(""); setBusy(true); void refresh(); }}>
+          <button type="button" className="btn" onClick={() => { setError(""); setBusy(true); void refresh(); }}>
             Reintentar
           </button>
         )}
       </div>
       {status && (
-        <div className="voice-mode">
-          <label htmlFor="voice-mode">Modo de voz</label>
-          <select id="voice-mode" value={status.mode} disabled={busy}
-            onChange={(event) => void update({ mode: event.currentTarget.value as ConversationMode })}>
-            <option value="classic">Pulsación mantenida</option>
-            <option value="live">GPT-Live 1.1</option>
-          </select>
-          <p>{status.mode === "live" ? "Pulsa una vez para hablar y otra para cerrar la conversación." : "Mantén pulsado para hablar y suelta para oír la respuesta."}</p>
-        </div>
+        <fieldset className="voice-mode" disabled={busy}>
+          <legend className="eyebrow">Modo de voz</legend>
+          {(["classic", "live"] as const).map(mode => {
+            const Icon = mode === "live" ? AudioLines : Mic;
+            return <label key={mode}>
+              <Icon size={20} aria-hidden="true" />
+              <span>
+                <strong>{mode === "live" ? "GPT-Live 1.1" : "Clásico"}</strong>
+                <span>{mode === "live"
+                  ? "Pulsa una vez para abrir la conversación en directo y otra para terminarla."
+                  : "Mantén pulsado para hablar y suelta para enviar. También puedes dejar la grabación abierta."}</span>
+              </span>
+              <input type="radio" name="voice-mode" value={mode} checked={mode === status.mode}
+                onChange={() => void update({ mode })} />
+            </label>;
+          })}
+        </fieldset>
       )}
       {error && <p role="alert" className="settings-error">{error}</p>}
     </section>

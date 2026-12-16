@@ -21,6 +21,16 @@ DATABASE = ".local/share/lux-conversacion/dialogo.sqlite3"
 DATA_DIR = ".local/share/lux-conversacion"
 CONFIG_DIR = ".config/lux-conversacion"
 VOICE_CODE = ".local/share/lux-os/pi5/modules/conversation"
+# This file travels over stdin to the Pi. Keep the web list here so the local
+# source mirror and the deployed backup cover exactly the same voice controls.
+WEB_SOURCES = (
+    "src/components/ConversationControl.tsx", "src/components/TalkControl.tsx",
+    "src/components/Devices.tsx", "src/lib/conversation.ts", "src/lib/device.ts",
+    "src/lib/observe.ts", "src/lib/status.ts", "src/lib/system.ts",
+    "src/pages/conversation.astro", "src/pages/settings.astro",
+    "src/pages/api/conversation.ts", "src/pages/api/settings/conversation.ts",
+    "src/server/conversation.ts", "src/styles/voice.css", "src/styles/devices.css",
+)
 
 
 def stream_snapshot(state_only):
@@ -50,16 +60,10 @@ def stream_snapshot(state_only):
             ".local/share/lux-stt/models", ".local/share/lux-stt/whisper.cpp",
             ".local/share/lux-tts",
         )
-    web_sources = (
-        "src/components/ConversationControl.tsx", "src/lib/conversation.ts",
-        "src/pages/conversation.astro", "src/pages/settings.astro",
-        "src/pages/api/conversation.ts", "src/pages/api/settings/conversation.ts",
-        "src/server/conversation.ts",
-    )
     sources += tuple(
         f"{tree}/{name}"
         for tree in ("lux-src/luxos/web", ".local/share/lux-os/web")
-        for name in web_sources
+        for name in WEB_SOURCES
     )
 
     def include(member):
