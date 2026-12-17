@@ -10,7 +10,7 @@
 | Robot | Resumen `/` | Constatar el estado de la Pi, acceder a tareas frecuentes, silenciar una salida disponible y consultar incidencias. |
 | Robot | Conversación `/conversation/` | Iniciar, bloquear, terminar o cancelar un turno. El modo y el encendido se eligen en Configuración. |
 | Robot | Cámara `/camera/` | Elegir USB o CSI, ver vídeo, hacer una foto y activar reconocimiento compatible. |
-| Robot | Audio `/audio/` | Ajustar volumen y silencio, consultar micrófono, altavoces y conector. |
+| Robot | Audio `/audio/` | Ajustar volumen y silencio, probar los altavoces al 50 % y detener la reproducción, consultar micrófono, altavoces y conector. |
 | Robot | Movimiento `/drive/` | Comprobar mando, órdenes y simulación. |
 | Robot | Sensores, Navegación, Energía | Reservados. Se muestran bloqueados y carecen de URL interactiva. |
 | Laboratorio | Experimentos `/experiments/` | Buscar una prueba temporal, filtrar señales y entrar en su vista. |

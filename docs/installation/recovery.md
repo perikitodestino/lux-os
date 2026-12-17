@@ -19,6 +19,7 @@ Para recuperar las herramientas de Astro y React en esta misma Pi, consulta el [
 
 | Componente | Ruta en la Pi |
 | --- | --- |
+| Música de prueba | `~/.local/share/lux-media/test.mp3` fuera de Git. [Descarga y requisitos](../../luxos/web/README.md#speaker-test). |
 | Código de Lux OS | `~/.local/share/lux-os/` |
 | Configuración de módulos | `~/.config/lux-os/config.toml` |
 | Whisper | `~/.local/share/lux-stt/whisper.cpp` y `models/ggml-base.bin` dentro de `lux-stt` |

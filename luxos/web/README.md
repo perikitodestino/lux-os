@@ -55,8 +55,14 @@ systemctl --user enable --now lux-web.service
 
 El panel escucha en la LAN en el puerto 4321. El servidor de Node y la conversación de Lux tienen unidades de usuario independientes.
 
+<a id="speaker-test"></a>
+
 ### Prueba de altavoces · 2026-12-18
 
-Audio reproduce en la Pi el archivo local ~/.local/share/lux-media/test.mp3 mediante speaker_test.py, Python 3, wpctl y pw-play con soporte MP3. Para reinstalar el tema original, crea el directorio y descarga [Carefree](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3) de Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El MP3 queda fuera de Git. Si se cambia, actualiza los créditos y duración en VolumeControl.tsx.
+En **Robot → Audio**, pulsa **Probar altavoces · 50 %**. El mismo botón cambia a **Parar prueba**. La Pi reproduce el tema completo (3:25) si nadie lo detiene. Cambiar de sección o pausar las lecturas deja la música sonando. Vuelve a Audio para detenerla. El micrófono y la conversación quedan fuera de esta prueba.
 
-El 50 % y la activación del sonido afectan a la salida USB compartida durante la prueba. Al parar, terminar o cerrarse la entrada del proceso se recuperan volumen y silencio previos. Un corte de alimentación puede impedir la restauración. Verificado en salida virtual PipeWire de la Pi, pendiente escucha física.
+El panel envía `PATCH /api/audio/volume` con `{"test":true}` o `{"test":false}`. El estado incluye `testing` y `testFailed`. Mientras suena, el panel bloquea los ajustes de volumen y silencio.
+
+Audio reproduce en la Pi el archivo local `~/.local/share/lux-media/test.mp3` mediante speaker_test.py, Python 3, wpctl y pw-play con soporte MP3. Para reinstalar el tema original, crea el directorio y descarga [Carefree](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3) de Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El MP3 queda fuera de Git. Si se cambia, actualiza los créditos y duración en VolumeControl.tsx.
+
+El 50 % y la activación del sonido afectan a la salida USB compartida durante la prueba. Al parar, terminar o cerrarse la entrada del proceso se recuperan volumen y silencio previos. Un corte de alimentación puede impedir la restauración. Verificado en salida virtual PipeWire de la Pi, el usuario confirmó que oyó la canción en los altavoces.
