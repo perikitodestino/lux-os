@@ -7,6 +7,12 @@ from drive import axis, mix
 from gamepad import FACE_BUTTONS, Gamepad
 from wheel_output import WheelOutput
 
+try:
+    import transfer
+    transfer.start()
+except Exception:
+    transfer = None
+
 pad = Gamepad()
 outputs = [WheelOutput() for _ in range(4)]
 last_report = ticks_ms()
@@ -14,6 +20,8 @@ armed = False
 link_id = None
 
 while True:
+    if transfer:
+        transfer.poll()
     now = ticks_ms()
     pad.poll(now)
     if pad.phase != "connected" or link_id != pad.link_id:
