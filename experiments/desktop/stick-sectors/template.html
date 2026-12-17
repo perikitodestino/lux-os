@@ -63,6 +63,7 @@ details p{max-width:85ch;margin-top:7px}
 }
 </style>
 <main>
+<noscript>Esta vista bloquea JavaScript. Abre stick.html en el navegador para usar el simulador.</noscript>
 <header><div><div class="brand">Lux / Movimiento</div><h1>Las diagonales del stick</h1></div><span class="status">Solo simulación</span></header>
 <div class="panel">
 <section class="control">
@@ -159,8 +160,26 @@ function point(e){
   angle.value=(Math.round(Math.atan2(p.x,-p.y)*180/Math.PI)+360)%360;
   radius.value=Math.min(100,5*Math.round(Math.hypot(p.x,p.y)*20/141));render();
 }
-dial.onpointerdown=e=>{if(e.isPrimary){dial.setPointerCapture(e.pointerId);point(e)}};
-dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))point(e)};
+let dragging = null;
+dial.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || dragging !== null) return;
+  dragging = e.pointerId;
+  point(e);
+});
+window.addEventListener('pointermove', e => {
+  if (dragging !== e.pointerId) return;
+  if (e.buttons & 1) point(e);
+  else dragging = null;
+});
+function release(e) {
+  if (e.pointerId === dragging) dragging = null;
+}
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+window.addEventListener('blur', () => { dragging = null; });
+dial.addEventListener('click', e => {
+  if (e.detail && e.button === 0) point(e);
+});
 render();
 </script>
 </html>
