@@ -65,3 +65,35 @@ class StickMixer:
             else:
                 steer *= min(1, max(0, (dx / dy - 0.17633) / 0.35)) ** 2
         return blend(steer, throttle)
+
+# Four sectors. The angle chooses a maneuver and radius sets its magnitude.
+# tan(38 degrees) and tan(52 degrees) give 7 degrees of hysteresis.
+SIGNS = {"forward": (1, 1), "reverse": (-1, -1), "left": (-1, 1),
+         "right": (1, -1), "idle": (0, 0)}
+
+
+class SectorDrive:
+    def __init__(self):
+        self.mode = "idle"
+
+    def update(self, x, y, limit):
+        dx, dy = x - 128, 128 - y
+        if not limit or (abs(dx) <= 10 and abs(dy) <= 10):
+            self.mode = "idle"
+            return self.mode, 0
+        threshold = 1
+        if self.mode in ("forward", "reverse"):
+            threshold = 1.279942
+        elif self.mode in ("left", "right"):
+            threshold = 0.781286
+        if abs(dx) >= threshold * abs(dy):
+            self.mode = "right" if dx > 0 else "left"
+        else:
+            self.mode = "forward" if dy > 0 else "reverse"
+        radius = min(127, (dx * dx + dy * dy) ** 0.5)
+        return self.mode, max(1, round(limit * (radius - 10) / 117))
+
+
+def targets(mode, duty):
+    left, right = SIGNS[mode]
+    return [left * duty, right * duty] * 2

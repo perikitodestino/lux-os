@@ -6,6 +6,7 @@ import { driveState, stopped, type Sample } from "../lib/drive";
 
 const offline = { link: "offline" };
 const motion: Record<string, string> = {
+  left: "Rotación izquierda", right: "Rotación derecha",
   idle: "Parado", brake: "Frenando", forward: "Avance", reverse: "Marcha atrás",
   turn: "Giro en marcha", rotate: "Rotación en parado", "await-neutral": "Centra el stick izquierdo",
 };
@@ -22,6 +23,28 @@ export default function DrivePanel() {
   useEffect(() => { wheels.current = commands; }, [commands]);
 
   const paused = useSuspended();
+  const [draft, setDraft] = useState<number>();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const limit = draft ?? sample.limit;
+  async function applyLimit() {
+    if (draft === undefined || pending) return;
+    setPending(true);
+    setError("");
+    try {
+      const response = await fetch("/api/drive", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ limit: draft }), signal: AbortSignal.timeout(3500),
+      });
+      if (!response.ok) throw new Error();
+      setSample(await response.json());
+      setDraft(undefined);
+    } catch {
+      setError("La Pico no ha confirmado el cambio. Comprueba el límite activo.");
+    } finally {
+      setPending(false);
+    }
+  }
   useEffect(() => {
     let delay = 800;
     return pollUpdates(async signal => {
@@ -94,11 +117,25 @@ export default function DrivePanel() {
           <div className="row"><span>Botones</span><strong>{active.length ? active.join(" · ") : connected ? "Sin pulsaciones" : "—"}</strong></div>
           <div className="row"><span>Control</span><strong>{!connected ? "Sin mando" : sample.armed ? "Habilitado" : "Esperando punto neutro"}</strong></div>
         </div>
-        <div className="panel-foot"><span>Stick izquierdo para mover · B para frenar</span></div>
+        <div className="panel-foot"><span>Mantén A y mueve el stick izquierdo · B para frenar</span></div>
       </section>
       <section className="panel traction">
-        <div className="panel-head"><h2 className="eyebrow">Simulación de tracción</h2>
+        <div className="panel-head"><h2 className="eyebrow">Tracción · {sample.transport ?? "Pico WH"}</h2>
           <span className="chip">{fresh ? motion[sample.mode ?? "idle"] ?? "Parado" : "Sin datos"}</span>
+        </div>
+        <div className="drive-limit">
+          <div className="row"><label htmlFor="power">Potencia máxima</label>
+            <strong>{limit === undefined ? "—" : limit + " %"}</strong></div>
+          <input id="power" type="range" min="0" max="100" step="1" value={limit ?? 0}
+            disabled={pending || paused || sample.limit === undefined}
+            onChange={event => { setDraft(event.currentTarget.valueAsNumber); setError(""); }} />
+          <div className="row"><span>Activo · {sample.limit === undefined ? "—" : sample.limit + " %"}</span>
+            <button type="button" className="btn" onClick={applyLimit}
+              disabled={pending || paused || sample.limit === undefined || draft === undefined || draft === sample.limit}>
+              {pending ? "Aplicando…" : "Aplicar"}
+            </button></div>
+          {limit !== undefined && limit > 75 && <p role="status">Potencia alta. Superas el 75 %.</p>}
+          {error && <p role="alert">{error}</p>}
         </div>
         <div className="drive-track" ref={track} role="img" aria-label="Vista superior del robot virtual">
           <div className="drive-car" ref={car}><img width={22} height={22} alt="" src="/lux.svg" />

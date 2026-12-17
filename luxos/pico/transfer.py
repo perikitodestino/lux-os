@@ -13,6 +13,9 @@ previous = None
 sequence = 0
 session = None
 job = None
+sample = "{}"
+limit = 50
+moving = False
 
 
 def digest(data):
@@ -44,10 +47,15 @@ def valid(name):
 
 
 def command(request):
-    global session, job
+    global session, job, limit
     op, _, arg = request.partition(" ")
     if op == "info":
         return uid + " " + board
+    if op == "limit" and 0 <= int(arg) <= 100:
+        limit = int(arg)
+        return str(limit)
+    if moving:
+        raise ValueError("release A before maintenance")
     if op == "hash" and valid(arg):
         if arg not in os.listdir():
             return "absent"
@@ -125,7 +133,9 @@ def poll():
         if diff:
             return
         nonce, ticket, request = body.decode().split("|", 2)
-        if ticket == "?" and request == "info":
+        if ticket == "?" and request == "sample":
+            result = sample
+        elif ticket == "?" and request == "info":
             result = command(request)
         elif previous and previous[0] == tag:
             server.sendto(previous[1], addr)

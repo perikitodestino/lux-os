@@ -58,3 +58,9 @@
   .pad-body > :last-child { grid-column: 1 / -1; }
   .pad-face { width: 94px; }
 }
+
+.drive-limit { padding: 14px 0; border-top: 1px solid var(--border); }
+.drive-limit strong { font: 600 20px var(--mono); color: var(--mint); }
+.drive-limit input { width: 100%; margin: 14px 0; accent-color: var(--mint); cursor: pointer; }
+.drive-limit span { font-size: 13px; color: var(--muted); }
+.drive-limit p { margin: 8px 0 0; color: #ffca76; font-size: 14px; }

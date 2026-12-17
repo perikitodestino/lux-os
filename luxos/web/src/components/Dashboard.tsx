@@ -22,8 +22,8 @@ function Metric({ title, icon: Icon, value, note, href }: {
 }
 
 function QuickLinks({ hardware, units }: { hardware: HardwareStatus; units?: Overview["units"] }) {
-  const { microphone, speaker, camera, pico } = hardware;
-  const movement = driveState(useDriveLink(undefined, !!units && pico !== "missing"));
+  const { microphone, speaker, camera } = hardware;
+  const movement = driveState(useDriveLink(undefined, !!units));
   const audio = speaker.state === "available" && speaker.jack !== "unplugged";
   const voice = units?.["lux-voice"] ?? hardware.conversation;
   const links = [
@@ -35,7 +35,7 @@ function QuickLinks({ hardware, units }: { hardware: HardwareStatus; units?: Ove
     { title: "Audio", href: "/audio/", icon: AudioLines, ok: audio,
       status: portText(speaker), text: "Micrófono · " + portText(microphone).toLowerCase() },
     { title: "Movimiento", href: "/drive/", icon: Gauge, ok: movement.connected,
-      status: pico === "missing" ? "Sin conexión USB" : movement.label, text: "GameSir y simulación de ruedas" },
+      status: movement.label, text: "GameSir, potencia y tracción" },
   ];
   return <section className="panel shortcuts" aria-labelledby="shortcuts-title">
     <div className="row">

@@ -1,4 +1,6 @@
 export interface Sample {
+  limit?: number;
+  transport?: string;
   link: string;
   armed?: boolean;
   report?: string;

@@ -26,12 +26,12 @@ class Network:
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         self.sock.settimeout(0.65)
 
-    def send(self, request):
+    def send(self, request, attempts=None):
         nonce = secrets.token_hex(12)
         body = f"{nonce}|{self.ticket}|{request}".encode()
         packet = hmac.digest(self.key, body, "sha256") + body
         discovering = self.ticket == "?"
-        for attempt in range(32 if discovering else 7):
+        for attempt in range(attempts or (32 if discovering else 7)):
             broadcast = discovering and attempt % 4 == 3
             host = "255.255.255.255" if broadcast else self.host
             self.sock.sendto(packet, (host, 48320))

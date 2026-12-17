@@ -7,7 +7,7 @@
 
 M1 agrupa el lateral izquierdo y M2 el derecho. M1A → GP10, M1B → GP11, M2A → GP12, M2B → GP13. GND al pin físico 18. Con alimentación USB independiente, 5V0 queda libre. En suelo, José Antonio confirmó avance y retroceso invertidos con giro correcto. El 16 de diciembre se corrigió en la fuente local de floor_control.py la traslación conservando el giro. Para avanzar en recta se prevén M1B y M2A. Pendiente de validar en el montaje.
 
-En el [ensayo de suelo](drivetrain.md#registro), `paired_pwm` alimentó las salidas físicas desde el programa temporal en RAM. El arranque residente sigue dedicado a telemetría. El segundo driver requerirá retirar esta agrupación.
+El 17 de diciembre se instaló en flash el [control por laterales](drivetrain.md#registro). Se verificó el registro PWM de los cuatro GPIO con el mando y la KAVAN desconectada. El segundo driver requerirá retirar la agrupación.
 
 ## Distribución con dos MDD3A
 

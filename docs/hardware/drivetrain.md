@@ -1,8 +1,8 @@
 # Tracción de Lux · del GameSir a los cuatro motores TT
 
 **Alcance.** Pico WH RP2040, BLE, LUXRC1, dos Cytron MDD3A, cuatro ruedas, programación PWM, primera marcha, calibración sin encoders y diagnóstico.
-**Estado.** Primeras maniobras en suelo con cuatro TT, KAVAN y un MDD3A. El mapa de dos drivers sigue previsto.
-**Punto de reanudación.** 16 de diciembre de 2026. Pruebas físicas en pausa. En el [montaje temporal](gpio.md) se probó RC50H en RAM. La Pico se desconectó después. Mejor control cerca de los ejes, aún se atasca en diagonales. Ver el registro final y el [estudio de cuatro sectores](../experiments/stick-sectors.md) antes de proponer cambios. El estudio es una hipótesis de escritorio, sin aprobación ni carga en el robot.
+**Estado.** Control permanente en la WH con un MDD3A. Dos canales, dos TT por lado.
+**Punto de reanudación.** 17 de diciembre de 2026. Firmware y panel instalados. Pendiente probar el nuevo control en suelo. Ver el [registro](#registro), el [mapa actual](gpio.md) y el [protocolo](../luxos/protocols/drive.md).
 
 ## Para retomar en otro chat
 
@@ -32,14 +32,9 @@ Lee [las reglas de Lux](../../AGENTS.md), estas primeras líneas y la sección c
 ```text
 GameSir G7 Pro 8K · modo Android, Bluetooth LE
     → gamepad.py     recibe un informe HID y mantiene el estado del enlace
-    → main.py        comprueba enlace y permiso tras centrar
-    → drive.py       calcula la intención de las cuatro ruedas      requested
-    → wheel_output.py protege cada inversión de sentido            wheels
-    → JSON por USB → lux-drive → /api/drive → panel
-
-Ensayo temporal RC50H, ruta independiente del residente
-GameSir → gamepad.py → floor_control.py → StickMixer → límite del 50 %
-    → rampas por rueda → corrección de sentido → paired_pwm → MDD3A → cuatro TT
+    → main.py → SectorDrive → límite radial → SharedRamp
+    → corrección de sentido → paired_pwm → MDD3A → cuatro TT
+    → LUXRC1 por USB o muestra autenticada Wi-Fi → lux-drive → panel
 ```
 
 **Telemetría** es lo que la Pico cuenta sobre lo que está haciendo. **Consigna** es el valor que quiere alcanzar el programa. **PWM** son pulsos eléctricos cuyo tiempo activo se puede regular. Con los TT actuales, la WH conoce los pulsos que ordena y carece de una medida del giro real. Una rueda bloqueada puede aparecer animada en pantalla. El robot también podría moverse mientras el panel muestra «sin señal».
@@ -49,32 +44,9 @@ GameSir → gamepad.py → floor_control.py → StickMixer → límite del 50 %
 | Fuente | Conducta comprobable |
 | --- | --- |
 | [gamepad.py](../../luxos/pico/gamepad.py) | Busca el nombre del GameSir, descubre HID y se suscribe a notificaciones. Acepta informes de 10 bytes de la conexión y características conocidas. Guarda `report`, `report_at`, `phase`, `link_id` y errores. Al reiniciar la búsqueda vacía el informe. |
-| [main.py](../../luxos/pico/main.py) | Llama a `pad.poll` y duerme 5 ms por vuelta. Calcula y publica cuando han pasado al menos 40 ms, unos 25 Hz nominales. Al cambiar de enlace o salir de `connected` desarma. Para armar necesita un informe con ambos ejes izquierdos centrados. No inicializa ninguna salida de motor. |
-| [drive.py](../../luxos/pico/drive.py) | `axis` centra en 128 con zona muerta inclusiva 118–138 y reescala cada mitad. `mix` combina dirección X y avance −Y. Entrega enteros entre −100 y +100. B fuerza cuatro ceros. |
-| [wheel_output.py](../../luxos/pico/wheel_output.py) | Cuatro instancias de `WheelOutput` conservan sentido, magnitud, tiempo a cero y rampa individual. Así una rueda puede cambiar de sentido mientras otra continúa avanzando. |
-
-Los dos primeros bytes son X e Y del stick izquierdo. El panel dibuja el derecho con los bytes 2 y 3. En el byte 5, contando desde cero, A usa `0x01`, B `0x02`, X `0x08` e Y `0x10`. Hoy solo B altera la marcha. Soltar B con el stick desplazado puede volver a solicitar movimiento. El rearme tras desconexión y el comportamiento al soltar B son casos distintos.
-
-La mezcla en marcha reduce el lado interior de la curva. En retroceso intercambia los lados para respetar el sentido de giro. Con avance pequeño funde progresivamente el pivote y la curva mediante `p²(3−2p)`, donde `p = min(1, |avance| / 0,40)`. El 40 % se refiere al eje ya normalizado. `rotate` y `turn` nombran qué parte domina la mezcla. Para saber lo que hará cada rueda, leer sus cuatro signos.
-
-### Ejemplos calculados con el código local
-
-Siempre en orden **FL, FR, RL, RR** mirando desde arriba y orientado hacia el frente de Lux. Positivo significa avanzar en el suelo. Valores de `requested` con permiso y sin B salvo la última fila.
-
-| X, Y crudos | Modo | FL | FR | RL | RR |
-| --- | --- | ---: | ---: | ---: | ---: |
-| 128, 128 | idle | 0 | 0 | 0 | 0 |
-| 128, 68 | forward | 42 | 42 | 42 | 42 |
-| 128, 0 | forward | 100 | 100 | 100 | 100 |
-| 128, 255 | reverse | −100 | −100 | −100 | −100 |
-| 205, 38 | turn | 68 | 29 | 68 | 29 |
-| 255, 0 | turn | 100 | 0 | 100 | 0 |
-| 0, 0 | turn | 0 | 100 | 0 | 100 |
-| 255, 128 | rotate | 100 | −100 | 100 | −100 |
-| 0, 128 | rotate | −100 | 100 | −100 | 100 |
-| 255, 100 | rotate | 72 | −67 | 72 | −67 |
-| 255, 255 | turn | 0 | −100 | 0 | −100 |
-| 255, 0 con B | brake | 0 | 0 | 0 | 0 |
+| [main.py](../../luxos/pico/main.py) | Publica y aplica PWM cada 40 ms nominales. Exige neutro sin botones tras cambiar de enlace, frenar con B o perder el permiso. Mantener A habilita la marcha. El temporizador de 150 ms pone las salidas a cero si el bucle se bloquea. |
+| [drive.py](../../luxos/pico/drive.py) | SectorDrive usa X e Y del stick izquierdo, centro 128, zona de reposo inclusiva de 118 a 138. El radio regula intensidad. Cambia de recta a giro cerca de 52° y vuelve a recta cerca de 38°. El empate al salir del centro da giro. |
+| [wheel_output.py](../../luxos/pico/wheel_output.py) | SharedRamp mantiene ambos lados sincronizados y paired_pwm genera las cuatro entradas del Cytron. La transformación (−R, −L) corrige la traslación del montaje actual. |
 
 **Inversión real del cálculo.** Si una rueda está a +100 y se pide −100, con ciclos exactos de 40 ms se obtiene esta secuencia. El primer valor es el estado de partida.
 
@@ -507,7 +479,7 @@ Confirmación del usuario, fase alcanzada, siguiente paso y cuestiones abiertas
 - [x] GameSir conectado por BLE en pruebas previas. Mezcla, salida virtual y reconexión con centrado comprobadas.
 - [x] Mapa de GPIO aprobado y revisión de la lógica en Windows. Cuatro TT y ruedas montados según el usuario.
 - [x] Prototipo de un MDD3A. PWM en RAM y maniobras en suelo con GameSir.
-- [ ] Resolver diagonales y validar con el usuario. Integración persistente y telemetría pendientes.
+- [x] Instalar cuatro sectores y telemetría en flash. Pendiente confirmar respuesta en suelo.
 
 Las fases siguientes corresponden al montaje de cuatro canales. La prueba agrupada anterior no las da por completadas.
 - [ ] Fase 0. Confirmar material y suministro, comprobar geometría y preparar corte.
@@ -543,3 +515,11 @@ El usuario informó de una mejora clara al desviarse ligeramente del eje y de at
 **Incidencias separadas.** En el [estudio de diagonales](../experiments/stick-sectors.md) se reprodujo la caída de consigna por software con entradas sintéticas. A 45° y recorrido circular completo se pidieron +34 y +10. A 60° se pidieron +18 y 0. La [goma de una rueda](chassis.md) patinó de forma esporádica según el usuario. No atribuirle el defecto del stick. Tampoco se verificó la hipótesis de batería baja.
 
 **Continuidad.** El usuario cuestionó el uso repetido de RAM para el software habitual de la WH. Quiere actualizar los archivos del robot desde la fuente de Windows y poder arrancar sin el PC. Aún falta integrar el control en el arranque, conservar la configuración privada, comprobar las versiones tras reinicio y validar la correspondencia con el panel. El banco de experimentos sigue siendo la Pico 2 W.
+
+### 17 de diciembre de 2026 · conducción persistente
+
+WH alimentada por POCO F7 OTG, KAVAN desconectada. Instalación desde Windows por Wi-Fi, reinicio y cotejo SHA-256 de los seis módulos. Las 327 680 combinaciones de entrada y estado previo al 50 % coincidieron con el [simulador](../experiments/stick-sectors.md). El servidor de mantenimiento sigue instalado.
+
+El primer intento con A y stick desplazado quedó bloqueado hasta centrar y soltar. En la repetición el GameSir produjo avance (+50/+50), derecha (+50/−50) y retroceso (−50/−50). Lectura PWM en orden GP10 a GP13 respectivamente [0,32772,32772,0], [32772,0,32772,0] y [32772,0,0,32772]. Tras soltar A se observaron cuatro ceros. Falta validar en suelo, incluida la parada por pérdida de enlace.
+
+El panel de la Pi recibió por Wi-Fi la confirmación de los límites 75, 76, 100 y de nuevo 50 %. El aviso apareció a partir de 76. El ajuste dura hasta reiniciar. El usuario decide tras probar si aumenta la histéresis.

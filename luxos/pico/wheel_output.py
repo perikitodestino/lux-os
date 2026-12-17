@@ -61,3 +61,20 @@ def paired_pwm(wheels, enabled=False):
     # Positive left drives M1A. Positive right drives M2B.
     return tuple((max(0, v) * 65535 + 50) // 100
                  for v in (left, -left, -right, right))
+
+class SharedRamp:
+    """Use one signed ramp so every maneuver change reverses through zero."""
+    def __init__(self):
+        self.mode = "idle"
+        self.sign = 1
+        self.ramp = WheelOutput()
+
+    def update(self, mode, duty, limit):
+        if not duty:
+            self.ramp.update(0, 40)
+            return "idle", 0
+        sign = self.sign if self.mode in ("idle", mode) else -self.sign
+        speed = self.ramp.update(sign * duty, 40)
+        if speed * sign > 0:
+            self.mode, self.sign = mode, sign
+        return self.mode if speed else "idle", min(limit, abs(speed))
