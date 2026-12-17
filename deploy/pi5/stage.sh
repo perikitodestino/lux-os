@@ -11,7 +11,7 @@ mkdir -p "$dest/pi5" "$dest/web"
     pnpm install --frozen-lockfile
     pnpm check
     pnpm build
-    cp -a dist package.json pnpm-lock.yaml "$dest/web/"
+    cp -a dist speaker_test.py package.json pnpm-lock.yaml "$dest/web/"
 )
 (
     cd "$dest/web"

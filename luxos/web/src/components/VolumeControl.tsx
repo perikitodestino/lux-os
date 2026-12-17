@@ -1,10 +1,10 @@
 import { useSuspended } from "../lib/observe";
 import { pollUpdates } from "../lib/updates";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Play, Square, Volume2, VolumeX } from "lucide-react";
 
-type Output = { volume: number; muted: boolean };
-type Change = { volume: number } | { muted: boolean };
+type Output = { volume: number; muted: boolean; testing: boolean; testFailed: boolean };
+type Change = { test: boolean } | { volume: number } | { muted: boolean };
 const endpoint = "/api/audio/volume";
 
 export default function VolumeControl({ compact = false }: { compact?: boolean }) {
@@ -105,7 +105,7 @@ export default function VolumeControl({ compact = false }: { compact?: boolean }
 
   const Icon = output?.muted ? VolumeX : Volume2;
   if (compact) {
-    return output ? <button className="btn mute-shortcut" type="button" disabled={busy}
+    return output ? <button className="btn mute-shortcut" type="button" disabled={busy || output.testing}
       aria-label={output.muted ? "Quitar silencio" : "Silenciar altavoces"} title={output.muted ? "Quitar silencio" : "Silenciar altavoces"}
       onClick={() => void request({ muted: !output.muted })}>
       <Icon size={15} />{error ? "Error" : output.muted ? "Silencio" : draft + " %"}
@@ -122,7 +122,7 @@ export default function VolumeControl({ compact = false }: { compact?: boolean }
           <label htmlFor="speaker-volume">Volumen</label>
           <output data-muted={output.muted} htmlFor="speaker-volume">{draft === 100 && output.volume > 100 ? output.volume : draft} %</output>
           <input
-            id="speaker-volume"
+            id="speaker-volume" disabled={output.testing}
             type="range"
             min="0"
             max="100"
@@ -139,7 +139,7 @@ export default function VolumeControl({ compact = false }: { compact?: boolean }
               setDraft(event.currentTarget.valueAsNumber);
             }}
           />
-          <button type="button" className="btn" disabled={busy || draft !== Math.min(output.volume, 100)}
+          <button type="button" className="btn" disabled={busy || output.testing || draft !== Math.min(output.volume, 100)}
             onClick={() => void request({ muted: !output.muted })}>
             <Icon size={16} />{output.muted ? "Quitar silencio" : "Silenciar"}
           </button>
@@ -150,6 +150,15 @@ export default function VolumeControl({ compact = false }: { compact?: boolean }
           <button type="button" className="btn" onClick={() => void request()}>Reintentar</button>
         </>
       )}
+      {output && <>
+        <button type="button" className="btn" disabled={busy && !output.testing}
+          onClick={() => void request({ test: !output.testing })}>
+          {output.testing ? <Square size={16} /> : <Play size={16} />}
+          {output.testing ? "Parar prueba" : "Probar altavoces · 50 %"}
+        </button>
+        <p className="muted">Carefree · Kevin MacLeod · 3:25 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        {output.testFailed && <p role="alert">Falló la prueba. Comprueba el archivo y la salida de audio.</p>}
+      </>}
       {output && error && <p className="settings-error" role="alert">{error}</p>}
     </section>
   );

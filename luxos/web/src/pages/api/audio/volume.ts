@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { controlVolume } from "../../../server/volume";
+import { mixer } from "../../../server/mixer";
 
 const headers = { "Cache-Control": "no-store" };
 
@@ -9,7 +9,7 @@ function failure(error: string, status: number) {
 
 export const GET: APIRoute = async () => {
   try {
-    return Response.json(await controlVolume(), { headers });
+    return Response.json(await mixer(), { headers });
   } catch {
     return failure("La salida de audio de Lux no está disponible.", 503);
   }
@@ -33,14 +33,15 @@ export const PATCH: APIRoute = async ({ request, url }) => {
   }
   const { volume, muted, delta, toggleMute } = change;
   try {
+    if (typeof change.test === "boolean") return Response.json(await mixer({ test: change.test }), { headers });
     if (Number.isInteger(volume) && volume >= 0 && volume <= 100) {
-      return Response.json(await controlVolume({ volume }), { headers });
+      return Response.json(await mixer({ volume }), { headers });
     }
-    if (typeof muted === "boolean") return Response.json(await controlVolume({ muted }), { headers });
+    if (typeof muted === "boolean") return Response.json(await mixer({ muted }), { headers });
     if (Number.isInteger(delta) && delta !== 0 && Math.abs(delta) <= 100) {
-      return Response.json(await controlVolume({ delta }), { headers });
+      return Response.json(await mixer({ delta }), { headers });
     }
-    if (toggleMute === true) return Response.json(await controlVolume({ toggleMute }), { headers });
+    if (toggleMute === true) return Response.json(await mixer({ toggleMute }), { headers });
     return failure("El ajuste de volumen o silencio no es válido.", 400);
   } catch {
     return failure("No se pudo ajustar la salida de audio de Lux.", 503);

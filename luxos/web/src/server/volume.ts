@@ -4,13 +4,17 @@ import { audioCommand, findAudioCardIndex, readPipeWireCard } from "./audio-hard
 
 type VolumeChange = { volume: number } | { muted: boolean } | { delta: number } | { toggleMute: true };
 
-export async function controlVolume(change?: VolumeChange) {
+export async function controlVolumeId() {
   const card = findAudioCardIndex(await readFile("/proc/asound/cards", "utf8"));
   if (card === undefined) throw new Error("Tarjeta de Lux no detectada");
   const { node } = await readPipeWireCard(card);
   const sink = node("Audio/Sink");
   if (!sink || !Number.isSafeInteger(sink.id)) throw new Error("Salida de Lux no detectada");
-  const id = String(sink.id);
+  return String(sink.id);
+}
+
+export async function controlVolume(change?: VolumeChange) {
+  const id = await controlVolumeId();
 
   if (change) {
     if ("volume" in change || "delta" in change) {
