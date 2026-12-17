@@ -9,7 +9,9 @@ Lux debe poder volver a una base y recargarse por sí mismo en el futuro. Una ho
 
 En las [primeras maniobras](drivetrain.md#registro) la KAVAN alimentó la tracción y el PC alimentó la Pico WH por USB. El usuario percibió pérdida de fuerza. No se midió la tensión bajo carga ni se determinó el estado de carga a partir del LED del cargador.
 
-Para salir de la habitación se planteó usar la carga inversa por cable del POCO F7 solo para la WH, manteniendo la KAVAN en tracción. Queda comprobar alimentación sostenida y arranque del control tras desconectar el PC. No se probó el móvil como fuente de la WH ni de la Pi 5.
+El 17 de diciembre el usuario indicó que la carga inversa del POCO F7 no le sirve para alimentar la WH. No consta la causa. Quiere evaluar la misma KAVAN para el Cytron y la WH, con una rama regulada a VSYS y masa común. Los 4,8 V son nominales y VSYS admite hasta 5,5 V. Queda comprobar la tensión bajo carga y si la Pico mantiene el funcionamiento al arrancar los motores.
+
+El usuario no tiene reguladores de alimentación. Para esta compra busca en Amazon España un módulo completamente montado, con cables de fábrica o bornes de entrada y salida ya instalados. Un regulador DC-DC alimenta la placa. Un conversor de nivel lógico adapta señales, como SDA y SCL entre 3,3 V y 5 V, y se elige aparte. No hay un modelo de compra confirmado.
 
 La plataforma inferior ya se movió sin depender de la Pi 5. Retomar este estudio cuando esa plataforma funcione y se conozcan mejor el peso y el espacio disponible. Los TT con encoder están [pedidos](purchases.md). Sigue abierta la fabricación de los pisos por corte láser o fresado. Antes de filtrar productos, confirmar presupuesto y prioridades de esa etapa.
 

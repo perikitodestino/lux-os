@@ -7,7 +7,7 @@
 
 1. **Primero el stick.** Persisten atascos en diagonales a fondo. El [estudio de cuatro sectores](../experiments/stick-sectors.md) incluye simulador de escritorio, resultados y alternativas. No se ha elegido ni instalado ese algoritmo.
 2. **Distinguir las versiones.** El [ensayo RC50H](../hardware/drivetrain.md#registro) funcionó en RAM. Tras perder alimentación se pierde ese programa. El arranque residente sigue siendo de telemetría. El usuario quiere trabajar con archivos persistentes en la WH dedicada al robot. La integración está pendiente.
-3. **Después, independencia del PC.** Se ha planteado alimentar la WH desde el POCO F7 y actualizar el código por Wi-Fi. Ver [pendientes](backlog.md). El mando ya se comunica directamente con la WH por Bluetooth.
+3. **Después, independencia del PC.** El POCO F7 no ha servido para alimentar la WH. Se está valorando usar la KAVAN con un regulador. Ver [alimentación](../hardware/power.md) y [pendientes](backlog.md). El mando ya se comunica directamente con la WH por Bluetooth.
 
 ## Última evidencia por componente
 
