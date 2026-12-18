@@ -152,8 +152,10 @@ def health(expected, prefs):
             if expected["lux-web"][0]:
                 require(b"<html" in get("/"), "Panel not ready")
                 state = get("/api/settings/conversation")
-                require(state == dict(enabled=prefs["enabled"], mode=prefs["mode"], running=expected["lux-voice"][0]),
-                        "Voice API mismatch")
+                expected_api = dict(enabled=prefs["enabled"], mode=prefs["mode"], running=expected["lux-voice"][0])
+                if (release(current()) / "pi5/modules/conversation/wake.py").is_file():
+                    expected_api["wake"] = prefs["wake"]
+                require(state == expected_api, "Voice API mismatch")
                 require(get("/api/settings/voice")["voice"] == prefs["voice"], "Piper preference mismatch")
                 require("link" in get("/api/drive"), "Invalid drive API")
                 require("playing" in get("/api/player"), "Invalid player API")
