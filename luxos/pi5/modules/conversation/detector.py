@@ -5,7 +5,8 @@ import ctypes as c
 import json
 import sys
 
-from modules.paths import HOME
+from modules.paths import HOME, CONVERSATION
+from .preference import pause_ms
 
 WAKE_MODELS = HOME / "models/wake-v1"
 
@@ -83,7 +84,8 @@ class Vad:
 
 class Segment:
     """One local decision per speech onset. Frames are 32 ms, 16 kHz mono."""
-    def __init__(self, decode, follow=False, seconds=6):
+    def __init__(self, decode, follow=False, seconds=6, pause=None):
+        self.pause = pause
         self.timeout = (seconds * 1000 + 31) // 32
         self.decode = decode
         self.follow = follow
@@ -110,6 +112,9 @@ class Segment:
             self.wait += 1
             if not speech:
                 return "timeout" if self.follow and self.wait >= self.timeout else None
+            # Freeze the threshold at speech onset, even if the panel changes mid-sentence.
+            milliseconds = self.pause() if self.pause else 1000
+            self.end_frames = (milliseconds + 31) // 32
             self.frames = list(self.history)
             self.size = len(self.frames)
         else:
@@ -137,7 +142,7 @@ class Segment:
                 return "timeout"
             if self.gap >= 21 and not self.follow and (self.size-self.gap)*.032 <= self.end + .16:
                 return "prompt"
-            if self.gap >= 29:
+            if self.gap >= self.end_frames:
                 return "turn"
 
 
@@ -148,7 +153,8 @@ def main():
     while command := stream.read(1):
         if command in (b"W", b"F"):
             vad.reset()
-            segment = Segment(rec.decode, command == b"F", stream.read(1)[0] if command == b"F" else 6)
+            segment = Segment(rec.decode, command == b"F", stream.read(1)[0] if command == b"F" else 6,
+                              pause=lambda: pause_ms(CONVERSATION))
             continue
         if command != b"A":
             raise ValueError("Invalid frame")

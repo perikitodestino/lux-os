@@ -4,6 +4,7 @@
 **Estado.** Política aprobada el 18 de diciembre de 2026.
 
 - `config.toml` identifica módulos, parámetros de proceso y dispositivos. Solo `[movement].port` identifica el USB verificado del robot. La activación de sensores pertenece al módulo. Los parámetros de procesamiento de conversación y volúmenes base son estructurales.
+- `conversation/pause_ms` fija el silencio final de una intervención por voz. Admite 1000 (predeterminado), 1500, 1750 o 2000 ms.
 - `conversation/follow` guarda la espera por silencio en segundos (5, 10, 15, 20, 30, 45 o 60). Cero o ausencia selecciona una respuesta.
 - `conversation/wake` guarda off, test (solo contador local) u on. Valor inicial off. Solo se aplica con conversación clásica encendida.
 - `conversation/{enabled,mode,voice,model}` conserva las elecciones de usuario. Activación on/off, modo classic/live, voz de Piper y modelo de texto opcional. Ausencia de preferencia inicial implica conversación apagada. Un valor inválido se investiga. El despliegue no escribe preferencias.

@@ -54,6 +54,17 @@ def wake_mode(directory):
     return mode if mode in {"on", "test"} else "off"
 
 
+PAUSES = (1000, 1500, 1750, 2000)
+
+
+def pause_ms(directory):
+    try:
+        value = int((directory / "pause_ms").read_text(encoding="utf8"))
+    except (OSError, ValueError):
+        return 1000
+    return value if value in PAUSES else 1000
+
+
 WINDOWS = (0, 5, 10, 15, 20, 30, 45, 60)
 
 
@@ -73,9 +84,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("wake", choices=("status", "off", "test", "on"))
     parser.add_argument("--follow", type=int, choices=WINDOWS)
+    parser.add_argument("--pause", type=int, choices=PAUSES)
     args = parser.parse_args()
     if args.wake != "status":
         write_setting(CONVERSATION / "wake", args.wake)
     if args.follow is not None:
         write_setting(CONVERSATION / "follow", str(args.follow))
-    print(json.dumps(dict(wake=wake_mode(CONVERSATION), follow=follow_seconds(CONVERSATION))))
+    if args.pause is not None:
+        write_setting(CONVERSATION / "pause_ms", str(args.pause))
+    print(json.dumps(dict(pauseMs=pause_ms(CONVERSATION), wake=wake_mode(CONVERSATION), follow=follow_seconds(CONVERSATION))))

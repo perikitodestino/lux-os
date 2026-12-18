@@ -49,6 +49,24 @@ class WakeTests(unittest.TestCase):
             self.assertTrue(wake.pipewire_playing())
             wake.pipewire_playing.until = 0
 
+    def test_speech_pause(self):
+        from modules.conversation.preference import pause_ms
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.assertEqual(pause_ms(directory), 1000)
+            for ms, frames in [(1000, 32), (1500, 47), (1750, 55), (2000, 63)]:
+                write_setting(directory / "pause_ms", str(ms))
+                segment = Segment(None, True, pause=lambda: pause_ms(directory))
+                segment.feed(b"", 1)
+                write_setting(directory / "pause_ms", "930")
+                self.assertEqual(pause_ms(directory), 1000)
+                for _ in range(frames - 1):
+                    self.assertIsNone(segment.feed(b"", 0))
+                segment.feed(b"", 1)
+                for _ in range(frames - 1):
+                    self.assertIsNone(segment.feed(b"", 0))
+                self.assertEqual(segment.feed(b"", 0), "turn")
+
     def test_conversation_window(self):
         segment = Segment(None, True, 15)
         for _ in range(468):

@@ -126,6 +126,14 @@ export default function ConversationControl() {
             <input type="radio" name="follow" checked={status.follow > 0}
               onChange={() => void update({ follow: 15 })} />
           </label>
+          <div className="settings-row row">
+            <span id="speech-pause-label">Pausa al hablar</span>
+            <select aria-labelledby="speech-pause-label" className="btn" value={status.pauseMs}
+              onChange={event => void update({ pauseMs: Number(event.target.value) })}>
+              {[1000, 1500, 1750, 2000].map(ms =>
+                <option key={ms} value={ms}>{(ms / 1000).toLocaleString("es-ES")} s</option>)}
+            </select>
+          </div>
           {status.follow > 0 && <div className="settings-row row">
             <span>Terminar tras un silencio de</span>
             <select className="btn" aria-label="Duración del silencio" value={status.follow}

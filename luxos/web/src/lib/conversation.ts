@@ -4,13 +4,14 @@ export type WakeMode = "off" | "test" | "on";
 
 export interface ConversationStatus {
   wake: WakeMode;
+  pauseMs: number;
   follow: number;
   enabled: boolean;
   running: boolean;
   mode: ConversationMode;
 }
 
-export type ConversationChange = { follow: number } | { wake: WakeMode } | { enabled: boolean } | { mode: ConversationMode };
+export type ConversationChange = { pauseMs: number } | { follow: number } | { wake: WakeMode } | { enabled: boolean } | { mode: ConversationMode };
 
 export type VoiceAction = "status" | "start" | "finish" | "cancel" | "keep";
 
