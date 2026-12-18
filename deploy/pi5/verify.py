@@ -66,12 +66,14 @@ def preferences():
 
     enabled = read("enabled", "off")
     mode = read("mode", "classic")
+    follow = int(read("follow", "0"))
+    require(follow in (0, 5, 10, 15, 20, 30, 45, 60), "Invalid follow window")
     wake = read("wake", "off")
     require(wake in {"off", "on", "test"}, "Unknown wake setting")
     voice = read("voice", "es_ES-sharvard-medium")
     require(enabled in {"on", "off"} and mode in {"classic", "live"}, "Invalid voice settings")
     require(voice in {"es_ES-sharvard-medium", "es_ES-carlfm-x_low"}, "Unknown voice")
-    return {"enabled": enabled == "on", "mode": mode, "voice": voice, "wake": wake}
+    return {"enabled": enabled == "on", "mode": mode, "voice": voice, "wake": wake, "follow": follow}
 
 
 def data():
@@ -155,6 +157,8 @@ def health(expected, prefs):
                 expected_api = dict(enabled=prefs["enabled"], mode=prefs["mode"], running=expected["lux-voice"][0])
                 if (release(current()) / "pi5/modules/conversation/wake.py").is_file():
                     expected_api["wake"] = prefs["wake"]
+                if "def follow_seconds(" in (release(current()) / "pi5/modules/conversation/preference.py").read_text():
+                    expected_api["follow"] = prefs["follow"]
                 require(state == expected_api, "Voice API mismatch")
                 require(get("/api/settings/voice")["voice"] == prefs["voice"], "Piper preference mismatch")
                 require("link" in get("/api/drive"), "Invalid drive API")

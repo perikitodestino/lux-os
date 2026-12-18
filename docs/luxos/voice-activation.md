@@ -34,7 +34,7 @@ Queda afinar con repeticiones a diferentes distancias, ruido y televisión, prob
 | «Lux…» y la pregunta empieza mientras prepara «Dime» | Cancela el aviso si todavía no ha sonado y procesa una sola petición. |
 | «Dime» y nadie contesta | Tras 6 s sin empezar a hablar vuelve a esperar el nombre en silencio. |
 | «Enciende la luz», «Lucas», «he hablado con Lux» | No iniciamos conversación. En la primera versión se exige el nombre al comienzo de una intervención. |
-| Lux termina de contestar | Vuelve a esperar «Lux». Una invocación por turno, conservando el hilo de la conversación clásica. |
+| Lux termina de contestar | Vuelve a esperar «Lux». Una respuesta pide el nombre en cada turno. En Conversación vuelve a escuchar tras la salida hasta el silencio configurado o una despedida independiente. Ambas conservan el hilo clásico. |
 
 El nombre es **Lux**. No imponer «Oye Lux» ni convertir cualquier «luz» transcrita en activación. Si ambas pronunciaciones resultan indistinguibles para este micrófono, medir el compromiso y decidir con el usuario. Una voz grabada diciendo «Lux» también podría activar el sistema. El detector no autentica a quien habla ni concede permiso de movimiento.
 

@@ -26,14 +26,15 @@ export const PATCH: APIRoute = async ({ request, url }) => {
   }
   const change = await request.json().catch(() => null);
   if (!change || Object.keys(change).length !== 1) return failure("Envía un único ajuste.", 400);
+  const follow = [0, 5, 10, 15, 20, 30, 45, 60].includes(change.follow);
   const wake = ["on", "off", "test"].includes(change.wake);
   const enabled = typeof change?.enabled === "boolean" && change.mode === undefined;
   const mode = (change?.mode === "classic" || change?.mode === "live") && change.enabled === undefined;
-  if (!wake && !enabled && !mode) return failure("Envía el encendido o el modo de conversación.", 400);
+  if (!follow && !wake && !enabled && !mode) return failure("Envía el encendido o el modo de conversación.", 400);
 
   try {
-    const state = await controlConversation(wake ? { wake: change.wake } : enabled ? { enabled: change.enabled } : { mode: change.mode });
-    if ((wake && state.wake !== change.wake) || (enabled && (state.enabled !== change.enabled || state.running !== state.enabled)) || (mode && state.mode !== change.mode)) {
+    const state = await controlConversation(follow ? { follow: change.follow } : wake ? { wake: change.wake } : enabled ? { enabled: change.enabled } : { mode: change.mode });
+    if ((follow && state.follow !== change.follow) || (wake && state.wake !== change.wake) || (enabled && (state.enabled !== change.enabled || state.running !== state.enabled)) || (mode && state.mode !== change.mode)) {
       return failure("El servicio todavía no está en el estado solicitado.", 503);
     }
     return Response.json(state, { headers });

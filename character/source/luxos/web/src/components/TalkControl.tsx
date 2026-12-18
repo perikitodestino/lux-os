@@ -202,7 +202,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
   }
 
   const wakeLabels: Record<string, string> = {
-    loading: "Preparando el detector", waiting: "Esperando «Lux»", listening: "Escuchando tu petición",
+    continuing: "Puedes seguir hablando sin decir Lux", loading: "Preparando el detector", waiting: "Esperando «Lux»", listening: "Escuchando tu petición",
     paused: "Detección en pausa", prompt: "Dime…", matched: "¡Lux detectado!",
     error: "Detector no disponible. Reintentando…",
   };

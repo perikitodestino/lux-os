@@ -54,13 +54,28 @@ def wake_mode(directory):
     return mode if mode in {"on", "test"} else "off"
 
 
+WINDOWS = (0, 5, 10, 15, 20, 30, 45, 60)
+
+
+def follow_seconds(directory):
+    try:
+        seconds = int((directory / "follow").read_text(encoding="utf8"))
+    except (FileNotFoundError, ValueError):
+        return 0
+    return seconds if seconds in WINDOWS else 0
+
+
 if __name__ == "__main__":
+    import json
     import argparse
     from modules.paths import CONVERSATION
 
     parser = argparse.ArgumentParser()
     parser.add_argument("wake", choices=("status", "off", "test", "on"))
+    parser.add_argument("--follow", type=int, choices=WINDOWS)
     args = parser.parse_args()
     if args.wake != "status":
         write_setting(CONVERSATION / "wake", args.wake)
-    print(wake_mode(CONVERSATION))
+    if args.follow is not None:
+        write_setting(CONVERSATION / "follow", str(args.follow))
+    print(json.dumps(dict(wake=wake_mode(CONVERSATION), follow=follow_seconds(CONVERSATION))))

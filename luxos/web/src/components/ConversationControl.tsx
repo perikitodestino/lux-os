@@ -112,6 +112,29 @@ export default function ConversationControl() {
             <span aria-hidden="true" />
           </button>
         </div>
+        <fieldset className="voice-mode" disabled={busy || status.mode !== "classic"}>
+          <legend className="eyebrow">Al decir «Lux»</legend>
+          <label>
+            <Mic size={20} aria-hidden="true" />
+            <span><strong>Una respuesta</strong><span>Di «Lux» para cada petición.</span></span>
+            <input type="radio" name="follow" checked={!status.follow}
+              onChange={() => void update({ follow: 0 })} />
+          </label>
+          <label>
+            <Speech size={20} aria-hidden="true" />
+            <span><strong>Conversación</strong><span>Continúa después de cada respuesta. Di «hasta luego» o guarda silencio para terminar.</span></span>
+            <input type="radio" name="follow" checked={status.follow > 0}
+              onChange={() => void update({ follow: 15 })} />
+          </label>
+          {status.follow > 0 && <div className="settings-row row">
+            <span>Terminar tras un silencio de</span>
+            <select className="btn" aria-label="Duración del silencio" value={status.follow}
+              onChange={event => void update({ follow: Number(event.target.value) })}>
+              {[5, 10, 15, 20, 30, 45, 60].map(seconds =>
+                <option key={seconds} value={seconds}>{seconds} s</option>)}
+            </select>
+          </div>}
+        </fieldset>
         <button type="button" className="btn" disabled={busy || status.mode !== "classic" || !status.running}
           onClick={() => void update({ wake: status.wake === "test" ? "off" : "test" })}>
           {status.wake === "test" ? "Terminar prueba y apagar escucha" : "Probar detección en silencio"}

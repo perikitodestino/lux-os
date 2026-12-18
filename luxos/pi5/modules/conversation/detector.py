@@ -83,7 +83,8 @@ class Vad:
 
 class Segment:
     """One local decision per speech onset. Frames are 32 ms, 16 kHz mono."""
-    def __init__(self, decode, follow=False):
+    def __init__(self, decode, follow=False, seconds=6):
+        self.timeout = (seconds * 1000 + 31) // 32
         self.decode = decode
         self.follow = follow
         self.reset()
@@ -108,7 +109,7 @@ class Segment:
             self.history.append(frame)
             self.wait += 1
             if not speech:
-                return "timeout" if self.follow and self.wait >= 188 else None
+                return "timeout" if self.follow and self.wait >= self.timeout else None
             self.frames = list(self.history)
             self.size = len(self.frames)
         else:
@@ -117,7 +118,7 @@ class Segment:
                 self.frames.append(frame)
         self.age += 1
         self.gap = 0 if speech else self.gap + 1
-        if self.age == 1 and not self.follow:
+        if self.age == 1:
             return "speech"
         if not self.accepted and (self.age >= 32 or self.gap >= 13):
             words = self.decode(b"".join(self.frames))
@@ -147,7 +148,7 @@ def main():
     while command := stream.read(1):
         if command in (b"W", b"F"):
             vad.reset()
-            segment = Segment(rec.decode, command == b"F")
+            segment = Segment(rec.decode, command == b"F", stream.read(1)[0] if command == b"F" else 6)
             continue
         if command != b"A":
             raise ValueError("Invalid frame")

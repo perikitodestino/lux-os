@@ -49,6 +49,42 @@ class WakeTests(unittest.TestCase):
             self.assertTrue(wake.pipewire_playing())
             wake.pipewire_playing.until = 0
 
+    def test_conversation_window(self):
+        segment = Segment(None, True, 15)
+        for _ in range(468):
+            self.assertIsNone(segment.feed(b"", 0))
+        self.assertEqual(segment.feed(b"", 0), "timeout")
+        segment.reset()
+        for _ in range(467):
+            segment.feed(b"", 0)
+        self.assertEqual(segment.feed(b"", 1), "speech")
+        for _ in range(80):
+            self.assertIsNone(segment.feed(b"", 1))
+
+    def test_farewell(self):
+        from modules.conversation.service import farewell
+        for line in ("¡Hasta luego, Lux!", "Adiós.", "Terminamos", "Lux, hasta mañana"):
+            self.assertTrue(farewell(line))
+        for line in ("No terminamos", "¿Cómo se dice hasta luego en inglés?", "Dime adiós en francés"):
+            self.assertFalse(farewell(line))
+
+    def test_resume_only_successful_voice_turns(self):
+        from concurrent.futures import Future
+        from threading import Event
+        from modules.conversation import wake
+        with TemporaryDirectory() as tmp, patch.object(wake, "CONVERSATION", Path(tmp)), patch.object(wake, "playing", return_value=False):
+            write_setting(Path(tmp) / "wake", "on")
+            write_setting(Path(tmp) / "follow", "15")
+            thread = wake.Wake(VoiceInput("classic", ButtonController("mic", Mock())), Event())
+            for result in (True, False, None):
+                turn = Future()
+                turn.set_result(result)
+                self.assertEqual(thread.resume(turn, "on", 15), result is True)
+            write_setting(Path(tmp) / "follow", "0")
+            turn = Future()
+            turn.set_result(True)
+            self.assertFalse(thread.resume(turn, "on", 15))
+
     def test_follow_timeout(self):
         s = Segment(None, True)
         self.assertEqual([s.feed(b"", 0) for _ in range(188)].count("timeout"), 1)

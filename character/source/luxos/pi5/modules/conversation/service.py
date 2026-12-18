@@ -19,6 +19,13 @@ from .input import run_input
 LOG = logging.getLogger("lux.conversacion")
 
 
+def farewell(text):
+    words = " ".join(re.findall(r"[^\W_]+", text.casefold()))
+    return bool(re.fullmatch(
+        r"(?:lu[xz] )?(?:vale |bueno |gracias )?(?:adi[oó]s|hasta luego|hasta pronto|"
+        r"hasta mañana|nos vemos|terminamos|fin de la conversaci[oó]n|chao)(?: lu[xz])?", words))
+
+
 class TurnWorker:
     def __init__(self, audio_settings, whisper_threads, stop):
         self.dialogue = None
@@ -45,6 +52,10 @@ class TurnWorker:
             if self.stop.is_set() or not phrase or re.fullmatch(r"[\[(].*[\])]", phrase):
                 return
 
+            continuing = getattr(capture, "continuous", False) is True
+            if continuing and farewell(phrase):
+                speak("Hasta luego.", capture.path.parent, **self.audio_settings)
+                return False
             if self.sentences:
                 with Speech(capture.path.parent, released_at, self.stop, **self.audio_settings) as speech:
                     try:
@@ -60,7 +71,7 @@ class TurnWorker:
                         answer = "No he podido pedir una respuesta. Puedes decir reintenta."
                     if not self.stop.is_set():
                         speech.finish(answer)
-                return
+                return continuing and not self.stop.is_set()
             start = time.monotonic()
             try:
                 if self.dialogue is None:
@@ -74,6 +85,7 @@ class TurnWorker:
                 return
             try:
                 speak(answer, capture.path.parent, released_at, **self.audio_settings)
+                return continuing
             except subprocess.TimeoutExpired as error:
                 program = Path(error.cmd[0]).name
                 raise RuntimeError(f"{program} superó su plazo de {error.timeout:.1f} s") from None

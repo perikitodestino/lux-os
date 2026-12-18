@@ -11,7 +11,7 @@ import time
 
 from modules.paths import CONVERSATION, PIPER
 from modules.playback.audio import speak
-from .preference import wake_mode
+from .preference import wake_mode, follow_seconds
 
 LOG = logging.getLogger("lux.wake")
 
@@ -106,7 +106,9 @@ class Wake(Thread):
                             self.phase = "paused"
                             self.stop.wait(.25)
                             continue
-                        if self.listen(engine, mode, False) == "prompt" and mode == "on":
+                        seconds = follow_seconds(CONVERSATION) if mode == "on" else 0
+                        result = self.listen(engine, mode, False, seconds)
+                        if result == "prompt" and mode == "on":
                             with self.voice.lock:
                                 if not self.valid(mode) or playing():
                                     continue
@@ -114,7 +116,9 @@ class Wake(Thread):
                             with TemporaryDirectory(prefix="wake-") as scratch:
                                 speak("Dime", Path(scratch), **self.control.notice)
                             self.stop.wait(.12)
-                            self.listen(engine, mode, True)
+                            result = self.listen(engine, mode, True, seconds)
+                        while seconds and self.resume(result, mode, seconds):
+                            result = self.listen(engine, mode, True, seconds)
             except Exception:
                 LOG.exception("Detector de voz no disponible")
                 self.phase = "error"
@@ -123,15 +127,34 @@ class Wake(Thread):
                 with self.voice.lock:
                     self.release()
 
-    def listen(self, engine, mode, follow):
+    def resume(self, turn, mode, seconds):
+        if not turn:
+            return False
+        while not self.stop.wait(.04):
+            if wake_mode(CONVERSATION) != mode or follow_seconds(CONVERSATION) != seconds:
+                return False
+            if not turn.done():
+                self.phase = "paused"
+                continue
+            if turn.cancelled() or turn.exception() or turn.result() is not True:
+                return False
+            # Let the output stream drain before rearming the microphone.
+            if self.stop.wait(.12):
+                return False
+            with self.voice.lock:
+                self.control.completed()
+                return self.valid(mode) and not playing()
+        return False
+
+    def listen(self, engine, mode, follow, seconds):
         history = deque(maxlen=64)
         clip = None
-        engine.stdin.write(b"F" if follow else b"W")
+        engine.stdin.write(b"F" + bytes([seconds or 6]) if follow else b"W")
         engine.stdin.flush()
         with self.voice.lock:
             if not self.valid(mode):
                 return
-            self.phase = "listening" if follow else "waiting"
+            self.phase = ("continuing" if seconds else "listening") if follow else "waiting"
             self.mic = mic = subprocess.Popen(
                 ["arecord", "-q", "-D", self.control.audio_device, "-c", "1", "-r", "16000",
                  "-f", "S16_LE", "-t", "raw", "--period-size=512", "--buffer-size=8192"],
@@ -139,7 +162,7 @@ class Wake(Thread):
         try:
             while not self.stop.is_set():
                 with self.voice.lock:
-                    if mic is not self.mic or not self.valid(mode):
+                    if mic is not self.mic or not self.valid(mode) or (mode == "on" and follow_seconds(CONVERSATION) != seconds):
                         return
                 if playing():
                     return
@@ -169,9 +192,10 @@ class Wake(Thread):
                     clip = self.control.capture_factory(None)
                     clip.invoked = True
                     clip.samples.write_bytes(b"".join(list(history)[-int(event[1]):]))
-                elif follow and clip is None:
+                elif follow and code == "speech" and clip is None:
+                    self.phase = "listening"
                     clip = self.control.capture_factory(None)
-                    clip.samples.write_bytes(frame)
+                    clip.samples.write_bytes(b"".join(list(history)[-8:]))
                 elif clip:
                     with clip.samples.open("ab") as out:
                         out.write(frame)
@@ -182,8 +206,10 @@ class Wake(Thread):
                         if self.mic is mic and self.valid(mode) and not playing():
                             self.release()
                             self.control.error = None
+                            clip.continuous = bool(seconds)
                             self.control.turn = self.control.submit(clip, time.monotonic())
                             clip = None
+                            return self.control.turn
                     return
         except (ValueError, OSError):
             if self.mic is mic:
