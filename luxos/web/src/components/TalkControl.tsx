@@ -37,6 +37,35 @@ async function send(action: VoiceAction, client: string, keepalive = false): Pro
   return response.json();
 }
 
+function ClassicVoice() {
+  const [voice, setVoice] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  async function load(next?: string) {
+    setSaving(true);
+    try {
+      const response = await fetch("/api/settings/voice", next ? {
+        method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({voice:next})
+      } : {cache:"no-store"});
+      if (!response.ok) throw Error();
+      setVoice((await response.json()).voice);
+      setMessage(next ? "Voz guardada en la Pi" : "");
+    } catch { setMessage(next ? "No se pudo guardar la voz" : "No se pudo consultar la voz"); }
+    finally { setSaving(false); }
+  }
+  useEffect(() => { void load(); }, []);
+  return <div style={{display:"flex", gap:12, alignItems:"center", flexWrap:"wrap"}}>
+    <label htmlFor="classic-voice">Voz de Lux</label>
+    <select id="classic-voice" className="btn" disabled={saving || !voice} value={voice}
+      onChange={event => void load(event.target.value)}>
+      {!voice && <option value="">Consultar voz…</option>}
+      <option value="es_ES-sharvard-medium">Sharvard · Medium</option>
+      <option value="es_ES-carlfm-x_low">CarlFM · X-Low</option>
+    </select>
+    <small role="status" className="muted">{saving ? "Consultando…" : message}</small>
+  </div>;
+}
+
 export default function TalkControl({ initial }: { initial: HardwareStatus }) {
   const hardware = useAudio(initial);
   const paused = useSuspended();
@@ -264,6 +293,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
         )
       )}
       </div>
+      {status?.mode === "classic" && <ClassicVoice />}
       {(error || status?.error) && <p className="settings-error" role="alert">{error || status?.error}</p>}
     </section>
   );

@@ -25,6 +25,12 @@ def synthesize(phrase, output, *, voice="es_ES-sharvard-medium"):
 def speak(phrase, scratch, released_at=None, *, voice="es_ES-sharvard-medium", volume=0.60):
     output = scratch / "respuesta.wav"
     start = time.monotonic()
+    try:
+        selected = (Path.home() / ".config/lux-os/classic-voice").read_text().strip()
+        if selected in ("es_ES-sharvard-medium", "es_ES-carlfm-x_low"):
+            voice = selected
+    except FileNotFoundError:
+        pass
     synthesize(phrase, output, voice=voice)
     LOG.info("Piper generó el archivo en %.2f s", time.monotonic() - start)
     if released_at is not None:

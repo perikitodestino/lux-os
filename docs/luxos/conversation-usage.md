@@ -42,3 +42,9 @@ En `[playback]` de `~/.config/lux-os/config.toml`, `live_volume` ajusta solo la 
 ## Evidencia del panel
 
 La integración inicial cefc072 se probó con controladores y audio simulados. El usuario validó Live en la Pi. La corrección 9297be9 de clásico completó un turno sintético. Se conserva pendiente un turno específico de regresión con micrófono real. La grabación bloqueada aa5bc4c se probó en navegador con ratón, tacto emulado y API simulada, incluyendo envío y cancelación. La pestaña mantiene el control renovando su turno. En f4008ab se comprobó que la preferencia apagada impedía arrancar voz incluso mediante systemd.
+
+### Voz del modo clásico · 18 de diciembre de 2026
+
+En Conversación, Voz de Lux elige Sharvard Medium (inicial) o CarlFM X-Low para la siguiente síntesis clásica. La Pi conserva la preferencia en ~/.config/lux-os/classic-voice mediante GET y PATCH de /api/settings/voice. Se mantiene al reiniciar y al alternar modos. GPT Live y sus avisos conservan sus voces. El instalador descarga ambos modelos. La copia privada incluye la preferencia desde el próximo respaldo.
+
+Probado en la Pi con configuración aislada y reproducción silenciada. Ambas selecciones se guardaron y Piper generó WAV a 22 050 y 16 000 Hz respectivamente. Queda la comparación de escucha.

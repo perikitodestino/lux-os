@@ -28,7 +28,7 @@ WEB_SOURCES = (
     "src/components/Devices.tsx", "src/lib/conversation.ts", "src/lib/device.ts",
     "src/lib/updates.ts", "src/lib/observe.ts", "src/lib/status.ts", "src/lib/system.ts",
     "src/pages/conversation.astro", "src/pages/settings.astro",
-    "src/pages/api/conversation.ts", "src/pages/api/settings/conversation.ts",
+    "src/pages/api/conversation.ts", "src/pages/api/settings/conversation.ts", "src/pages/api/settings/voice.ts",
     "src/server/conversation.ts", "src/styles/voice.css", "src/styles/devices.css",
 )
 
@@ -46,7 +46,7 @@ def stream_snapshot(state_only):
     sources = (
         DATA_DIR, CONFIG_DIR,
         ".config/lux-os/config.toml", ".config/lux-os/conversation-enabled",
-        ".config/lux-os/conversation-mode",
+        ".config/lux-os/conversation-mode", ".config/lux-os/classic-voice",
         ".config/systemd/user/lux-voice.service",
         ".config/systemd/user/lux-voice.service.d",
         ".config/systemd/user/lux-conversacion.service",

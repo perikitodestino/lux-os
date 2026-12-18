@@ -44,3 +44,6 @@ verify_download "$voice_url/es_ES-sharvard-medium.onnx" \
     "$voice/es_ES-sharvard-medium.onnx" 234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b78c1b62d8608c528a54
 verify_download "$voice_url/es_ES-sharvard-medium.onnx.json" \
     "$voice/es_ES-sharvard-medium.onnx.json" c3d92a576c2fb5ac5120c9feeb6dd09e6577a564e20c75b91981ee1ceb441a90
+carl_url="https://huggingface.co/rhasspy/piper-voices/resolve/$voice_revision/es/es_ES/carlfm/x_low"
+verify_download "$carl_url/es_ES-carlfm-x_low.onnx" "$voice/es_ES-carlfm-x_low.onnx" d69677323a907cd4963f42b29c20a98b5d6bfa7f3e64df339915e4650c00d125
+verify_download "$carl_url/es_ES-carlfm-x_low.onnx.json" "$voice/es_ES-carlfm-x_low.onnx.json" d9bdfa9ff01eb2bc9e62e7d2593939d1e4c4d8eb7cf75f972731539d12399966
