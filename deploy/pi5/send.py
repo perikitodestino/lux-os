@@ -35,7 +35,9 @@ with tempfile.TemporaryDirectory(dir=dest,prefix="source-") as work:
     args=sys.argv[2:]
     code=subprocess.run(["python3","-m","unittest","discover","-s","tests/deploy"]).returncode
     if not code:
-        if args[0]=="bootstrap":
+        if args[0]=="wake-assets":
+            command=["python3","deploy/pi5/wake_assets.py"]
+        elif args[0]=="bootstrap":
             command=["bash","deploy/pi5/install-dependencies.sh",*args[1:]]
         elif args[0] in ("migrate","archive"):
             command=["python3","deploy/pi5/migrate_legacy.py",*args]
@@ -67,7 +69,7 @@ def send(paths, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["bootstrap", "check", "prepare", "deploy"])
+    parser.add_argument("action", choices=["wake-assets", "bootstrap", "check", "prepare", "deploy"])
     parser.add_argument("--from-legacy", action="store_true")
     args = parser.parse_args()
     if args.from_legacy and args.action != "bootstrap":

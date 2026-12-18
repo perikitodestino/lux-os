@@ -17,6 +17,7 @@ SCOPES = (
     "luxos/pi5/main.py",
     "luxos/pi5/modules/paths.py",
     "deploy/pi5/layout.py",
+    "deploy/pi5/wake_assets.py",
     "deploy/pi5/layout.toml",
     "deploy/pi5/model-hashes.txt",
     "deploy/pi5/wheel_cache.py",
