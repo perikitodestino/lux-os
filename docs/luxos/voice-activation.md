@@ -1,8 +1,15 @@
 ﻿# Invocar a Lux por voz
 
-**Estado al 18 de diciembre de 2026.** Plan de implementación para la Pi 5. Investigación y comprobación de vocabulario en Windows. Sin instalación, grabaciones ni cambios en servicios.
-**Objetivo.** Hablar con el personaje de Lux a distancia, sin abrir la web, con control explícito sobre la escucha permanente.
+**Estado al 18 de diciembre de 2026.** Primera implementación en clásico. Los objetivos del plan original se contrastan con el registro siguiente.
+**Alcance.** Hablar con el personaje de Lux a distancia, sin abrir la web, con control explícito sobre la escucha permanente.
 **Contexto.** [Ensayo retirado](../experiments/voice-wake-word.md) · [Controles actuales](conversation-usage.md) · [Conversación progresiva](conversation-latency.md).
+
+## Primera versión y límites de validación
+
+- El selector guarda off, test u on en Configuración → Conversación. El modo test cuenta candidatos sin reproducir audio, transcribir ni contactar con GPT. Las pulsaciones manuales siguen siendo turnos normales. El contador es volátil y acumulado desde el arranque de voz.
+- Vosk 0.3.45 ARM64 con gramática española limitada y Silero VAD 6.2.1 en el entorno ONNX de Piper. Instalación adicional con `python deploy/pi5/send.py wake-assets` antes de desplegar sobre un entorno anterior. Bootstrap incluye el paso. Modelos y biblioteca verificados por hash. El proceso se descarga al apagar el detector.
+- Bloques de 32 ms, 256 ms de margen inicial, decisión sobre el primer segundo o tras 416 ms de silencio. Umbral inicial de confianza 0,72. Un nombre aislado espera unos 670 ms de silencio. Una petición espera unos 930 ms. Escucha posterior a «Dime» de 6 s, límite automático de 60 s. Umbrales internos pendientes de calibración. Durante reproducción ALSA se suspende la escucha. El inicio manual puede cancelar captura automática pendiente.
+- En la Pi, audio sintético de Piper por tubería sin altavoces. Se corrigieron tiempos acumulados de Vosk creando un reconocedor por intervención y reutilizando el modelo. En una pasada se clasificaron nombre solo, dos peticiones y cinco negativos. Pendiente validar con el micrófono real, medir consumo y estimar falsos positivos. No se ha comparado todavía con vocabulario libre.
 
 ## Comportamiento que debe percibir José Antonio
 

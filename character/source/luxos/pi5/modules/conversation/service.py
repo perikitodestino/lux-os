@@ -39,6 +39,8 @@ class TurnWorker:
             LOG.info("Captura cerrada +%.3fs", time.monotonic()-released_at)
             phrase = (capture.transcript() if isinstance(capture, ProgressiveCapture)
                       else transcribe(capture.path, self.whisper_threads))
+            if getattr(capture, "invoked", False) and phrase:
+                phrase = re.sub(r"(?i)^[¿¡ ]*lu[xz]\b[ ,.!:;?…-]*", "", phrase).strip()
             LOG.info("Texto definitivo +%.3fs", time.monotonic()-released_at)
             if self.stop.is_set() or not phrase or re.fullmatch(r"[\[(].*[\])]", phrase):
                 return
@@ -173,4 +175,5 @@ def run(settings, config, stop):
             return Capture(device)
 
         controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at), capture)
+        controller.notice = worker.audio_settings
         run_input("classic", controller, config.get("movement", {}).get("port"), stop)

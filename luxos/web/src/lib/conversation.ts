@@ -1,16 +1,22 @@
 export type ConversationMode = "classic" | "live";
 
+export type WakeMode = "off" | "test" | "on";
+
 export interface ConversationStatus {
+  wake: WakeMode;
   enabled: boolean;
   running: boolean;
   mode: ConversationMode;
 }
 
-export type ConversationChange = { enabled: boolean } | { mode: ConversationMode };
+export type ConversationChange = { wake: WakeMode } | { enabled: boolean } | { mode: ConversationMode };
 
 export type VoiceAction = "status" | "start" | "finish" | "cancel" | "keep";
 
 export interface VoiceStatus {
+  wakeState?: string;
+  detections?: number;
+  silent?: boolean;
   mode?: ConversationMode;
   state: "off" | "unavailable" | "idle" | "starting" | "recording" | "processing" | "listening" | "closing" | "error";
   owned: boolean;

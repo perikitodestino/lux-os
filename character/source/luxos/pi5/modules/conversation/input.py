@@ -21,6 +21,7 @@ class VoiceInput:
         self.owner = None
         self.pico_pressed = None
         self.deadline = 0
+        self.wake = None
 
     def _state(self):
         self.controller.completed()
@@ -33,6 +34,8 @@ class VoiceInput:
                 except RuntimeError as error:
                     LOG.warning("Al cerrar la captura: %s", error)
                 state = self.controller.state()
+        if state == "idle" and self.wake and self.wake.phase == "prompt":
+            return "processing"
         if state == "idle":
             self.owner = None
         return state
@@ -54,6 +57,8 @@ class VoiceInput:
             if self.owner == PICO:
                 return self.controller.event(sequence, pressed)
             if state == "idle" and previous is False and pressed:
+                if self.wake:
+                    self.wake.release()
                 self.controller.event(sequence, False)
                 ready = self.controller.event(sequence, True)
                 self.owner = PICO
@@ -66,6 +71,8 @@ class VoiceInput:
             if action == "start" and self.owner != client:
                 if state != "idle":
                     return self._status(state, client, "Lux está ocupado.")
+                if self.wake:
+                    self.wake.release()
                 self.controller.event(0, False)
                 self.controller.event(0, True)
                 self.owner = client
@@ -84,6 +91,7 @@ class VoiceInput:
 
     def _status(self, state, client, error=None):
         return {
+            **({"wakeState": self.wake.phase, "detections": self.wake.count, "silent": self.wake.silent} if self.wake else {}),
             "mode": self.mode,
             "state": state,
             "owned": bool(client and self.owner == client),
@@ -114,6 +122,10 @@ def run_input(mode, controller, port, stop):
     with socketserver.UnixStreamServer(str(path), Request) as server:
         path.chmod(0o600)
         server.timeout = 0.1
+        if mode == "classic":
+            from .wake import Wake
+            voice.wake = Wake(voice, stop)
+            voice.wake.start()
         button = None
         if port and os.environ.get("LUX_PICO_RC") != "1":
             from .button import run_button
@@ -126,6 +138,8 @@ def run_input(mode, controller, port, stop):
                 voice.completed()
         finally:
             stop.set()
+            if voice.wake:
+                voice.wake.join(timeout=5)
             if button:
                 button.join()
             try:

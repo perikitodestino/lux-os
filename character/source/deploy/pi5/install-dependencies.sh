@@ -80,5 +80,6 @@ else
     fetch https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task models/vision/hand_landmarker.task
     fetch https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3 assets/audio/speaker-test.mp3
 fi
+python3 "$files/wake_assets.py"
 sha256sum -c "$files/model-hashes.txt"
 dpkg-query -W -f='${binary:Package}\t${Version}\n' > runtime/system-packages.tsv

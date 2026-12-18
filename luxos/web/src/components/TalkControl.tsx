@@ -201,6 +201,11 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
     void command(canEnd ? "finish" : "start");
   }
 
+  const wakeLabels: Record<string, string> = {
+    loading: "Preparando el detector", waiting: "Esperando «Lux»", listening: "Escuchando tu petición",
+    paused: "Detección en pausa", prompt: "Dime…", matched: "¡Lux detectado!",
+    error: "Detector no disponible. Reintentando…",
+  };
   const unavailable = !status || status.state === "off" || status.state === "unavailable";
   const missing = blocked && status?.state === "idle";
   const Icon = capturing ? AudioLines : unavailable || missing ? MicOff : Mic;
@@ -219,6 +224,10 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
           ? "Grabando sin mantener pulsado"
           : status ? labels[status.state] : "Conectando con Lux…"}
       </p>
+      {!paused && status?.wakeState && wakeLabels[status.wakeState] && (
+        <p className="eyebrow">{wakeLabels[status.wakeState]} · {status.detections} detecciones
+          {status.silent ? " · Prueba silenciosa" : ""}</p>
+      )}
       {status?.state === "off" ? (
         <a className="btn" href="/settings/">Ir a Configuración</a>
       ) : missing ? (

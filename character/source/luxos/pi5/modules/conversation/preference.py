@@ -44,3 +44,23 @@ def write_setting(path, value):
         finally:
             if os.path.exists(pending.name):
                 os.unlink(pending.name)
+
+
+def wake_mode(directory):
+    try:
+        mode = (directory / "wake").read_text(encoding="utf8").strip()
+    except FileNotFoundError:
+        return "off"
+    return mode if mode in {"on", "test"} else "off"
+
+
+if __name__ == "__main__":
+    import argparse
+    from modules.paths import CONVERSATION
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("wake", choices=("status", "off", "test", "on"))
+    args = parser.parse_args()
+    if args.wake != "status":
+        write_setting(CONVERSATION / "wake", args.wake)
+    print(wake_mode(CONVERSATION))

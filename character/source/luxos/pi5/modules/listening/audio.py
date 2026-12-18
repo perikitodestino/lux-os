@@ -20,6 +20,9 @@ class Capture:
         self.temp = TemporaryDirectory(prefix="lux-voz-")
         self.path = Path(self.temp.name) / "micro.wav"
         self.samples = self.path.with_suffix(".pcm")
+        self.process = None
+        if device is None:
+            return  # The wake reader supplies PCM from its existing ALSA stream.
         self.errors = Path(self.temp.name) / "arecord.log"
         try:
             with self.errors.open("wb") as error_file:
@@ -35,6 +38,15 @@ class Capture:
         return self.samples.exists() and self.samples.stat().st_size >= 2
 
     def stop(self):
+        if self.process is not None:
+            self._stop_recorder()
+        if self.ready():
+            with self.samples.open("rb") as samples, wave.open(str(self.path), "wb") as clip:
+                clip.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+                while chunk := samples.read(65536):
+                    clip.writeframesraw(chunk)
+
+    def _stop_recorder(self):
         stopping = self.process.poll() is None
         if stopping:
             self.process.send_signal(signal.SIGINT)
@@ -49,12 +61,6 @@ class Capture:
             # ALSA can return EINTR while handling our SIGINT during a PCM read.
             if not (stopping and status == 1 and error.endswith("Interrupted system call")):
                 raise RuntimeError(error or "Error de captura")
-        if self.ready():
-            with self.samples.open("rb") as samples, wave.open(str(self.path), "wb") as clip:
-                clip.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
-                while chunk := samples.read(65536):
-                    clip.writeframesraw(chunk)
-
     def cleanup(self):
         try:
             self.stop()

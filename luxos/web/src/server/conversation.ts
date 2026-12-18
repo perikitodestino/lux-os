@@ -8,14 +8,18 @@ const exec = promisify(execFile);
 const launcher = resolve(process.cwd(), "../pi5/main.py");
 
 export async function controlConversation(change?: ConversationChange): Promise<ConversationStatus> {
-  const command = !change ? "status" : "mode" in change ? change.mode : change.enabled ? "on" : "off";
+  const preference = change && "wake" in change ? change.wake : "status";
+  const { stdout: saved } = await exec("/usr/bin/python3", ["-B", "-m", "modules.conversation.preference", preference],
+    { cwd: resolve(process.cwd(), "../pi5"), timeout: 2000 });
+  const wake = saved.trim() as ConversationStatus["wake"];
+  const command = !change || "wake" in change ? "status" : "mode" in change ? change.mode : change.enabled ? "on" : "off";
   const { stdout } = await exec("/usr/bin/python3", [launcher, "--conversation", command], {
     timeout: change === undefined ? 2000 : 35_000,
   });
   const { enabled, mode } = JSON.parse(stdout);
-  if (typeof enabled !== "boolean" || (mode !== "classic" && mode !== "live")) throw new Error("Invalid voice preference");
+  if (!["off", "test", "on"].includes(wake) || typeof enabled !== "boolean" || (mode !== "classic" && mode !== "live")) throw new Error("Invalid voice preference");
   const { stdout: state } = await exec("systemctl", ["--user", "show", "lux-voice.service", "-p", "ActiveState", "--value"], {
     timeout: 1800,
   });
-  return { enabled, mode, running: state.trim() === "active" };
+  return { enabled, wake, mode, running: state.trim() === "active" };
 }

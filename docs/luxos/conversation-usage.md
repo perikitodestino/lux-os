@@ -9,6 +9,8 @@ Para recuperar el historial, el perfil o el código de voz consulta [la carpeta 
 
 ## En la Pi
 
+**Invocar por voz.** En Configuración → Conversación, activar «Activar al decir Lux» para escuchar localmente en clásico. El botón manual funciona también con detección apagada. La prueba silenciosa sustituye la detección normal y muestra el contador desde el inicio del servicio en Conversación. Al terminar la prueba queda apagada. El ajuste persiste aunque se cierre el navegador. [Detalles y límites](voice-activation.md).
+
 **Configuración → Conversación** controla `lux-voice.service`. Los archivos `~/Lux/config/conversation/enabled` y `mode` guardan el encendido y el modo por separado. Sin ajustes guardados la conversación queda apagada y el modo predeterminado es el clásico. Si la voz está apagada, cambiar el modo solo guarda la elección. Si está funcionando, cambiar el modo reinicia esa unidad y cierra cualquier turno abierto.
 
 - Estado del servicio con `systemctl --user status lux-voice.service`.

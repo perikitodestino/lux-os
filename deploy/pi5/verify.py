@@ -66,10 +66,12 @@ def preferences():
 
     enabled = read("enabled", "off")
     mode = read("mode", "classic")
+    wake = read("wake", "off")
+    require(wake in {"off", "on", "test"}, "Unknown wake setting")
     voice = read("voice", "es_ES-sharvard-medium")
     require(enabled in {"on", "off"} and mode in {"classic", "live"}, "Invalid voice settings")
     require(voice in {"es_ES-sharvard-medium", "es_ES-carlfm-x_low"}, "Unknown voice")
-    return {"enabled": enabled == "on", "mode": mode, "voice": voice}
+    return {"enabled": enabled == "on", "mode": mode, "voice": voice, "wake": wake}
 
 
 def data():

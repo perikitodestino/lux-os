@@ -30,6 +30,7 @@ SCOPES = (
     "deploy/pi5/lux-voice.service",
     "deploy/pi5/piper-requirements.txt",
     "deploy/pi5/voice-requirements.txt",
+    "tests/pi5/test_wake.py",
     "tests/pi5/test_live.py",
     "tests/pi5/test_latency.py",
     "tests/pi5/test_voice_input.py",

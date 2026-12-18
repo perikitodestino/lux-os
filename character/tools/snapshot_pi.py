@@ -59,6 +59,7 @@ def stream_snapshot(state_only):
         sources += (
             "Lux/runtime/python/voice", "Lux/runtime/whisper", "Lux/runtime/piper",
             "Lux/models/whisper", "Lux/models/piper",
+            *(["Lux/models/wake-v1"] if (home / "Lux/models/wake-v1").is_dir() else []),
         )
 
     def include(member):

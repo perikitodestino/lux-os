@@ -93,6 +93,30 @@ export default function ConversationControl() {
           })}
         </fieldset>
       )}
+      {status && <>
+        <div className="settings-row row">
+          <div className="audio-title">
+            <span className="tile-icon"><Mic size={18} aria-hidden="true" /></span>
+            <div>
+              <h3 id="wake-title">Activar al decir «Lux»</h3>
+              <p id="wake-help">{!status.running || status.mode !== "classic"
+                ? "Disponible con la conversación clásica encendida."
+                : status.wake === "off" ? "Solo con el botón de hablar."
+                : status.wake === "test" ? "Cuenta las detecciones en Conversación sin responder."
+                : "Escucha local incluso al cerrar la web. El botón sigue disponible."}</p>
+            </div>
+          </div>
+          <button type="button" className="settings-switch" role="switch" aria-checked={status.wake === "on"}
+            aria-labelledby="wake-title" aria-describedby="wake-help" disabled={busy}
+            onClick={() => void update({ wake: status.wake === "on" ? "off" : "on" })}>
+            <span aria-hidden="true" />
+          </button>
+        </div>
+        <button type="button" className="btn" disabled={busy || status.mode !== "classic" || !status.running}
+          onClick={() => void update({ wake: status.wake === "test" ? "off" : "test" })}>
+          {status.wake === "test" ? "Terminar prueba y apagar escucha" : "Probar detección en silencio"}
+        </button>
+      </>}
       {error && <p role="alert" className="settings-error">{error}</p>}
     </section>
   );
