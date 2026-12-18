@@ -1,4 +1,5 @@
 from contextlib import closing
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -55,6 +56,26 @@ class GuardTests(unittest.TestCase):
             layout.switch(release)
             self.assertEqual(layout.current(), release)
             self.assertEqual(profile.read_text(), "test")
+
+    def test_detect_tampering_and_unlisted_files(self):
+        install = layout.release(self.name)
+        for sub in layout.POLICY["release"]:
+            (install / sub).mkdir(parents=True)
+        for rel in ("pi5/main.py", "tools/maintenance/layout.toml", "web/dist/server/entry.mjs",
+                    *(f"services/{unit}.service" for unit in layout.UNITS)):
+            f = install / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("test")
+        manifest = {"id": self.name, "commit": "123456abcdef" + "0"*28, "files": layout.inventory(install)}
+        (install / "manifest.json").write_text(json.dumps(manifest))
+        self.assertEqual(layout.check_release(install), manifest)
+        (install / "pi5/main.py").write_text("edited")
+        with self.assertRaisesRegex(RuntimeError, "Integrity mismatch"):
+            layout.check_release(install)
+        (install / "pi5/main.py").write_text("test")
+        (install / "web/extra").write_text("experiment")
+        with self.assertRaisesRegex(RuntimeError, "Integrity mismatch"):
+            layout.check_release(install)
 
     def test_wal_and_refuse_overwrite(self):
         db = self.home / "live.db"

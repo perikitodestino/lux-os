@@ -1,4 +1,7 @@
 """Read-only checks. Never request capture, audio output, API tokens or motor actions."""
+import sys
+sys.dont_write_bytecode = True
+
 from contextlib import closing
 import json
 import os
@@ -32,8 +35,10 @@ def get(path):
         return json.load(response) if path.startswith("/api/") else response.read()
 
 
-def idle(states):
-    if states["lux-web"][0]:
+def idle(states, changed=UNITS):
+    voice = states["lux-voice"][0] and bool({"lux-web", "lux-voice"}.intersection(changed))
+    drive = states["lux-drive"][0] and "lux-drive" in changed
+    if states["lux-web"][0] and "lux-web" in changed:
         player = get("/api/player")
         require(not any(player.get(k) for k in ("playing", "paused", "uploading", "name")), "Player busy")
         try:
@@ -43,13 +48,14 @@ def idle(states):
                 raise
             testing = False  # an unplugged output is valid
         require(not testing, "Speaker test running")
-        if states["lux-voice"][0]:
+    if states["lux-web"][0]:
+        if voice:
             require(get("/api/conversation?client=" + "a"*32)["state"] == "idle", "Voice busy")
-        if states["lux-drive"][0]:
+        if drive:
             require(get("/api/drive").get("link") == "offline", "Robot connected, coordinate maintenance first")
-    elif states["lux-voice"][0] or states["lux-drive"][0]:
+    elif voice or drive:
         raise RuntimeError("Cannot verify idle state without web")
-    if states["lux-drive"][0]:
+    if drive:
         require(not any(Path("/dev/serial/by-id").glob("*MicroPython*")), "Verify Pico before maintenance")
 
 
@@ -84,12 +90,18 @@ def data():
 
 
 def runtime(folder):
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=safe(ROOT, "tmp/deployment")) as workspace:
+        check_runtime(folder, workspace)
+
+
+def check_runtime(folder, workspace):
     tools = folder / "tools/maintenance"
     for line in (tools / "model-hashes.txt").read_text().splitlines():
         expected, asset = line.split()
         require(digest(safe(ROOT, asset)) == expected, f"Asset changed: {asset}")
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", XDG_CACHE_HOME=str(ROOT / "cache"),
-               TMPDIR=str(ROOT / "tmp/deployment"))
+               TMPDIR=workspace)
     for name, env_dir, imports in [
         ("voice", "python/voice", "serial, websockets.asyncio.client, modules.conversation.service, modules.conversation.live, modules.sensors.service, modules.movement.read_drive"),
         ("piper", "piper/venv", "piper_tts"),
@@ -105,6 +117,21 @@ def runtime(folder):
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
     if (ROOT / "config/config.toml").is_file():
         subprocess.run(["python3", "-B", "main.py", "--list"], cwd=folder / "pi5", check=True, timeout=10)
+
+
+def pages():
+    manifest = json.loads((release(current()) / "manifest.json").read_text())
+    routes = set()
+    for path in manifest["sources"]:
+        if path.startswith("luxos/web/src/pages/") and path.endswith(".astro"):
+            parts = path.removeprefix("luxos/web/src/pages/").removesuffix(".astro").split("/")
+            if parts[-1] == "index":
+                parts.pop()
+            routes.add("/" + "/".join(parts) + ("/" if parts else ""))
+    require("/" in routes, "No dashboard route")
+    for route in sorted(routes):
+        require(b"<html" in get(route), f"Invalid page: {route}")
+    print("Verified pages:", len(routes))
 
 
 def health(expected, prefs):
@@ -135,6 +162,8 @@ def health(expected, prefs):
             if time.monotonic() >= deadline:
                 raise
             time.sleep(1)
+    if expected["lux-web"][0] and current():
+        pages()
     print("Health checks passed:", [u for u in expected if expected[u][0]], prefs, flush=True)
 
 

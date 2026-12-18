@@ -21,6 +21,6 @@ python3 -B verify.py
 python3 -B backup.py report
 ```
 
-Contrasta los servicios activos con los esperados antes del cambio. Una comprobación independiente desconoce qué estaba encendido anteriormente. La activación automatizada sí compara el estado anterior y posterior. Para diagnosticar un servicio usa el journal del usuario sin compartir texto personal. Las consultas de control no activan el micrófono, cámara, motores ni altavoces. No se prueba una conversación facturable.
+Contrasta los servicios activos con los esperados antes del cambio. La verificación consulta por HTTP las rutas de páginas Astro registradas en el manifiesto. Una comprobación independiente desconoce qué estaba encendido anteriormente. La activación automatizada sí compara el estado anterior y posterior. Para diagnosticar un servicio usa el journal del usuario sin compartir texto personal. Las consultas de control no activan el micrófono, cámara, motores ni altavoces. No se prueba una conversación facturable.
 
 Las copias de estado locales pueden crearse con `python3 -B backup.py character` y `python3 -B backup.py config`. El informe de cuotas propone candidatos sin retirarlos. Para el respaldo externo usa [la carpeta del personaje](../../character/README.md). [Diagnóstico](../development/troubleshooting.md).

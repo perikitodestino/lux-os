@@ -7,13 +7,13 @@ Lee la [distribución](../architecture/pi5-layout.md). Solo se despliega desde `
 
 ## Antes
 
-1. Revisa cambios locales e identidad del equipo. Comprueba [estado de las unidades](services.md), preferencias y ocupación. Una placa conectada requiere seguir las reglas de identificación. Coordina el mantenimiento sin tracción. El despliegue ordinario comprueba el reposo y se detiene si ve el robot conectado. Se puede preparar una versión sin activarla.
+1. Revisa cambios locales e identidad del equipo. Comprueba [estado de las unidades](services.md), preferencias y ocupación. Una placa conectada requiere seguir las reglas de identificación. Coordina el mantenimiento sin tracción. El despliegue ordinario comprueba el reposo de los componentes afectados. Si debe reiniciar el lector y detecta el robot conectado, se detiene. Se puede preparar una versión sin activarla.
 2. Mantén juntos código, pruebas, reglas, guías y espejo del personaje. Ejecuta `python character/tools/sync_sources.py` si hay cambios de voz. Usa el [flujo Git](../development/git-workflow.md). El paquete de producción requiere fuentes revisadas y registradas. El modo check permite cambios sin confirmar.
 3. Respalda el estado privado en el PC mediante `python character/tools/snapshot_pi.py --state-only`. Haz copia completa si cambian los recursos. Ante un cambio de esquema, datos o dependencias, planifica su recuperación aparte. Una entrega ordinaria utiliza los entornos instalados y falla si las dependencias no coinciden.
 
 ## Desde Windows
 
-[send.py](../../deploy/pi5/send.py) comprueba documentación, espejo y rutas. Envía por SSH solo las fuentes seleccionadas del repositorio. Usa un espacio privado temporal, verifica SHA-256, prueba en Linux y limpia el espacio al salir. Los tres comandos son alternativas.
+[send.py](../../deploy/pi5/send.py) comprueba documentación, espejo y rutas. Envía por SSH solo las fuentes seleccionadas del repositorio. Usa un espacio privado temporal, verifica SHA-256, prueba en Linux y limpia el espacio al salir. Los tres comandos son alternativas. Los cambios en layout.toml requieren actualizar en el mismo commit la documentación de arquitectura que corresponda.
 
 ```powershell
 python deploy/pi5/send.py check
@@ -23,7 +23,7 @@ python deploy/pi5/send.py deploy
 
 - **check** hace un ensayo completo de construcción sin publicar.
 - **prepare** deja la versión comprobada en `~/Lux/luxos/releases/<id>` y muestra su identificador sin activarla.
-- **deploy** prepara y activa en una instalación ya migrada. La exclusión mutua evita dos activaciones simultáneas.
+- **deploy** guarda además una copia externa del estado del personaje antes de preparar y activar en una instalación ya migrada. La exclusión mutua evita dos activaciones simultáneas.
 
 [stage.sh](../../deploy/pi5/stage.sh) es interno. Instala el lockfile congelado, ejecuta las pruebas de Pi y web, compila y copia solo los archivos de ejecución. Cada manifiesto guarda el commit, entradas, huellas SHA-256 y destinos de enlaces internos de pnpm. La verificación comprueba integridad accidental, no autentica a alguien con acceso de escritura al equipo.
 

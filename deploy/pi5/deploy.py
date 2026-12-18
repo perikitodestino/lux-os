@@ -1,8 +1,10 @@
 """Build from a PC package, activate a complete version or switch back to a checked one."""
+import sys
+sys.dont_write_bytecode = True
+
 import argparse
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -29,13 +31,12 @@ def prepare(revision, *, check_only=False):
     runtime(artifact)
     versions = {"id": name, "commit": revision, "sources": hashes, "files": inventory(artifact)}
     (artifact / "manifest.json").write_text(json.dumps(versions, sort_keys=True, indent=1) + "\n")
+    artifact.rename(artifact.parent / name)
+    check_release(artifact.parent / name)
     if check_only:
-        artifact.rename(artifact.parent / name)
-        check_release(artifact.parent / name)
         print("Build and integrity checks passed")
         return
-    artifact.rename(dest)
-    check_release(dest)
+    (artifact.parent / name).rename(dest)
     print("Prepared:", name, flush=True)
     return name
 
@@ -91,7 +92,7 @@ def activate(name):
     snapshot("config")
     if (ROOT / "character/memory/dialogo.sqlite3").is_file():
         snapshot("character")
-    idle(expected)
+    idle(expected, changed)
     require(services() == expected and data() == prefs, "Preferences changed, retry")
     try:
         manage("stop", active)
@@ -120,9 +121,20 @@ def first(name):
     check_release(release(name))
     runtime(release(name))
     data()
+    for path in links():
+        require(not path.exists() and not path.is_symlink(), f"Occupied link: {path}")
     switch(name)
-    install_links()
-    systemctl("daemon-reload")
+    try:
+        install_links()
+        systemctl("daemon-reload")
+        require(not list(installed()), "First installation audit failed")
+    except BaseException:
+        for path, target in links().items():
+            if path.is_symlink() and path.readlink() == target:
+                path.unlink()
+        (ROOT / "luxos/current").unlink()
+        systemctl("daemon-reload")
+        raise
     print("Installed without enabling services. Review settings and enable selected units.")
 
 

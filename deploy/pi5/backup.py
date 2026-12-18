@@ -1,4 +1,7 @@
 """Verified private backups. Retention reports never delete files."""
+import sys
+sys.dont_write_bytecode = True
+
 from contextlib import closing
 from datetime import datetime, timezone
 import json
@@ -107,6 +110,8 @@ def report():
                 if alternatives:
                     protected.add(max(alternatives, key=lambda row: row[1])[0])
             expired, over = candidates(entries, rule, protected)
+            if group == "character" and len(entries) > rule["count"]:
+                print("Character backup target exceeded, retained for manual review")
             print(folder, "verified", len(entries), "bytes", sum(e[2] for e in entries),
                   "review", expired, "protected over limit", over)
 

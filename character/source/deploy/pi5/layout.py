@@ -85,6 +85,8 @@ def check_release(folder):
     path = safe(folder, "manifest.json")
     meta = json.loads(path.read_text())
     require(meta["id"] == folder.name and ID.fullmatch(folder.name), "Wrong release")
+    require(re.fullmatch("[a-f0-9]{40}", meta["commit"]) and folder.name.endswith(meta["commit"][:12]),
+            "Release/revision mismatch")
     require({p.name for p in folder.iterdir()} == set(POLICY["release"]) | {"manifest.json"},
             "Unexpected release contents")
     for filename in ("pi5/main.py", "web/dist/server/entry.mjs", "tools/maintenance/layout.toml",

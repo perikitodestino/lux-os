@@ -1,3 +1,6 @@
+import sys
+sys.dont_write_bytecode = True
+
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import importlib

@@ -82,6 +82,8 @@ def main():
     revision = git("rev-parse", "HEAD").decode().strip()
     paths = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *SCOPE).decode().split("\0")
     options = ["--from-legacy"] if args.from_legacy else []
+    if args.action == "deploy":
+        subprocess.run([sys.executable, "character/tools/snapshot_pi.py", "--state-only"], cwd=SOURCE, check=True)
     send(filter(None, paths), [args.action, *(options if args.action == "bootstrap" else [revision])])
 
 

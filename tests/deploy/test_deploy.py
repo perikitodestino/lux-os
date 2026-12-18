@@ -37,6 +37,7 @@ class Deployment(unittest.TestCase):
         for name, result in dict(current="old", installed=[], release=root, runtime=None, data=prefs,
                                  preferences=prefs, services=states, idle=None, snapshot=None, systemctl=None).items():
             self.enterContext(patch.object(deploy, name, return_value=result))
+        self.enterContext(patch("builtins.print"))
         self.enterContext(patch.object(deploy, "ROOT", root))
         self.enterContext(patch.object(deploy, "switch", side_effect=calls.append))
         self.enterContext(patch.object(deploy, "check_release", side_effect=[

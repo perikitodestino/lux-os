@@ -1,4 +1,7 @@
 """Inspect the policy and installation, without modifying or deleting findings."""
+import sys
+sys.dont_write_bytecode = True
+
 import argparse
 from pathlib import Path
 import subprocess
@@ -7,6 +10,17 @@ from layout import ALLOWED, ID, LEGACY, POLICY, ROOT, SYSTEM, UNITS, check_relea
 
 
 def source_issues(base):
+    # Validate that a policy change travels with an architecture decision.
+    policy = "deploy/pi5/layout.toml"
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=base).decode().splitlines()
+    if git("status", "--porcelain", "--", policy):
+        touched = git("diff", "--name-only", "HEAD", "--", "docs/architecture")
+    else:
+        rev = git("log", "-1", "--format=%H", "--", policy)
+        touched = git("diff-tree", "-m", "--root", "--no-commit-id", "--name-only", "-r", *rev) if rev else []
+    if not any(path.startswith("docs/architecture/") and path.endswith(".md") for path in touched):
+        yield "Policy change requires architecture documentation in the same commit"
     files = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard",
         "--", "luxos/pi5", "luxos/web", "deploy", "tools/voice-messenger", "experiments/desktop/voice/lux-dice"],
         cwd=base).decode().split("\0")
@@ -77,6 +91,15 @@ def installed():
     for link, reference in links().items():
         if not link.is_symlink() or link.readlink() != reference or not link.exists():
             yield f"Incorrect link {link}"
+    for folder, allowed in {
+        "config/conversation": {"enabled", "mode", "voice", "model", "control.lock"},
+        "config/secrets": {"openai.key", "govee.json", "pico-link.json"},
+        "config/sensors": {"claps.json"},
+        "character/profile": {"profile.txt"},
+    }.items():
+        for item in safe(ROOT, folder).iterdir():
+            if item.is_symlink() or not item.is_file() or item.name not in allowed:
+                yield f"Unexpected configuration or profile entry: {item}"
     for child in (ROOT / "luxos/releases").iterdir():
         if not ID.fullmatch(child.name) or child.is_symlink():
             yield f"Unexpected release: {child}"

@@ -12,7 +12,7 @@ Para recuperar el historial, el perfil o el código de voz consulta [la carpeta 
 **Configuración → Conversación** controla `lux-voice.service`. Los archivos `~/Lux/config/conversation/enabled` y `mode` guardan el encendido y el modo por separado. Sin ajustes guardados la conversación queda apagada y el modo predeterminado es el clásico. Si la voz está apagada, cambiar el modo solo guarda la elección. Si está funcionando, cambiar el modo reinicia esa unidad y cierra cualquier turno abierto.
 
 - Estado del servicio con `systemctl --user status lux-voice.service`.
-- Preferencia guardada con `python3 main.py --conversation status`.
+- Preferencia guardada con `python3 -B main.py --conversation status`.
 - Eventos de la prueba con `journalctl _SYSTEMD_USER_UNIT=lux-voice.service -n 40`.
 - Para cambiar el modelo de pulsación mantenida, crea `~/Lux/config/conversation/model` con el identificador de modelo.
 - Ambos modos leen la clave de `~/Lux/config/secrets/openai.key` al comenzar un turno o sesión. Usa un fichero accesible solo por el usuario de Lux.
