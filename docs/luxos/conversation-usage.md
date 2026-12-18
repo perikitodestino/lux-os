@@ -48,3 +48,9 @@ La integración inicial cefc072 se probó con controladores y audio simulados. E
 En Conversación, Voz de Lux elige Sharvard Medium (inicial) o CarlFM X-Low para la siguiente síntesis clásica. La Pi conserva la preferencia en ~/.config/lux-os/classic-voice mediante GET y PATCH de /api/settings/voice. Se mantiene al reiniciar y al alternar modos. GPT Live y sus avisos conservan sus voces. El instalador descarga ambos modelos. La copia privada incluye la preferencia desde el próximo respaldo.
 
 Probado en la Pi con configuración aislada y reproducción silenciada. Ambas selecciones se guardaron y Piper generó WAV a 22 050 y 16 000 Hz respectivamente. Queda la comparación de escucha.
+
+### Piper residente · 18 de diciembre de 2026
+
+El modo clásico precarga una sola voz en un subproceso del entorno lux-tts. Cada síntesis consulta la preferencia del panel y reemplaza el proceso si cambia la voz. Al salir del modo se libera. Cada tres horas se renueva solo el hijo de Piper, esperando a que termine cualquier síntesis en curso. El WAV ya generado puede seguir sonando. La renovación limita la memoria retenida por precaución, sin evidencia de fuga sostenida. Si falla el proceso, se intenta síntesis individual y en el turno siguiente se vuelve a intentar la carga.
+
+En la Pi 5 se probó con intervalo de un segundo, salida WAV silenciosa, ambas voces y terminación forzada del hijo aislado. La frase larga finalizó antes del relevo. Pasaron 25 pruebas en Linux. Servicio activo con Sharvard precargada. Pendiente observar el ciclo real de tres horas y el ahorro durante una conversación.

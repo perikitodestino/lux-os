@@ -23,6 +23,7 @@ class Tests(unittest.TestCase):
         with (
             patch("modules.conversation.service.has_voice", return_value=True),
             patch("modules.conversation.service.transcribe", return_value="Prueba"),
+            patch("modules.playback.audio.selected_voice", side_effect=lambda default: default),
             patch("modules.playback.audio.synthesize") as synthesize,
             patch("modules.playback.audio.play") as play,
         ):

@@ -7,7 +7,8 @@ import time
 import wave
 
 from modules.listening.audio import Capture, has_voice, transcribe
-from modules.playback.audio import speak, speech_options
+from modules.playback.audio import speak, speech_options, selected_voice
+from .resident import resident
 
 from .dialogue import Dialogue
 from .input import run_input
@@ -130,7 +131,11 @@ class ButtonController:
 
 def run(settings, config, stop):
     audio_device = settings.get("audio_device", "plughw:CARD=Device,DEV=0")
-    with ThreadPoolExecutor(max_workers=1) as pool:
+    def selection():
+        return selected_voice(config.get("playback", {}).get("voice", "es_ES-sharvard-medium"))
+
+    with resident(selection) as render, ThreadPoolExecutor(max_workers=1) as pool:
         worker = TurnWorker(config.get("playback", {}), settings.get("whisper_threads", 4), stop)
+        worker.audio_settings["render"] = render
         controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at))
         run_input("classic", controller, settings.get("pico_port"), stop)
