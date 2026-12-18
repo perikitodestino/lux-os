@@ -1,4 +1,5 @@
 """Streaming PCM detector. Runs under the pinned ONNX environment, without network."""
+from array import array
 from collections import deque
 import ctypes as c
 import json
@@ -7,6 +8,13 @@ import sys
 from modules.paths import HOME
 
 WAKE_MODELS = HOME / "models/wake-v1"
+
+
+def normalize(pcm):
+    """Scale only the candidate sent to Vosk, never ALSA or Whisper."""
+    samples = array("h", pcm)
+    gain = min(10, 26000 / max(1, max(map(abs, samples), default=0)))
+    return array("h", (int(sample * gain) for sample in samples)).tobytes()
 
 
 class Recognizer:
@@ -31,10 +39,11 @@ class Recognizer:
         self.model = self.model_new(bytes(WAKE_MODELS / "vosk-model-small-es-0.42"))
         if not self.model or self.model_find_word(self.model, b"lux") < 0:
             raise RuntimeError("Missing Lux vocabulary")
-        grammar = ["lux", "luz", "lucas", "lunes", "los", "las", "club", "cruz", "plus", "tú", "hola", "[unk]"]
+        grammar = ["lux", "luz", "lucas", "[unk]"]
         self.grammar = json.dumps(grammar, ensure_ascii=False).encode()
 
     def decode(self, pcm):
+        pcm = normalize(pcm)
         # Vosk Reset keeps cumulative word timestamps. Start a fresh time base.
         self.handle = self.recognizer_new_grm(self.model, 16000, self.grammar)
         if not self.handle:

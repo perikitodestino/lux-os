@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import Mock
 import wave
 
-from modules.conversation.detector import Segment
+from modules.conversation.detector import Segment, normalize
 from modules.conversation.preference import wake_mode, write_setting
 from modules.conversation.input import VoiceInput
 from modules.conversation.service import ButtonController
@@ -22,6 +22,12 @@ class WakeTests(unittest.TestCase):
                 if event != "detected":
                     break
         return events
+
+    def test_candidate_level_bounds(self):
+        from array import array
+        self.assertEqual(list(array("h", normalize(array("h", [1, -2]).tobytes()))), [10, -20])
+        self.assertEqual(list(array("h", normalize(array("h", [-32768]).tobytes()))), [-26000])
+        self.assertEqual(normalize(bytes(64)), bytes(64))
 
     def test_solo_and_request(self):
         self.assertEqual(self.events(), ["detected", "prompt"])

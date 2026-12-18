@@ -12,6 +12,17 @@
 - Primera prueba física en modo silencioso. Dos detecciones en una tanda mixta y cero nuevas en tres llamadas aisladas. Se añaden contadores de inicio de voz, nombre parecido, candidato débil, tardío y otros descartes, sin transcripciones.
 - En la Pi, audio sintético de Piper por tubería sin altavoces. Se corrigieron tiempos acumulados de Vosk creando un reconocedor por intervención y reutilizando el modelo. En una pasada se clasificaron nombre solo, dos peticiones y cinco negativos. Pendiente validar con el micrófono real, medir consumo y estimar falsos positivos. No se ha comparado todavía con vocabulario libre.
 
+### Comparación simultánea con el micrófono de la Pi
+
+El 18 de diciembre, cuatro «Lux» y tres negativos (luz, Lucas, enciende la luz) procesados en memoria, sin conservar audio. Comparación de la primera hipótesis y confianza ≥ 0,72 en cada variante.
+
+| Gramática | PCM original | Pico normalizado a 26 000, hasta ×10 |
+| --- | --- | --- |
+| Amplia inicial | 2/4 | 3/4 |
+| lux, luz, lucas y desconocido | 4/4 | 4/4 |
+
+Ninguna variante eligió Lux en los tres negativos. En la compacta normalizada las cuatro confianzas redondearon a 1. Se elige esta combinación para repetir en el flujo real. La normalización es privada de Vosk. No garantiza una tasa de acierto con otras frases, distancias o ruido. Sigue pendiente validar la conversación audible.
+
 ## Comportamiento que debe percibir José Antonio
 
 | Situación | Respuesta esperada |
