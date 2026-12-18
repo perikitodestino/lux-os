@@ -32,7 +32,7 @@ La sección Audio ajusta el volumen de salida (0–100 %) y el silencio de esa m
 
 En Configuración, **Conversación** controla `lux-voice.service` y **Modo de voz** elige pulsación mantenida o GPT-Live 1.1. Los dos ajustes quedan guardados por separado en la Pi.
 
-La sección **Conversación** abre el pulsador web de ambos modos. El audio entra y sale por la Pi. Para activar esta función en una instalación existente, copia también la unidad actualizada `deploy/pi5/lux-voice.service` y recarga systemd. La unidad crea el directorio privado del socket que usa el panel.
+La sección **Conversación** abre el pulsador web de ambos modos. El audio entra y sale por la Pi. La entrega incluye la unidad de voz. La unidad crea el directorio privado del socket que usa el panel.
 
 ## Desarrollo y despliegue
 
@@ -45,13 +45,7 @@ node --test ../../tests/web/dashboard.test.mjs
 pnpm dev
 ```
 
-Para desplegar desde el repositorio sigue la [guía de servicios](../../docs/installation/services.md). Compila con `pnpm build` y mantén el directorio web junto a `pi5/`. Para una primera instalación la unidad de usuario se activa desde la raíz del repositorio de Lux.
-
-```sh
-install -D -m 644 deploy/web/lux-web.service ~/.config/systemd/user/lux-web.service
-systemctl --user daemon-reload
-systemctl --user enable --now lux-web.service
-```
+Para entregar utiliza el [despliegue desde el PC](../../docs/installation/deployment.md). La compilación y las pruebas se realizan en un espacio temporal privado de la Pi.
 
 El panel escucha en la LAN en el puerto 4321. El servidor de Node y la conversación de Lux tienen unidades de usuario independientes.
 
@@ -63,7 +57,7 @@ En **Robot → Audio**, pulsa **Probar altavoces · 50 %**. El mismo botón camb
 
 El panel envía `PATCH /api/audio/volume` con `{"test":true}` o `{"test":false}`. El estado incluye `testing` y `testFailed`. Mientras suena, el panel bloquea los ajustes de volumen y silencio.
 
-Audio reproduce en la Pi el archivo local `~/.local/share/lux-media/test.mp3` mediante speaker_test.py, Python 3, wpctl y pw-play con soporte MP3. Para reinstalar el tema original, crea el directorio y descarga [Carefree](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3) de Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El MP3 queda fuera de Git. Si se cambia, actualiza los créditos y duración en VolumeControl.tsx.
+Audio reproduce en la Pi el archivo local `~/Lux/assets/audio/speaker-test.mp3` mediante speaker_test.py, Python 3, wpctl y pw-play con soporte MP3. El instalador recupera y verifica [Carefree](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3) de Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El MP3 queda fuera de Git. Si se cambia, actualiza los créditos y duración en VolumeControl.tsx.
 
 El 50 % y la activación del sonido afectan a la salida USB compartida durante la prueba. Al parar, terminar o cerrarse la entrada del proceso se recuperan volumen y silencio previos. Un corte de alimentación puede impedir la restauración. Verificado en salida virtual PipeWire de la Pi, el usuario confirmó que oyó la canción en los altavoces.
 
@@ -71,6 +65,6 @@ El 50 % y la activación del sonido afectan a la salida USB compartida durante l
 
 Laboratorio → Reproductor (/player/) permite elegir un MP3 de hasta 512 MiB y enviarlo para reproducirlo en la Pi con el volumen y silencio de Audio. La pausa visual y la pausa de audio conservan la pista. Al salir del Reproductor, pulsar Parar o terminar el audio, se detiene la reproducción y se borra el MP3 temporal. El progreso es una estimación temporal. Si el navegador pierde el aviso de salida, la Pi limpia la pista en dos minutos sin señal de la pestaña que la cargó. La prueba al 50 % y el reproductor se excluyen.
 
-La Pi requiere ffprobe (FFmpeg) y pw-play con soporte MP3. POST /api/player recibe la carga por bloques y controla la reproducción. GET consulta el estado. La pista temporal usa `~/.local/share/lux-media/session-player.mp3`, fuera de Git. Al iniciar el servidor se limpian los restos de esa pista y de su carga. Los antiguos `player.mp3` y `player.mp3.json` quedan fuera de esta limpieza.
+La Pi requiere ffprobe (FFmpeg) y pw-play con soporte MP3. POST /api/player recibe la carga por bloques y controla la reproducción. GET consulta el estado. La pista temporal usa `~/Lux/tmp/player/session-player.mp3`, fuera de Git. Al iniciar el servidor se limpian los restos de esa pista y de su carga. Los antiguos `player.mp3` y `player.mp3.json` quedan fuera de esta limpieza.
 
 Desplegado en la Pi 5. Compilación, comprobación Astro y pruebas del panel correctas. En una instancia aislada se verificaron carga, pausa, reanudación y parada con el proceso de sonido simulado. Página y estado verificados por LAN. La eliminación de la pista al parar y al cerrar el proceso de reproducción se verificó en la Pi con salida simulada. Pendiente escucha física del reproductor.

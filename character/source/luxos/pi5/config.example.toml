@@ -1,5 +1,4 @@
 [modules.conversation]
-enabled = false
 entrypoint = "modules.conversation.service:run"
 audio_device = "plughw:CARD=Device,DEV=0"
 whisper_threads = 4
@@ -13,7 +12,6 @@ enabled = false
 entrypoint = "modules.sensors.service:run"
 
 [playback]
-voice = "es_ES-sharvard-medium"
 volume = 0.60
 live_volume = 0.75
 

@@ -9,9 +9,10 @@ from tempfile import TemporaryDirectory
 import time
 import wave
 
+from modules.paths import WHISPER, WHISPER_MODEL
+
 
 LOG = logging.getLogger("lux.escucha")
-STT = Path.home() / ".local/share/lux-stt"
 
 
 class Capture:
@@ -81,7 +82,7 @@ def has_voice(path):
 def transcribe(path, threads=4):
     start = time.monotonic()
     subprocess.run(
-        [str(STT / "whisper.cpp/build/bin/whisper-cli"), "-m", str(STT / "models/ggml-base.bin"),
+        [str(WHISPER), "-m", str(WHISPER_MODEL),
          "-l", "es", "-t", str(threads), "-nt", "-np", "-otxt", "-of",
          str(path.with_suffix("")), "-f", str(path)],
         check=True, timeout=240, stdout=subprocess.DEVNULL,

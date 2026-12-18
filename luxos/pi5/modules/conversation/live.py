@@ -12,9 +12,8 @@ from threading import Event
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
 
+from modules.paths import PROFILE, SECRETS as CONFIG
 from modules.playback.audio import synthesize
-
-from .dialogue import CONFIG
 from .input import run_input
 
 
@@ -31,7 +30,7 @@ def session_config(settings, *, instructions=None):
     if instructions is None:
         instructions = IDENTITY.read_text(encoding="utf-8").strip()
         try:
-            profile = (CONFIG / "profile.txt").read_text(encoding="utf-8").strip()
+            profile = PROFILE.read_text(encoding="utf-8").strip()
         except FileNotFoundError:
             profile = ""
         if profile:
@@ -229,7 +228,7 @@ def run(settings, config, stop):
 
         def prepare_notices():
             for phrase, target in zip(("Activado", "Desactivado"), notices):
-                synthesize(phrase, target, voice=playback.get("voice", "es_ES-sharvard-medium"))
+                synthesize(phrase, target, voice=playback.get("notice_voice", "es_ES-sharvard-medium"))
 
         ready = pool.submit(prepare_notices)
 
@@ -238,4 +237,4 @@ def run(settings, config, stop):
             asyncio.run(button_session(settings, notices, playback, cancel, stop, controller.listening))
 
         controller = LiveButton(lambda cancel: pool.submit(listen, cancel))
-        run_input("live", controller, settings.get("pico_port"), stop)
+        run_input("live", controller, config.get("movement", {}).get("port"), stop)

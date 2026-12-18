@@ -1,12 +1,12 @@
 import { spawn, execFile, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { promisify } from "node:util";
-import { homedir } from "node:os";
+import { paths } from "./paths";
 import { mkdir, open, rename, rm } from "node:fs/promises";
 import { controlVolumeId } from "./volume";
 import { audioCommand } from "./audio-hardware";
 
-const dir = homedir() + "/.local/share/lux-media";
+const dir = paths.player;
 const path = dir + "/session-player.mp3";
 const limit = 512 * 1024 * 1024;
 let child: ChildProcess | undefined;

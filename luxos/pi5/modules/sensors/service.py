@@ -6,6 +6,7 @@ from pathlib import Path
 from threading import Event
 import time
 
+from modules.paths import CONFIG, SECRETS
 from .claps import ClapDetector
 from .govee import Bulb, GoveeError
 
@@ -15,7 +16,7 @@ def valid_threshold(value):
 
 
 class Automation:
-    def __init__(self, directory):
+    def __init__(self, directory, secrets=None):
         self.preferences = directory / "claps.json"
         self.detector = ClapDetector()
         self.threshold = 5000
@@ -30,7 +31,7 @@ class Automation:
         self.power = None
         self.bulb = None
         try:
-            secret = json.loads((directory / "govee.json").read_text())
+            secret = json.loads(((secrets or directory) / "govee.json").read_text())
             self.bulb = Bulb(secret["key"], secret["device"])
         except (OSError, ValueError, KeyError, TypeError):
             pass
@@ -151,7 +152,7 @@ class Automation:
 async def listen(stop):
     runtime = Path(os.environ["XDG_RUNTIME_DIR"])
     socket = runtime / "lux-claps.sock"
-    automation = Automation(Path.home() / ".config/lux-os")
+    automation = Automation(CONFIG / "sensors", SECRETS)
     server = await asyncio.start_unix_server(automation.serve, path=socket, limit=1024)
     socket.chmod(0o600)
     try:

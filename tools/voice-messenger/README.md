@@ -17,4 +17,4 @@ py -3.14 -m venv .venv
 .\Launch.cmd
 ```
 
-En la Pi, el código debe estar en `~/.local/share/lux-os/pi5` y el usuario de SSH necesita acceso a PipeWire. La reproducción de mensajes no requiere una unidad de systemd.
+En la Pi, el código debe estar en `~/Lux/luxos/current/pi5` y el usuario de SSH necesita acceso a PipeWire. La reproducción de mensajes no requiere una unidad de systemd.

@@ -4,8 +4,12 @@ After=pipewire.service
 
 [Service]
 Type=simple
-WorkingDirectory=%h/.local/share/lux-os/pi5
-ExecStart=/usr/bin/python3 -u %h/.local/share/lux-os/pi5/main.py --exclude-module conversation
+UMask=0077
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=TMPDIR=%h/Lux/tmp/speech
+Environment=XDG_CACHE_HOME=%h/Lux/cache
+WorkingDirectory=%h/Lux/luxos/current/pi5
+ExecStart=/usr/bin/python3 -u %h/Lux/luxos/current/pi5/main.py --exclude-module conversation
 Restart=on-failure
 RestartSec=2
 

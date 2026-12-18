@@ -22,6 +22,13 @@ Lux es un robot autónomo en desarrollo y un compañero con personalidad. La eta
 | Despliegue, reinstalación, averías | `docs/installation/recovery.md` o `docs/development/troubleshooting.md` |
 | Ubicación de material nuevo, pruebas, Git | `docs/development/` → `organization.md`, `testing.md` o `git-workflow.md` |
 
+## Antes de cambiar la Pi 5 (también en pruebas)
+
+- Lee [distribución](docs/architecture/pi5-layout.md) y, para instalar o cambiar servicios, [despliegue](docs/installation/deployment.md). Desarrolla en `D:\Lux`. SSH sirve para inspección y para ejecutar el procedimiento. Prohibido parchear la versión activa, copiar encima o saltarse las verificaciones. La Pi no es un segundo árbol de desarrollo.
+- Usa [layout.toml](deploy/pi5/layout.toml) y los resolutores comunes. Prohibido dispersar rutas absolutas, crear ubicaciones externas o guardar archivos en otro módulo. Toda excepción requiere motivo documentado, política y prueba antes de usarla. Separa banco, pruebas y software operativo. Limpia solo temporales propios al terminar. Audita los restos desconocidos sin borrarlos.
+- Separa [ajustes](docs/architecture/configuration.md), secretos, personaje y [datos](docs/architecture/storage-policy.md). Una actualización o reversión de software jamás sustituye ni elimina memoria, perfil o preferencias. Una migración de datos requiere copia externa verificada y procedimiento propio.
+- Verifica antes y después, incluidos servicios, integridad, preferencias y ausencia de rutas antiguas. Si cambia la arquitectura actualiza política, pruebas y documentación en el mismo cambio. Si una comprobación falla, corrige el origen antes de continuar.
+
 ## Límites operativos
 
 - **Antes de tocar una Pico en PC o Pi 5**, identifica placa y puerto por evidencia inequívoca. Lux y su firmware → **Pico WH, RP2040**. Experimentos → **Pico 2 W, RP2350**. Placa incorrecta: detén la tarea y avisa. Duda de chip, identificación o puerto: para y pregunta. Esto rige antes de parar servicios, abrir REPL, cargar RAM o escribir. COM, ttyACM, el orden USB o la tarjeta web por sí solos no identifican el chip.

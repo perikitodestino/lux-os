@@ -1,14 +1,13 @@
 import { spawn } from "node:child_process";
-import { homedir } from "node:os";
+import { paths } from "./paths";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { CameraListener } from "./camera";
 
-const vision = join(homedir(), ".local/share/lux-vision");
 const cameraScripts = resolve("../pi5/modules/vision");
 const detectors = {
-  face: { env: "venv", script: "face_tracking.py", model: "face_detection_yunet_2023mar.onnx" },
-  gestures: { env: "hands-venv", script: "hand_gestures.py", model: "hand_landmarker.task" },
+  face: { env: "opencv", script: "face_tracking.py", model: "face_detection_yunet_2023mar.onnx" },
+  gestures: { env: "mediapipe", script: "hand_gestures.py", model: "hand_landmarker.task" },
 };
 const period = 100;
 const encoder = new TextEncoder();
@@ -30,8 +29,8 @@ export function visionStream(
       }
 
       const { env, script, model } = detectors[detector];
-      const worker = spawn(join(vision, env, "bin/python"), [
-        join(cameraScripts, script), join(vision, "models", model),
+      const worker = spawn(join(paths.vision, env, "bin/python"), [
+        join(cameraScripts, script), join(paths.detectors, model),
       ], { stdio: ["pipe", "pipe", "pipe"] });
       const samples = createInterface({ input: worker.stdout });
       let closed = false;

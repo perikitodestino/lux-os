@@ -5,10 +5,10 @@ if [ "$#" -eq 0 ]; then
     exit 2
 fi
 
-root="$HOME/.local/share/lux-tts"
+root="$HOME/Lux"
 voice=${LUX_TTS_VOICE:-es_ES-davefx-medium}
-wav=$(mktemp "${TMPDIR:-/tmp}/lux-tts-XXXXXX.wav")
+wav=$(mktemp "$root/tmp/speech/lux-tts-XXXXXX.wav")
 trap 'rm -f -- "$wav"' EXIT
 
-"$root/venv/bin/python" -m piper --data-dir "$root/voices" -m "$voice" -f "$wav" -- "$*"
+"$root/runtime/piper/venv/bin/python" -m piper --data-dir "$root/models/piper" -m "$voice" -f "$wav" -- "$*"
 pw-play --volume=0.60 "$wav"

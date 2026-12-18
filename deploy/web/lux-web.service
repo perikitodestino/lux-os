@@ -4,7 +4,11 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=%h/.local/share/lux-os/web
+UMask=0077
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=TMPDIR=%h/Lux/tmp/speech
+Environment=XDG_CACHE_HOME=%h/Lux/cache
+WorkingDirectory=%h/Lux/luxos/current/web
 Environment=HOST=0.0.0.0
 Environment=PORT=4321
 ExecStart=%h/.local/bin/node dist/server/entry.mjs

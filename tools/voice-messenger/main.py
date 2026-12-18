@@ -14,7 +14,7 @@ import sounddevice as sd
 
 
 MAX_SECONDS = 60
-REMOTE_COMMAND = 'cd "$HOME/.local/share/lux-os/pi5" && exec /usr/bin/python3 -m modules.playback.message'
+REMOTE_COMMAND = 'cd "$HOME/Lux/luxos/current/pi5" && export TMPDIR="$HOME/Lux/tmp/speech" && exec /usr/bin/python3 -B -m modules.playback.message'
 
 
 @dataclass(frozen=True)

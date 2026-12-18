@@ -7,7 +7,8 @@ import threading
 import time
 import wave
 
-from modules.listening.audio import STT, Capture, has_voice, transcribe
+from modules.paths import WHISPER, WHISPER_MODEL
+from modules.listening.audio import Capture, has_voice, transcribe
 
 LOG = logging.getLogger("lux.stt")
 RATE = 32000  # bytes/s, mono s16le
@@ -29,8 +30,8 @@ def boundary(data):
 
 
 def recognize(path, threads, seconds, cancel, adaptive=False):
-    command = [str(STT / "whisper.cpp/build/bin/whisper-cli"), "-m",
-               str(STT / "models/ggml-base.bin"), "-l", "es", "-t", str(threads),
+    command = [str(WHISPER), "-m",
+               str(WHISPER_MODEL), "-l", "es", "-t", str(threads),
                "-nt", "-np", "-otxt", "-of", str(path.with_suffix("")), "-f", str(path)]
     if adaptive and seconds < 27:
         command.extend(["-ac", str(max(400, int(seconds * 50) + 125))])

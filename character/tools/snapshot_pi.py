@@ -17,10 +17,13 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATABASE = ".local/share/lux-conversacion/dialogo.sqlite3"
-DATA_DIR = ".local/share/lux-conversacion"
-CONFIG_DIR = ".config/lux-conversacion"
-VOICE_CODE = ".local/share/lux-os/pi5/modules/conversation"
+DATA_DIR = "Lux/character/memory"
+DATABASE = DATA_DIR + "/dialogo.sqlite3"
+CONFIG_DIR = "Lux/character/profile"
+ACTIVE = "Lux/luxos/current"
+VOICE_CODE = ACTIVE + "/pi5/modules/conversation"
+LEGACY_VOICE = ".local/share/lux-os/pi5/modules/conversation"
+LEGACY_DB = ".local/share/lux-conversacion/dialogo.sqlite3"
 # This file travels over stdin to the Pi. Keep the web list here so the local
 # source mirror and the deployed backup cover exactly the same voice controls.
 WEB_SOURCES = (
@@ -29,7 +32,7 @@ WEB_SOURCES = (
     "src/lib/updates.ts", "src/lib/observe.ts", "src/lib/status.ts", "src/lib/system.ts",
     "src/pages/conversation.astro", "src/pages/settings.astro",
     "src/pages/api/conversation.ts", "src/pages/api/settings/conversation.ts", "src/pages/api/settings/voice.ts",
-    "src/server/conversation.ts", "src/styles/voice.css", "src/styles/devices.css",
+    "src/server/conversation.ts", "src/server/paths.ts", "src/styles/voice.css", "src/styles/devices.css",
 )
 
 
@@ -43,28 +46,20 @@ def stream_snapshot(state_only):
         if not (home / name).is_file():
             raise FileNotFoundError(name)
 
+    release = (home / ACTIVE).resolve(strict=True)
+    if release.parent != home / "Lux/luxos/releases":
+        raise RuntimeError("Unexpected release")
     sources = (
-        DATA_DIR, CONFIG_DIR,
-        ".config/lux-os/config.toml", ".config/lux-os/conversation-enabled",
-        ".config/lux-os/conversation-mode", ".config/lux-os/classic-voice",
-        ".config/systemd/user/lux-voice.service",
-        ".config/systemd/user/lux-voice.service.d",
-        ".config/systemd/user/lux-conversacion.service",
-        ".local/share/lux-os/pi5/main.py", VOICE_CODE,
-        ".local/share/lux-os/pi5/modules/listening",
-        ".local/share/lux-os/pi5/modules/playback",
+        DATA_DIR, CONFIG_DIR, "Lux/config/conversation", "Lux/config/config.toml",
+        "Lux/config/secrets/openai.key", f"{ACTIVE}/services/lux-voice.service",
+        f"{ACTIVE}/manifest.json", f"{ACTIVE}/pi5/main.py", f"{ACTIVE}/pi5/modules/paths.py",
+        VOICE_CODE, f"{ACTIVE}/pi5/modules/listening", f"{ACTIVE}/pi5/modules/playback",
     )
     if not state_only:
         sources += (
-            ".local/share/lux-os/voice-env",
-            ".local/share/lux-stt/models", ".local/share/lux-stt/whisper.cpp",
-            ".local/share/lux-tts",
+            "Lux/runtime/python/voice", "Lux/runtime/whisper", "Lux/runtime/piper",
+            "Lux/models/whisper", "Lux/models/piper",
         )
-    sources += tuple(
-        f"{tree}/{name}"
-        for tree in ("lux-src/luxos/web", ".local/share/lux-os/web")
-        for name in WEB_SOURCES
-    )
 
     def include(member):
         name = PurePosixPath(member.name)
@@ -74,7 +69,7 @@ def stream_snapshot(state_only):
             return member
         return None
 
-    with tempfile.TemporaryDirectory(prefix="lux-character-") as directory:
+    with tempfile.TemporaryDirectory(prefix="lux-character-", dir=home / "Lux/tmp/deployment") as directory:
         work = Path(directory)
         snapshots = {}
         database_files = set()
@@ -91,7 +86,8 @@ def stream_snapshot(state_only):
 
         included = [path for path in sources if (home / path).exists()]
         manifest = {
-            "format": 1,
+            "format": 2,
+            "release": release.name,
             "scope": "state" if state_only else "full",
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "sources": included,
@@ -107,6 +103,8 @@ def stream_snapshot(state_only):
                     archive.add(copy, name)
                 for name in included:
                     archive.add(home / name, name, filter=include)
+        if (home / ACTIVE).resolve() != release:
+            raise RuntimeError("Release changed during backup")
 
 
 def verify_snapshot(path, working_directory):
@@ -117,6 +115,12 @@ def verify_snapshot(path, working_directory):
             raise RuntimeError("Missing snapshot manifest")
         with archive.extractfile(first) as metadata:
             manifest = json.load(metadata)
+        legacy = manifest["format"] == 1
+        if not legacy and manifest["format"] != 2:
+            raise RuntimeError("Unsupported snapshot")
+        code = LEGACY_VOICE if legacy else VOICE_CODE
+        database_name = LEGACY_DB if legacy else DATABASE
+        profile = ".config/lux-conversacion/profile.txt" if legacy else f"{CONFIG_DIR}/profile.txt"
         checked = set()
         names = set()
         live_sources = {}
@@ -124,7 +128,7 @@ def verify_snapshot(path, working_directory):
             if member.name in names:
                 raise RuntimeError(f"Duplicate snapshot entry: {member.name}")
             names.add(member.name)
-            if member.name.startswith(VOICE_CODE + "/") and member.isfile():
+            if member.name.startswith(code + "/") and member.isfile():
                 with archive.extractfile(member) as content:
                     live_sources[Path(member.name).name] = hashlib.file_digest(content, "sha256").hexdigest()
             if member.name not in manifest["sqlite"]:
@@ -142,9 +146,14 @@ def verify_snapshot(path, working_directory):
         while compressed.read(1024 * 1024):
             pass
 
-    mandatory = {DATABASE, f"{CONFIG_DIR}/profile.txt", f"{VOICE_CODE}/identity.txt",
-                 f"{VOICE_CODE}/live_identity.txt", f"{VOICE_CODE}/dialogue.py"}
-    if not mandatory.issubset(names) or checked != set(manifest["sqlite"]) or DATABASE not in checked:
+    mandatory = {database_name, profile, f"{code}/identity.txt", f"{code}/live_identity.txt", f"{code}/dialogue.py"}
+    if not legacy:
+        mandatory.update({f"{ACTIVE}/manifest.json", f"{ACTIVE}/pi5/modules/paths.py",
+                          "Lux/config/config.toml", f"{ACTIVE}/services/lux-voice.service"})
+        if manifest["scope"] == "full":
+            mandatory.update({"Lux/models/whisper/ggml-base.bin", "Lux/runtime/whisper/bin/whisper-cli",
+                              "Lux/runtime/piper/venv/pyvenv.cfg", "Lux/runtime/python/voice/pyvenv.cfg"})
+    if not mandatory.issubset(names) or checked != set(manifest["sqlite"]) or database_name not in checked:
         raise RuntimeError("Snapshot missing required files or verified database")
     manifest["verified_local_sqlite"] = sorted(checked)
     manifest["file_entries"] = len(names)

@@ -1,0 +1,12 @@
+# Configuración de la Pi
+
+**Alcance.** Fuente de cada ajuste de Lux en `~/Lux/config`.
+**Estado.** Política aprobada el 18 de diciembre de 2026.
+
+- `config.toml` identifica módulos, parámetros de proceso y dispositivos. Solo `[movement].port` identifica el USB verificado del robot. La activación de sensores pertenece al módulo. Los parámetros de procesamiento de conversación y volúmenes base son estructurales.
+- `conversation/{enabled,mode,voice,model}` conserva las elecciones de usuario. Activación on/off, modo classic/live, voz de Piper y modelo de texto opcional. Ausencia de preferencia inicial implica conversación apagada. Un valor inválido se investiga. El despliegue no escribe preferencias.
+- `sensors/claps.json` guarda la automatización y umbral del sensor. `movement/` queda para ajustes persistentes del lector. El límite de tracción gestionado por el firmware permanece en la WH.
+- `secrets/{openai.key,govee.json,pico-link.json}` solo para el usuario local. En Windows se conserva la ubicación privada de emparejamiento existente. Ningún secreto viaja en el paquete de software.
+- Perfil y memoria residen en [character](../../character/README.md). La identidad programada se versiona con el código. Los bloqueos y mensajes entre procesos son efímeros.
+
+Un ajuste nuevo pertenece a un único lugar. Si cambia de ubicación, migra el valor efectivo, valida su lectura desde la web y el servicio y retira el origen de la configuración nueva.

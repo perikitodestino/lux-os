@@ -1,1 +1,1 @@
-websockets==16.0
+websockets==16.0 --hash=sha256:c0204dc62a89dc9d50d682412c10b3542d748260d743500a85c13cd1ee4bde82

@@ -4,9 +4,10 @@ import subprocess
 import time
 import wave
 
+from modules.paths import CONVERSATION, PIPER, VOICES
+
 
 LOG = logging.getLogger("lux.reproduccion")
-TTS = Path.home() / ".local/share/lux-tts"
 
 
 def speech_options(playback):
@@ -15,7 +16,7 @@ def speech_options(playback):
 
 def synthesize(phrase, output, *, voice="es_ES-sharvard-medium"):
     subprocess.run(
-        [str(TTS / "venv/bin/python"), "-m", "piper", "--data-dir", str(TTS / "voices"),
+        [str(PIPER), "-m", "piper", "--data-dir", str(VOICES),
          "-m", voice, "-f", str(output), "--", phrase],
         check=True, timeout=max(30, len(phrase) / 35), stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -24,7 +25,7 @@ def synthesize(phrase, output, *, voice="es_ES-sharvard-medium"):
 
 def selected_voice(voice="es_ES-sharvard-medium"):
     try:
-        selected = (Path.home() / ".config/lux-os/classic-voice").read_text().strip()
+        selected = (CONVERSATION / "voice").read_text().strip()
         if selected in ("es_ES-sharvard-medium", "es_ES-carlfm-x_low"):
             voice = selected
     except FileNotFoundError:

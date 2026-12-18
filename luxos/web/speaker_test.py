@@ -7,14 +7,13 @@ import time
 from pathlib import Path
 
 
-def play(sink):
+def play(sink, track):
     def mixer(*args):
         return subprocess.check_output(
             ["wpctl", args[0], sink, *args[1:]], text=True, timeout=2,
             env=dict(os.environ, LC_ALL="C")
         ).strip()
 
-    track = Path.home() / ".local/share/lux-media/test.mp3"
     if not track.is_file():
         raise FileNotFoundError(track)
     serial = next(line.split('"')[1] for line in mixer("inspect").splitlines()
@@ -54,4 +53,4 @@ def play(sink):
 
 
 if __name__ == "__main__":
-    play(sys.argv[1])
+    play(sys.argv[1], Path(sys.argv[2]))

@@ -173,4 +173,4 @@ def run(settings, config, stop):
             return Capture(device)
 
         controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at), capture)
-        run_input("classic", controller, settings.get("pico_port"), stop)
+        run_input("classic", controller, config.get("movement", {}).get("port"), stop)

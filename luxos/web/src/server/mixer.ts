@@ -1,3 +1,4 @@
+import { paths } from "./paths";
 import { occupied, serialize } from "./player";
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
@@ -15,7 +16,7 @@ export function mixer(change?: Parameters<typeof controlVolume>[0] | { test: boo
       if (change.test && !player) {
         const id = await controlVolumeId();
         if (occupied()) throw Error();
-        const child = spawn("python3", ["speaker_test.py", id], {
+        const child = spawn("python3", ["speaker_test.py", id, paths.speakerTest], {
           stdio: ["pipe", "ignore", "inherit"],
         });
         player = child;

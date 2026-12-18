@@ -1,39 +1,21 @@
 # Recuperar Lux tras un formateo
 
-**Alcance.** Orden de instalación y datos externos al repositorio.
-**Estado.** Despliegue incremental verificado. Reinstalación limpia todavía pendiente.
-
-1. Preparar copias privadas y comprobar que se abren. La microSD y la flash de la Pico son independientes.
-2. [Sistema base y dependencias de Pi 5](pi5.md). Restaurar configuración y datos privados, o crear configuración nueva con la voz apagada.
-3. [Herramientas web](web-environment.md) y, para visión, los entornos y modelos de [cara](../experiments/usb-face-tracking.md) y [mano](../experiments/usb-hand-gestures.md).
-4. [Identificar la Pico](pico.md). Conservar su firmware si coincide. Configurar el puerto antes de habilitar el lector.
-5. [Preparar la instalación y las unidades](services.md). Verificar panel, movimiento y preferencias. Las pruebas físicas y la activación de voz dependen del usuario.
-
-## Software de referencia
-
-La instalación de Lux se comprobó en Raspberry Pi OS de 64 bits, basado en Debian 13, con Python 3.13.5 y pyserial 3.5. La captura usa ALSA (`arecord`), la reproducción usa PipeWire (`pw-play`) y WirePlumber, y el arranque usa systemd de usuario. SQLite y FTS5 se usan desde Python. La cámara ya se probó con `rpicam-apps` y el equipo también tiene FFmpeg. Son herramientas independientes que puedes recuperar si vas a hacer esas pruebas.
-
-El repositorio contiene el código de Lux y el instalador de dependencias. El instalador recupera **Whisper.cpp v1.9.6**, el modelo multilingüe **ggml-base**, **Piper 1.9.0** con su entorno Python y la voz **es_ES-sharvard-medium**. Fija el código de Whisper y la revisión de la voz, y comprueba por SHA-256 el modelo de Whisper, la voz y su JSON. Conserva las rutas que usaba Lux antes de la reorganización.
-
-Para recuperar las herramientas de Astro y React en esta misma Pi, consulta el [entorno web](web-environment.md). La conversación no depende de Node.js.
-
-| Componente | Ruta en la Pi |
-| --- | --- |
-| Música de prueba | `~/.local/share/lux-media/test.mp3` fuera de Git. [Descarga y requisitos](../../luxos/web/README.md#speaker-test). |
-| Código de Lux OS | `~/.local/share/lux-os/` |
-| Configuración de módulos | `~/.config/lux-os/config.toml` |
-| Whisper | `~/.local/share/lux-stt/whisper.cpp` y `models/ggml-base.bin` dentro de `lux-stt` |
-| Piper | `~/.local/share/lux-tts/venv` y `voices/` dentro de `lux-tts` |
-| Entorno del servicio de voz | `~/.local/share/lux-os/voice-env`, creado por `deploy/pi5/install-dependencies.sh` con `websockets` fijado en `deploy/pi5/voice-requirements.txt` |
-| Clave y selección opcional de modelo | `~/.config/lux-conversacion/openai.key` y `model` |
-| Diálogo y recuerdos | `~/.local/share/lux-conversacion/dialogo.sqlite3` |
+**Alcance.** Instalación de la Pi 5, datos externos a Git y recuperación del personaje.
+**Estado.** La reinstalación desde una tarjeta en blanco aún requiere un ensayo completo.
 
 ## Antes de formatear
 
-Desde Windows, sigue [la guía de la carpeta del personaje](../../character/README.md) para copiar y verificar el diálogo, los recuerdos, el perfil, las preferencias y el código desplegado. El respaldo usa la API de copia de SQLite mientras Lux funciona. Su archivo privado queda en `D:\Lux\character\private\snapshots\`. Coteja la fecha y verifica la copia local antes de sustituir la microSD.
+Crea en Windows una [copia completa verificada del personaje](../../character/README.md) y comprueba su fecha y huella. Mantén otra copia independiente de configuración, secretos, ajustes, datos guardados, inventario de paquetes del sistema y recursos privados. Las copias locales en la microSD no bastan. Git recupera fuentes y documentación. La flash de la Pico es independiente.
 
-Para una reinstalación de todo el robot, conserva también los demás ajustes de `~/.config/lux-os/` que pertenezcan a otros módulos. Si quieres arrancar con memoria limpia, Lux crea la base al iniciar conversación.
+## Raspberry Pi OS de 64 bits
 
+1. Prepara el [sistema base](pi5.md), la identidad SSH y [Node y pnpm](web-environment.md). El destino actual es `destino@lux.local`. Comprueba host, claves y rutas antes de usar otro equipo.
+2. Desde el PC, con las fuentes revisadas, usa `python deploy/pi5/send.py bootstrap`. Solo para una raíz sin versión activa ni recursos previos. Instala las [dependencias fijadas](../../deploy/pi5/install-dependencies.sh), modelos y pista de prueba. Verifica huellas. Un fallo de instalación parcial exige revisar el entorno incompleto antes de reintentar.
+3. Con las unidades detenidas restaura desde copias privadas verificadas las carpetas `config` y `character` de la [distribución](../architecture/pi5-layout.md). Protege la raíz con modo 700 y los secretos con 600. En una instalación sin estado anterior, parte de [config.example.toml](../../luxos/pi5/config.example.toml) en `~/Lux/config/config.toml`, deja voz y tracción deshabilitadas y configura solo módulos presentes.
+4. Usa `python deploy/pi5/send.py prepare` en Windows. En la Pi, para el primer registro de enlaces, ejecuta `python3 -B ~/Lux/luxos/releases/ID/tools/maintenance/deploy.py first ID`. Sustituye ambas apariciones de ID por el nombre preparado. Ante archivos o unidades anteriores, detente y revisa el destino.
+5. Con las preferencias del usuario verificadas, habilita solo los servicios seleccionados mediante `systemctl --user enable --now` y sus nombres. El núcleo necesita algún módulo configurado. Registra la WH únicamente cuando esté [identificada](pico.md), emparejada y con su puerto verificado. El servicio de conversación respeta la selección persistente.
+6. Ejecuta [verificación](services.md), revisa la [configuración](../architecture/configuration.md) y contrasta el estado con el respaldo. Las pruebas físicas y de conversación requieren coordinación. Las futuras entregas siguen [despliegue](deployment.md).
 
+## Recursos
 
-Guarda también la configuración Wi-Fi privada de la Pico cuando corresponda. Un git clone recupera código y documentación, no los datos personales del robot. Los pesos de visión y de voz se recuperan con sus versiones y hashes. [Fuentes de Whisper](https://github.com/ggml-org/whisper.cpp/tree/96ec4d9823e9d0211944172da35f9f29134af990) · [Piper](https://pypi.org/project/piper-tts/1.9.0/) · [Voz](https://huggingface.co/rhasspy/piper-voices/tree/0e65c26a78e9a841beb05f417d0240aca74d38cb/es/es_ES/sharvard/medium).
+Whisper.cpp 1.9.6 se compila desde [la revisión fijada](https://github.com/ggml-org/whisper.cpp/tree/96ec4d9823e9d0211944172da35f9f29134af990). Conserva ggml-base multilingüe. [Piper](https://pypi.org/project/piper-tts/1.9.0/) mantiene las voces previas. Los modelos de visión, voces y [pista de prueba](../../luxos/web/README.md#speaker-test) se verifican con [SHA-256](../../deploy/pi5/model-hashes.txt). Los requisitos Python con hashes corresponden a Linux ARM64 y Python 3.13. La disponibilidad futura de paquetes del sistema y descargas externas no está garantizada.

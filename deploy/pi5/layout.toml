@@ -1,0 +1,24 @@
+schema = 1
+directories = [
+  "luxos/releases", "character/memory", "character/profile", "config/conversation",
+  "config/secrets", "config/sensors", "config/movement", "runtime", "models",
+  "assets/audio", "data", "experiments", "tools", "backups", "cache",
+  "tmp/deployment", "tmp/player", "tmp/speech"
+]
+units = ["lux-os", "lux-drive", "lux-voice", "lux-web"]
+release = ["pi5", "web", "services", "tools"]
+[retention.releases]
+count = 3
+days = 30
+bytes = 2000000000
+[retention.config]
+count = 5
+days = 30
+bytes = 100000000
+[retention.pico]
+count = 3
+days = 90
+bytes = 50000000
+[retention.character]
+count = 7
+purge = false

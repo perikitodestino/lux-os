@@ -3,6 +3,8 @@ import argparse
 import ast
 from datetime import datetime
 import hashlib
+import json
+import sys
 from pathlib import Path
 import time
 
@@ -46,11 +48,14 @@ def main():
             if "Pico W" not in board or "RP2040" not in board:
                 raise RuntimeError(f"Se esperaba la Pico WH de Lux. Placa recibida: {board}")
             names = ast.literal_eval(raw(dev, "import os, ubinascii, hashlib; print(os.listdir('/'))"))
-            backup = Path.home() / ".local/share/lux-conversacion/backups" / datetime.now().strftime("pico-%Y%m%d-%H%M%S-%f")
+            backup = (ROOT.parents[1] if sys.platform == "win32" else Path.home() / "Lux")
+            backup = backup / "backups/pico/wh" / datetime.now().strftime("pico-%Y%m%d-%H%M%S-%f")
             backup.mkdir(parents=True)
             for name in sources:
                 if name in names:
                     (backup / name).write_bytes(ast.literal_eval(raw(dev, f"print(open({name!r},'rb').read())")))
+            hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in backup.iterdir()}
+            (backup / "backup.json").write_text(json.dumps(hashes))
             print(f"Copia del firmware anterior: {backup}", flush=True)
 
             for name, source in sources.items():

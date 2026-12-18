@@ -2,20 +2,21 @@
 from contextlib import contextmanager
 import json
 import logging
-from pathlib import Path
 import subprocess
 import sys
 import threading
 
+from modules.paths import PIPER, VOICES
+
+
 LOG = logging.getLogger("lux.piper")
-ROOT = Path.home() / ".local/share/lux-tts"
 
 
 def serve(name):
     import wave
     from piper_tts import PiperVoice
 
-    model = PiperVoice.load(ROOT / "voices" / (name + ".onnx"))
+    model = PiperVoice.load(VOICES / (name + ".onnx"))
     print("ready", flush=True)
     for line in sys.stdin:
         phrase, target = json.loads(line)
@@ -50,7 +51,7 @@ class Resident:
     def start(self, voice):
         self.stop()
         self.process = subprocess.Popen(
-            [str(ROOT / "venv/bin/python"), "-u", __file__, voice],
+            [str(PIPER), "-u", "-m", "modules.conversation.resident", voice],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
         self.expect("ready", 20)
         self.voice = voice

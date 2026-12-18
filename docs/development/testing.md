@@ -3,10 +3,10 @@
 **Alcance.** Regresiones sin hardware, consistencia de las guías y pruebas de despliegue.
 **Estado.** Ejecutar solo las comprobaciones pertinentes al cambio.
 
-Desde la raíz, para Linux con Python 3.11+, pyserial y el entorno de voz preparado:
+Para comprobar las fuentes en la Pi, usa el modo check del [procedimiento](../installation/deployment.md). Desde la raíz de un entorno de desarrollo, para Linux con Python 3.11+, pyserial y el entorno de voz preparado:
 
 ```sh
-PYTHONPATH=luxos/pi5 ~/.local/share/lux-os/voice-env/bin/python -m unittest discover -s tests/pi5 -v
+PYTHONPATH=luxos/pi5 ~/Lux/runtime/python/voice/bin/python -m unittest discover -s tests/pi5 -v
 PYTHONPATH=luxos/pico python3 -m unittest discover -s tests/pico -v
 python3 tools/check_docs.py
 (cd luxos/web && pnpm install --frozen-lockfile && pnpm check && pnpm build)

@@ -44,7 +44,7 @@ class ConversationPreferenceTests(unittest.TestCase):
         folder = self.enterContext(TemporaryDirectory())
         self.config = Path(folder) / "config.toml"
         self.config.write_text(
-            '[modules.conversation]\nenabled = true\nentrypoint = "modules.conversation.service:run"\n',
+            '[modules.conversation]\nentrypoint = "modules.conversation.service:run"\n',
             encoding="utf-8",
         )
 
@@ -64,6 +64,11 @@ class ConversationPreferenceTests(unittest.TestCase):
             self.assertEqual(start.exception.code, 2)
         run.assert_not_called()
 
+    def test_missing_preference_defaults_off(self):
+        with self.assertRaises(SystemExit) as check:
+            self.launch("--conversation", "check")
+        self.assertEqual(check.exception.code, 1)
+
     def test_core_leaves_voice_to_its_own_service(self):
         write_preference(self.config, True)
         with patch("main.run_modules") as run:
@@ -73,6 +78,7 @@ class ConversationPreferenceTests(unittest.TestCase):
             self.assertEqual(set(run.call_args.args[0]), {"conversation"})
 
     def test_explicit_voice_launch_uses_the_selected_live_entrypoint(self):
+        write_preference(self.config, True)
         write_mode(self.config, "live")
         with patch("main.run_modules") as run:
             self.launch("--module", "conversation")

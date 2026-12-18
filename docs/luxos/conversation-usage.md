@@ -3,29 +3,29 @@
 **Alcance.** Panel, configuración persistente, turnos y modelos.
 **Estado.** La Pi captura y reproduce el audio. El control web funciona sin la Pico y el firmware RC ya no tiene pulsador físico.
 
-Desde la instalación activa usa `cd ~/.local/share/lux-os/pi5` para los comandos Python.
+Desde la instalación activa usa `cd ~/Lux/luxos/current/pi5` para los comandos Python.
 
 Para recuperar el historial, el perfil o el código de voz consulta [la carpeta del personaje](../../character/README.md).
 
 ## En la Pi
 
-**Configuración → Conversación** controla `lux-voice.service`. Los archivos `~/.config/lux-os/conversation-enabled` y `conversation-mode` guardan el encendido y el modo por separado. Sin ajustes guardados se usa `enabled` de `config.toml` y el modo de pulsación mantenida. Si la voz está apagada, cambiar el modo solo guarda la elección. Si está funcionando, cambiar el modo reinicia esa unidad y cierra cualquier turno abierto.
+**Configuración → Conversación** controla `lux-voice.service`. Los archivos `~/Lux/config/conversation/enabled` y `mode` guardan el encendido y el modo por separado. Sin ajustes guardados la conversación queda apagada y el modo predeterminado es el clásico. Si la voz está apagada, cambiar el modo solo guarda la elección. Si está funcionando, cambiar el modo reinicia esa unidad y cierra cualquier turno abierto.
 
 - Estado del servicio con `systemctl --user status lux-voice.service`.
 - Preferencia guardada con `python3 main.py --conversation status`.
 - Eventos de la prueba con `journalctl _SYSTEMD_USER_UNIT=lux-voice.service -n 40`.
-- Para cambiar el modelo de pulsación mantenida, crea `~/.config/lux-conversacion/model` con el identificador de modelo.
-- Ambos modos leen la clave de `~/.config/lux-conversacion/openai.key` al comenzar un turno o sesión. Usa un fichero accesible solo por el usuario de Lux.
+- Para cambiar el modelo de pulsación mantenida, crea `~/Lux/config/conversation/model` con el identificador de modelo.
+- Ambos modos leen la clave de `~/Lux/config/secrets/openai.key` al comenzar un turno o sesión. Usa un fichero accesible solo por el usuario de Lux.
 - Los diálogos simulados se guardan en dialogo-pruebas.sqlite3. La memoria real utiliza dialogo.sqlite3.
 
 
 ## Editar cómo habla Lux
 
-El tono y la identidad viven en [identity.txt](../../luxos/pi5/modules/conversation/identity.txt) y el estado del robot en [hardware.txt](../../luxos/pi5/modules/conversation/hardware.txt). GPT-Live usa [live_identity.txt](../../luxos/pi5/modules/conversation/live_identity.txt). Edita estos archivos en el repositorio de Windows y copia los cambios a `~/.local/share/lux-os/pi5/modules/conversation/` en la Pi. Si la conversación está activa, recarga los archivos con `systemctl --user try-restart lux-voice.service`. Si está apagada, se leerán la próxima vez que el usuario la encienda.
+El tono y la identidad viven en [identity.txt](../../luxos/pi5/modules/conversation/identity.txt) y el estado del robot en [hardware.txt](../../luxos/pi5/modules/conversation/hardware.txt). GPT-Live usa [live_identity.txt](../../luxos/pi5/modules/conversation/live_identity.txt). Edita las fuentes en el PC y sigue el [despliegue verificado](../installation/deployment.md). Si está apagada, se leerán la próxima vez que el usuario la encienda.
 
 Al cambiar estos archivos actualiza también el espejo de `character/source/` con `python character/tools/sync_sources.py`. En el mismo commit quedan las fuentes operativas de LuxOS y su copia en la carpeta del personaje.
 
-La Pi puede cargar un perfil personal desde `~/.config/lux-conversacion/profile.txt`. Este archivo UTF-8 es opcional y tiene permisos `600`. Su respaldo se guarda en la sección privada de la carpeta del personaje. La conversación normal puede usar sus datos cuando sean pertinentes. El modo pez conserva la identidad y el estado del robot y omite el perfil personal. Al editar el perfil, usa el mismo `try-restart` si la conversación está activa.
+La Pi puede cargar un perfil personal desde `~/Lux/character/profile/profile.txt`. Este archivo UTF-8 es opcional y tiene permisos `600`. Su respaldo se guarda en la sección privada de la carpeta del personaje. La conversación normal puede usar sus datos cuando sean pertinentes. El modo pez conserva la identidad y el estado del robot y omite el perfil personal. Al editar el perfil, usa `systemctl --user try-restart lux-voice.service` si la conversación está activa.
 
 ## Hablar
 
@@ -36,7 +36,7 @@ Para un turno clásico más largo, pulsa **Mantén pulsado para hablar** y desli
 - **Pulsación mantenida.** Pulsa y espera a ver Grabando, habla y suelta para recibir la respuesta. En este modo Lux puede guardar recuerdos, abrir una nueva conversación o activar el modo pez.
 - **GPT-Live 1.1.** Pulsa y suelta. Después de «Activado» puedes hablar varios turnos. Una segunda pulsación corta el micrófono y el audio de salida. Piper dice «Desactivado» al cerrar. GPT-Live mantiene el hilo durante esa sesión y usa el perfil local cuando existe. El historial SQLite pertenece al modo de pulsación mantenida.
 
-En `[playback]` de `~/.config/lux-os/config.toml`, `live_volume` ajusta solo la voz de GPT-Live. Los avisos de Piper usan `volume`. Si falta `live_volume`, ambas pistas usan `volume`.
+En `[playback]` de `~/Lux/config/config.toml`, `live_volume` ajusta solo la voz de GPT-Live. Los avisos de Piper usan `volume`. Si falta `live_volume`, ambas pistas usan `volume`.
 
 
 ## Evidencia del panel
@@ -45,7 +45,7 @@ La integración inicial cefc072 se probó con controladores y audio simulados. E
 
 ### Voz del modo clásico · 18 de diciembre de 2026
 
-En Conversación, Voz de Lux elige Sharvard Medium (inicial) o CarlFM X-Low para la siguiente síntesis clásica. La Pi conserva la preferencia en ~/.config/lux-os/classic-voice mediante GET y PATCH de /api/settings/voice. Se mantiene al reiniciar y al alternar modos. GPT Live y sus avisos conservan sus voces. El instalador descarga ambos modelos. La copia privada incluye la preferencia desde el próximo respaldo.
+En Conversación, Voz de Lux elige Sharvard Medium (inicial) o CarlFM X-Low para la siguiente síntesis clásica. La Pi conserva la preferencia en ~/Lux/config/conversation/voice mediante GET y PATCH de /api/settings/voice. Se mantiene al reiniciar y al alternar modos. GPT Live y sus avisos conservan sus voces. El instalador descarga ambos modelos. La copia privada incluye la preferencia desde el próximo respaldo.
 
 Probado en la Pi con configuración aislada y reproducción silenciada. Ambas selecciones se guardaron y Piper generó WAV a 22 050 y 16 000 Hz respectivamente. Queda la comparación de escucha.
 
@@ -53,7 +53,7 @@ Probado en la Pi con configuración aislada y reproducción silenciada. Ambas se
 
 ### Respuesta progresiva · 18 de diciembre de 2026
 
-En la Pi, dentro de [modules.conversation] de ~/.config/lux-os/config.toml, progressive_stt = true adelanta bloques por pausas, sentence_playback = true reproduce por frases y stream_text = true permite enviarlas a Piper durante la generación si está activa la salida por frases. Con stream_text = false se espera el texto entero. Con sentence_playback = false se usa el recorrido anterior de texto y WAV completos. adaptive_context = false conserva el contexto acústico habitual. Requiere pw-cat de PipeWire además de pw-play.
+En la Pi, dentro de [modules.conversation] de ~/Lux/config/config.toml, progressive_stt = true adelanta bloques por pausas, sentence_playback = true reproduce por frases y stream_text = true permite enviarlas a Piper durante la generación si está activa la salida por frases. Con stream_text = false se espera el texto entero. Con sentence_playback = false se usa el recorrido anterior de texto y WAV completos. adaptive_context = false conserva el contexto acústico habitual. Requiere pw-cat de PipeWire además de pw-play.
 
 Para recuperar el comportamiento anterior con Piper residente, poner los cuatro ajustes a false y usar systemctl --user try-restart lux-voice.service en reposo. Las instalaciones nuevas parten con las opciones apagadas. [Mediciones y límites](conversation-latency.md).
 

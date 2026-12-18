@@ -1,7 +1,7 @@
 # Lux · personaje y memoria
 
 **Alcance.** Identidad, lore aprobado, conversación, memoria privada, perfil, código y recuperación de la voz.
-**Estado.** La Pi 5 mantiene la memoria activa. Windows conserva copias verificadas en la carpeta privada del personaje desde el 13 de diciembre de 2026. La última copia de estado verificada tras el cambio del panel es del 16 de diciembre de 2026.
+**Estado.** La Pi 5 mantiene la memoria activa. Windows conserva copias verificadas en la carpeta privada del personaje desde el 13 de diciembre de 2026. El formato de copia admite verificar respaldos anteriores y la distribución de versiones de la Pi.
 
 Esta es la carpeta del personaje de Lux en `D:\Lux\character`. Si falla la microSD, aquí quedan su identidad, su código de conversación y el estado que tenía en el último respaldo verificado.
 
@@ -14,7 +14,7 @@ Esta es la carpeta del personaje de Lux en `D:\Lux\character`. Si falla la micro
 
 ## Qué conserva cada respaldo
 
-La copia completa contiene las dos bases SQLite del modo clásico, el historial y los recuerdos reales, el perfil privado, la clave de acceso y la selección de modelo si existe, las preferencias de voz, los ajustes compartidos de LuxOS, los datos de la instalación anterior de conversación, los servicios y el código instalado en la Pi. También conserva los archivos de Whisper y Piper empleados por Lux, sus modelos de reconocimiento y síntesis y los entornos instalados. Las rutas del equipo se guardan relativas a la carpeta personal del usuario en la Pi. `verification.json` registra las rutas que estaban presentes, las bases verificadas y la huella SHA-256 del archivo.
+La copia actual de estado contiene ambas bases SQLite, el perfil, preferencias de conversación, clave de acceso, TOML, unidad de voz y código Python. El manifiesto de la versión identifica las fuentes Windows y la aplicación compilada. El código web de conversación está en el espejo versionado del PC. La copia completa añade instalaciones, modelos y voces de Whisper y Piper. Las rutas son relativas al directorio personal de la Pi. La verificación comprueba la huella SHA-256, la presencia de ficheros obligatorios y cada base SQLite. El formato anterior continúa siendo verificable.
 
 GPT-Live mantiene su contexto durante la sesión. La configuración, el perfil, el prompt y el código de ese modo quedan respaldados. Los turnos anteriores que GPT-Live mantuvo en memoria de sesión carecen de un historial local del que sacar copia. Véase [uso de conversación](../docs/luxos/conversation-usage.md).
 
@@ -42,13 +42,13 @@ python character/tools/snapshot_pi.py --verify (Join-Path $copy.FullName 'charac
 
 1. Identifica el respaldo más reciente con el historial deseado y compruébalo con `--verify`. Guarda la copia que tenga el estado más reciente del personaje y la copia completa con los recursos de voz compatibles.
 2. Sigue [la reinstalación de la Pi](../docs/installation/recovery.md) y deja la voz detenida mientras recuperas el estado. Instala el código y los entornos para la versión de Raspberry Pi OS de destino. Las copias de los entornos originales también quedan disponibles para inspección.
-3. Lleva el archivo privado a la Pi nueva y extráelo en una carpeta temporal privada. Recupera `dialogo.sqlite3` y, si interesa, `dialogo-pruebas.sqlite3` en `~/.local/share/lux-conversacion/`. Son copias SQLite autocontenidas. Si ya hay datos en el destino, respáldalos y conserva juntos la base y sus posibles archivos auxiliares antes de sustituirlos.
-4. Recupera `~/.config/lux-conversacion/` con clave y perfil de acceso exclusivo para su usuario. Consulta `conversation-enabled`, `conversation-mode`, los ajustes de audio y las unidades archivadas. En una Pi ya configurada, integra los ajustes de conversación en el TOML compartido y conserva los ajustes de sus otros módulos.
+3. Con las unidades detenidas recupera en una ubicación privada y vacía las bases autocontenidas bajo ~/Lux/character/memory y el perfil en ~/Lux/character/profile/profile.txt. Si ya hay estado, detente, respáldalo y coteja antes de elegir una versión. No mezcles WAL o SHM de distintas copias.
+4. Integra los [ajustes](../docs/architecture/configuration.md) en sus propios destinos. Para copias antiguas consulta el manifiesto y [la migración](../deploy/pi5/migrate_legacy.py) como referencia del mapeo. Nunca reemplaces la instalación completa con una extracción del respaldo.
 5. Comprueba los hashes y la integridad de la base restaurada, así como la identidad cargada para el modo elegido. Activa la voz conforme a la preferencia del usuario. La comprobación de la copia en Windows ya abre SQLite y verifica su integridad. La recuperación de una Pi recién formateada sigue pendiente de un ensayo completo.
 
 ## Mantener el código en las dos ubicaciones
 
-Edita la fuente operativa donde corresponda en LuxOS, el despliegue o las pruebas. **En el mismo cambio** actualiza `character/source/` con la herramienta de espejo. La fuente del personaje conserva las rutas originales debajo de ese directorio. Si añades un componente web de conversación, incorpora su ruta relativa a `luxos/web` en `WEB_SOURCES` de [snapshot_pi.py](tools/snapshot_pi.py). Esa lista se comparte entre el respaldo y el espejo. Para una fuente fuera del panel usa `SCOPES` en [sync_sources.py](tools/sync_sources.py). El espejo conserva las piezas de voz. El marco común y la aplicación completa se reconstruyen desde [el panel de LuxOS](../luxos/web/README.md). Si retiras un fichero, revisa y retira también su copia antigua.
+Edita la fuente operativa donde corresponda en LuxOS, el despliegue o las pruebas. **En el mismo cambio** actualiza `character/source/` con la herramienta de espejo. La fuente del personaje conserva las rutas originales debajo de ese directorio. Si añades un componente web de conversación, incorpora su ruta relativa a `luxos/web` en `WEB_SOURCES` de [snapshot_pi.py](tools/snapshot_pi.py). Esa lista delimita el espejo del PC. La copia de la Pi incluye el manifiesto de código de la versión. Para una fuente fuera del panel usa `SCOPES` en [sync_sources.py](tools/sync_sources.py). El espejo conserva las piezas de voz. El marco común y la aplicación completa se reconstruyen desde [el panel de LuxOS](../luxos/web/README.md). Si retiras un fichero, revisa y retira también su copia antigua.
 
 ~~~powershell
 python character/tools/sync_sources.py

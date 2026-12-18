@@ -10,9 +10,9 @@ from threading import Event
 import tomllib
 
 from modules.conversation.preference import MODES, read_mode, read_preference, write_mode, write_preference
+from modules.paths import CONFIG
 
-
-DEFAULT_CONFIG = Path.home() / ".config/lux-os/config.toml"
+DEFAULT_CONFIG = CONFIG / "config.toml"
 
 
 def load_config(path):
@@ -20,14 +20,13 @@ def load_config(path):
         return tomllib.load(source)
 
 
-def conversation_enabled(config_path, settings):
-    preference = read_preference(config_path)
-    return settings.get("enabled", False) if preference is None else preference
+def conversation_enabled(config_path):
+    return read_preference(config_path) is True
 
 
 def control_conversation(config_path, settings, change):
     if change in {"status", "check"}:
-        enabled = conversation_enabled(config_path, settings)
+        enabled = conversation_enabled(config_path)
         if change == "check":
             raise SystemExit(0 if enabled else 1)
         print(json.dumps({"enabled": enabled, "mode": read_mode(config_path)}))
@@ -35,11 +34,12 @@ def control_conversation(config_path, settings, change):
 
     import fcntl
 
-    with config_path.with_name("conversation-control.lock").open("a") as lock:
+    (config_path.parent / "conversation").mkdir(exist_ok=True, mode=0o700)
+    with (config_path.parent / "conversation/control.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         mode = read_mode(config_path)
         if change in MODES:
-            enabled = conversation_enabled(config_path, settings)
+            enabled = conversation_enabled(config_path)
             if change != mode:
                 write_mode(config_path, change)
                 mode = change
@@ -120,9 +120,9 @@ def main():
         play(args.play, volume=playback.get("volume", 0.60))
         return
     excluded = set(args.exclude_module or [])
-    preference = read_preference(args.config) if conversation is not None and "conversation" not in excluded else None
-    if preference is not None:
-        conversation["enabled"] = preference
+    preference = conversation_enabled(args.config) if conversation is not None and "conversation" not in excluded else None
+    if conversation is not None:
+        conversation["enabled"] = preference is True
     if args.list:
         for name, settings in modules.items():
             print(f"{name}: {'activo' if settings.get('enabled', False) else 'inactivo'}")

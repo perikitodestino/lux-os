@@ -14,23 +14,4 @@ sudo usermod -aG dialout "$USER"
 sudo loginctl enable-linger "$USER"
 ```
 
-En Windows, desde la raíz de Lux, prepara un paquete con el commit que se quiere probar, sin perfiles ni laboratorios. Para una Pi distinta cambia el host y la identidad SSH.
-
-```powershell
-git archive --format=tar.gz -o "$env:TEMP\lux-src.tgz" HEAD luxos deploy tests
-scp -i "$HOME/.ssh/pi5_ed25519" "$env:TEMP\lux-src.tgz" destino@lux.local:lux-src.tgz
-```
-
-En un directorio de trabajo nuevo en la Pi, fuera de la instalación activa:
-
-```sh
-mkdir ~/lux-src && cd ~/lux-src
-tar xzf ~/lux-src.tgz
-bash deploy/pi5/install-dependencies.sh
-install -d -m 700 ~/.config/lux-os ~/.config/lux-conversacion
-cp -n luxos/pi5/config.example.toml ~/.config/lux-os/config.toml
-arecord -l
-python3 luxos/pi5/main.py --list
-```
-
-El instalador crea el entorno de voz en `~/.local/share/lux-os/voice-env`. Respeta las versiones verificadas de Whisper, su modelo y la voz de Piper. El micrófono de referencia fue `plughw:CARD=Device,DEV=0`. Verifica el identificador real. La clave personal se instala con modo 600 en `~/.config/lux-conversacion/openai.key`. [Configuración de voz](../luxos/conversation-usage.md). Antes de iniciar servicios continúa con [recuperación](recovery.md).
+El [entorno web](web-environment.md) es compartido. Desde el PC utiliza el procedimiento de [reinstalación](recovery.md). El instalador conserva el inventario de paquetes de Debian en `~/Lux/runtime/system-packages.tsv`. Los requisitos con hashes fijan los paquetes Python para Linux ARM64 y Python 3.13. El entorno de voz utiliza también pyserial 3.5 del sistema. El micrófono de referencia fue `plughw:CARD=Device,DEV=0`. La clave personal se instala con modo 600 en `~/Lux/config/secrets/openai.key`. [Conversación](../luxos/conversation-usage.md).

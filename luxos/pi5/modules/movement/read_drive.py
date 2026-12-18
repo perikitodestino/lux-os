@@ -8,14 +8,13 @@ import time
 import tomllib
 
 import serial
+from modules.paths import CONFIG, RELEASE
 
 
 def configured_port():
-    config = Path.home() / ".config/lux-os/config.toml"
+    config = CONFIG / "config.toml"
     settings = tomllib.loads(config.read_text(encoding="utf-8"))
     port = settings.get("movement", {}).get("port")
-    if port is None:
-        port = settings.get("modules", {}).get("conversation", {}).get("pico_port")
     if not port or Path(port).parent != Path("/dev/serial/by-id"):
         raise ValueError("Configure movement.port with the verified robot USB by-id path")
     return port
@@ -64,7 +63,7 @@ def read_usb(port, output):
 
 
 def read_wifi(port, output):
-    client = runpy.run_path(str(Path.home() / ".local/bin/lux-pico.py"))
+    client = runpy.run_path(str(RELEASE / "tools/pico/link.py"))
     config = json.loads(client["CONFIG"].read_text())
     network = client["Network"](config)
     with contextlib.closing(network.sock):

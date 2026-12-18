@@ -3,9 +3,14 @@ Description=Lux Pico drive telemetry
 
 [Service]
 Type=simple
+UMask=0077
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=TMPDIR=%h/Lux/tmp/speech
+Environment=XDG_CACHE_HOME=%h/Lux/cache
 RuntimeDirectory=lux-drive
 RuntimeDirectoryMode=0700
-ExecStart=/usr/bin/python3 -u %h/.local/share/lux-os/pi5/modules/movement/read_drive.py
+WorkingDirectory=%h/Lux/luxos/current/pi5
+ExecStart=/usr/bin/python3 -u -m modules.movement.read_drive
 Restart=on-failure
 RestartSec=2
 

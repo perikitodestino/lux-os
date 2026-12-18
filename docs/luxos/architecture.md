@@ -13,6 +13,8 @@
 
 ## Módulos de la Pi
 
+Para las rutas de la Pi consulta [distribución](../architecture/pi5-layout.md) y [ajustes](../architecture/configuration.md). La activación de conversación depende de la preferencia del usuario.
+
 Desde `luxos/pi5/`, `main.py` lee la configuración y carga solo los módulos elegidos. Con `python3 main.py` arranca los marcados con `enabled = true`. `--module NAME` permite elegir uno o varios para una sesión concreta y `--list` muestra la configuración sin importar los módulos ni abrir dispositivos.
 
 Los servicios implementan una función `run(settings, config, stop)`. Reciben su sección del TOML, la configuración completa para los ajustes compartidos y un evento que indica cuándo cerrar. Arrancan en el mismo proceso en hilos independientes, así pueden convivir varios módulos del mismo lanzador. El supervisor pide el cierre del conjunto si un módulo activo falla y deja que systemd lo reinicie.

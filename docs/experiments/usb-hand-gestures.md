@@ -12,17 +12,6 @@ El usuario informó que la doble peineta no se detectó en su prueba. MediaPipe 
 
 ## Preparar el entorno en la Pi
 
-```sh
-vision="$HOME/.local/share/lux-vision"
-python3 -m venv "$vision/hands-venv"
-"$vision/hands-venv/bin/python" -m pip install --only-binary=:all: \
-  mediapipe==1.3.0 opencv-contrib-python==5.1.0.95 numpy==2.5.5
-mkdir -p "$vision/models"
-cd "$vision/models"
-model=hand_landmarker.task
-curl -fL "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/$model" -o "$model.tmp" &&
-printf 'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1  %s\n' "$model.tmp" | sha256sum -c - &&
-mv "$model.tmp" "$model"
-```
+El [instalador de dependencias](../../deploy/pi5/install-dependencies.sh) prepara el entorno en ~/Lux/runtime/vision/mediapipe y verifica ~/Lux/models/vision/hand_landmarker.task. [Recuperación](../installation/recovery.md).
 
 La prueba usa fotos de referencia en memoria. [Puño con dedo medio levantado](https://commons.wikimedia.org/wiki/File:Gesture_raised_fist_with_middle_finger_lifted.jpg) · [Segundo ejemplo de peineta](https://commons.wikimedia.org/wiki/File:Male,_giving_a_raised_finger_gesture.png) · [Modelo de mano de MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker)

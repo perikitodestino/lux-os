@@ -10,19 +10,7 @@ La Brio entrega vídeo a 1280 × 720. El [detector](../../luxos/pi5/modules/visi
 
 ## Preparar el entorno en la Pi
 
-```sh
-vision="$HOME/.local/share/lux-vision"
-python3 -m venv "$vision/venv"
-"$vision/venv/bin/python" -m pip install --only-binary=:all: \
-  opencv-python-headless==5.1.0.95 numpy==2.5.5
-mkdir -p "$vision/models"
-cd "$vision/models"
-model=face_detection_yunet_2023mar.onnx
-revision=48b10fa505aeb51fbd127fc60a5c660040e823b7
-curl -fL "https://media.githubusercontent.com/media/opencv/opencv_zoo/$revision/models/face_detection_yunet/$model" -o "$model.tmp" &&
-printf '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4  %s\n' "$model.tmp" | sha256sum -c - &&
-mv "$model.tmp" "$model"
-```
+El [instalador de dependencias](../../deploy/pi5/install-dependencies.sh) prepara el entorno en ~/Lux/runtime/vision/opencv y verifica ~/Lux/models/vision/face_detection_yunet_2023mar.onnx. [Recuperación](../installation/recovery.md).
 
 La prueba con la cámara fija permite ajustar la detección cuando la cara cambia de tamaño, posición o iluminación. Los campos `offsetX` y `offsetY` quedan disponibles para una futura fase de orientación de la cámara.
 

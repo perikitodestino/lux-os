@@ -4,12 +4,16 @@ After=pipewire.service
 
 [Service]
 Type=simple
+UMask=0077
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=TMPDIR=%h/Lux/tmp/speech
+Environment=XDG_CACHE_HOME=%h/Lux/cache
 Environment=LUX_PICO_RC=1
 RuntimeDirectory=lux-voice
 RuntimeDirectoryMode=0700
-WorkingDirectory=%h/.local/share/lux-os/pi5
-ExecCondition=/usr/bin/python3 %h/.local/share/lux-os/pi5/main.py --conversation check
-ExecStart=%h/.local/share/lux-os/voice-env/bin/python -u %h/.local/share/lux-os/pi5/main.py --module conversation
+WorkingDirectory=%h/Lux/luxos/current/pi5
+ExecCondition=/usr/bin/python3 %h/Lux/luxos/current/pi5/main.py --conversation check
+ExecStart=%h/Lux/runtime/python/voice/bin/python -u %h/Lux/luxos/current/pi5/main.py --module conversation
 Restart=on-failure
 RestartSec=2
 TimeoutStopSec=15

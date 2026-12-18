@@ -8,8 +8,8 @@ from modules.movement.read_drive import configured_port
 
 class MovementPort(unittest.TestCase):
     def test_only_paired_port(self):
-        with tempfile.TemporaryDirectory() as home, patch.object(Path, "home", return_value=Path(home)):
-            path = Path(home) / ".config/lux-os/config.toml"
+        with tempfile.TemporaryDirectory() as home, patch("modules.movement.read_drive.CONFIG", Path(home) / "config"):
+            path = Path(home) / "config/config.toml"
             path.parent.mkdir(parents=True)
             for value in ("", '[movement]\nport="/dev/ttyACM0"'):
                 path.write_text(value)
@@ -17,6 +17,7 @@ class MovementPort(unittest.TestCase):
                     configured_port()
             port = "/dev/serial/by-id/robot"
             path.write_text(f'[modules.conversation]\npico_port="{port}"')
-            self.assertEqual(configured_port(), port)
+            with self.assertRaises(ValueError):
+                configured_port()
             path.write_text(path.read_text() + f'\n[movement]\nport="{port}2"')
             self.assertEqual(configured_port(), port + "2")

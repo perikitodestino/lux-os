@@ -7,6 +7,7 @@
 | --- | --- |
 | ¿Qué es Lux y hacia dónde va? | [Visión](project/vision.md) · [Etapas](project/roadmap.md) |
 | ¿Cómo quedó y qué falta? | [Estado comprobado](project/current-state.md) · [Pendientes](project/backlog.md) · [Agenda del 18 de diciembre](project/agenda-2026-12-18.md) · [Decisiones](project/decisions/README.md) |
+| ¿Dónde se instala en la Pi? | [Distribución](architecture/pi5-layout.md) · [Ajustes](architecture/configuration.md) · [Conservación](architecture/storage-policy.md) · [Despliegue](installation/deployment.md) |
 | ¿Dónde corre cada función? | [Arquitectura](luxos/architecture.md) · [Panel](../luxos/web/README.md) · [Telemetría](luxos/protocols/drive.md) |
 | ¿Cómo diseñar o ampliar el panel? | [Guía de diseño](design/README.md) · [Rutas](design/information-architecture.md) · [Sistema visual](design/design-system.md) · [Impeccable](design/impeccable.md) · [Interacción](design/interaction.md) · [Revisión](design/quality-checklist.md) |
 | ¿Cómo habla, recuerda y se comporta? | [Carpeta del personaje y copias privadas](../character/README.md) · [Uso de voz](luxos/conversation-usage.md) · [Plan de latencia](luxos/conversation-latency.md) · [Identidad y lore](personality/identity.md) · [Notas de voz desde Windows](../tools/voice-messenger/README.md) |

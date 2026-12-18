@@ -7,9 +7,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from modules.paths import CONVERSATION, MEMORY, PROFILE, SECRETS
+
+
 APP = Path(__file__).resolve().parent
-DATA = Path.home() / ".local/share/lux-conversacion"
-CONFIG = Path.home() / ".config/lux-conversacion"
 RECENT = 8
 STOP = set("para esto esta que cual como sobre pero puedes acuerdas recuerdas tema del las los una uno por hace he elegi decidido donde mis sus esta con".split())
 ALIASES = {"ojitos": "ultrasonidos", "ultrasonido": "ultrasonidos", "pantallita": "lcd",
@@ -194,16 +195,17 @@ def request_answer(key, model, instructions, messages, speech=None):
 
 
 class Dialogue:
-    def __init__(self, data=DATA, config=CONFIG, simulated=None):
+    def __init__(self, data=MEMORY, config=None, simulated=None):
         data.mkdir(parents=True, exist_ok=True)
-        self.config = config
+        self.config = config if config is not None else SECRETS
+        self.model_file = (config if config is not None else CONVERSATION) / "model"
         self.real = Memory(data / "dialogo.sqlite3")
         self.demo = Memory(data / "dialogo-pruebas.sqlite3")
         self.simulated = simulated
         self.identity = (APP / "identity.txt").read_text(encoding="utf-8").strip()
         self.hardware = (APP / "hardware.txt").read_text(encoding="utf-8").strip()
         try:
-            self.profile = (config / "profile.txt").read_text(encoding="utf-8").strip()
+            self.profile = (config / "profile.txt" if config is not None else PROFILE).read_text(encoding="utf-8").strip()
         except FileNotFoundError:
             self.profile = ""
         self.fish = None
@@ -288,7 +290,7 @@ class Dialogue:
         instructions = "\n\n".join(sections)
         messages = history + [{"role": "user", "content": phrase}]
         if key:
-            model_file = self.config / "model"
+            model_file = self.model_file
             model = model_file.read_text(encoding="utf-8").strip() if model_file.exists() else "gpt-6-luna"
             answer = request_answer(key, model, instructions, messages, speech)
         elif self.simulated:

@@ -26,9 +26,9 @@ python3 ~/.local/bin/lux-pico.py hash transfer.py
 - Para actualizar, ejecutar `put ruta/al/modulo.py`. Se instala el nombre base en la raíz de la flash. Cada archivo se compila, se verifica con SHA-256, se renombra desde un temporal y se comprueba de nuevo. Máximo 32 KiB por archivo, sujeto a memoria disponible. Guardar la revisión anterior en el PC. Si hay un corte, consultar `hash` antes de repetir. La operación es individual.
 - Por red usar `restart` después del último archivo y comprobar `info`. Por USB el cliente interrumpe el bucle y reinicia MicroPython al cerrar incluso en consultas. En Linux pausa y restaura el lector si estaba activo.
 - Solo para pruebas puntuales, `run ruta/al/ensayo.py` ejecuta en RAM. Por red la respuesta confirma la aceptación, la salida va a la consola serie. Ejecutar tareas cortas porque comparten el bucle con la telemetría. Un bloqueo requiere recuperar por USB.
-- Mantener [boot.py](../../luxos/pico/boot.py), [transfer.py](../../luxos/pico/transfer.py) y las llamadas a start y poll de [main.py](../../luxos/pico/main.py). El instalador de seis módulos requiere reponer aparte las dos credenciales privadas de la placa. Desde el 17 de diciembre el arranque incluye PWM real. Soltar A y desconectar tracción antes del mantenimiento. El servidor rechaza transferencias durante la marcha habilitada y desarma durante la carga. Para reinstalar el lector de la Pi, copiar deploy/pico/link.py a ~/.local/bin/lux-pico.py y conservar la configuración de emparejamiento.
+- Mantener [boot.py](../../luxos/pico/boot.py), [transfer.py](../../luxos/pico/transfer.py) y las llamadas a start y poll de [main.py](../../luxos/pico/main.py). El instalador de seis módulos requiere reponer aparte las dos credenciales privadas de la placa. Desde el 17 de diciembre el arranque incluye PWM real. Soltar A y desconectar tracción antes del mantenimiento. El servidor rechaza transferencias durante la marcha habilitada y desarma durante la carga. El lector se instala con el [despliegue](deployment.md). Conserva la configuración de emparejamiento.
 
-El cliente lee `~/.config/lux-os/pico-link.json` en cada equipo. Contiene uid, host y key. La WH tiene los 32 bytes de la clave en `.transfer-key` y los datos de red en `wifi_config.py` (SSID y PASSWORD). Mantener ambos archivos privados fuera del repositorio. Para recuperar tras un borrado, identificar primero la WH, reponer por USB esos dos archivos privados y las fuentes de arranque junto a la versión de movimiento elegida. La clave binaria corresponde a la decodificación hexadecimal de key. El protocolo UDP 48320 autentica solicitudes y respuestas con HMAC-SHA256, identificador de arranque y secuencia. El contenido circula en claro dentro de la red local.
+El cliente usa `~/.config/lux-os/pico-link.json` en Windows y `~/Lux/config/secrets/pico-link.json` en la Pi. Contiene uid, host y key. La WH tiene los 32 bytes de la clave en `.transfer-key` y los datos de red en `wifi_config.py` (SSID y PASSWORD). Mantener ambos archivos privados fuera del repositorio. Para recuperar tras un borrado, identificar primero la WH, reponer por USB esos dos archivos privados y las fuentes de arranque junto a la versión de movimiento elegida. La clave binaria corresponde a la decodificación hexadecimal de key. El protocolo UDP 48320 autentica solicitudes y respuestas con HMAC-SHA256, identificador de arranque y secuencia. El contenido circula en claro dentro de la red local.
 
 Se verificaron identificación desde ambos equipos, escritura y lectura de la huella de transfer.py por ambos transportes, ejecución temporal por red observada en la consola USB y reconexión después de reiniciar por Wi-Fi. El PC conserva la copia anterior de main.py en `~/.config/lux-os/wh-main-before-wifi.bak`.
 
@@ -36,24 +36,12 @@ Con la WH alimentada por el POCO mediante OTG, Windows seleccionó Wi-Fi, escrib
 
 ## Movimiento en Linux
 
-Asigna el enlace verificado a `port` en `[movement]` de `~/.config/lux-os/config.toml`. El lector admite el antiguo `modules.conversation.pico_port` si es un enlace by-id y falta el nuevo ajuste. Un puerto genérico se rechaza. La unidad de voz usa `LUX_PICO_RC=1` para dejarlo libre. [Telemetría](../luxos/protocols/drive.md).
+Asigna el enlace verificado a `port` en `[movement]` de `~/Lux/config/config.toml`. Un puerto genérico se rechaza. La unidad de voz usa `LUX_PICO_RC=1` para dejarlo libre. [Telemetría](../luxos/protocols/drive.md).
 
 ## Actualizar solo cuando proceda
 
-Desde `~/lux-src` en la Pi con pyserial y el robot inmovilizado, confirma que `PORT` corresponde a la WH y que el lector es el único propietario. Si hay otro propietario, investiga antes de seguir.
+Desde el PC con pyserial y el robot inmovilizado, verifica la identidad del puerto antes de usar el instalador USB. Si el puerto está en la Pi, usa el cliente emparejado para actualizaciones individuales. La entrega de LuxOS no incluye firmware. Identifica y coordina al propietario del puerto antes de interrumpir un lector.
 
-```sh
-(
-  set -eu
-  : "${PORT:?Falta el enlace by-id verificado de la WH}"
-  if systemctl --user is-active --quiet lux-drive; then
-    systemctl --user stop lux-drive
-    trap 'systemctl --user start lux-drive' EXIT
-  fi
-  python3 deploy/pico/deploy_pico.py "$PORT"
-)
-```
-
-El [instalador](../../deploy/pico/deploy_pico.py) verifica el modelo dentro del REPL como segunda barrera. Copia los archivos preexistentes de su manifiesto a `~/.local/share/lux-conversacion/backups/`, escribe temporales y comprueba SHA-256 antes y después del renombrado. No borra Wi-Fi ni archivos extra. La sustitución de varios ficheros puede quedar parcial si se corta la alimentación. `--restore COPIA/main.py` solo repone ese archivo. Para volver a una versión completa usa las cuatro fuentes de una revisión previamente comprobada con el instalador vigente. Verifica la telemetría y los hashes.
+El [instalador](../../deploy/pico/deploy_pico.py) verifica el modelo dentro del REPL como segunda barrera. Copia los archivos preexistentes de su manifiesto a `backups/pico/wh/`, escribe temporales y comprueba SHA-256 antes y después del renombrado. No borra Wi-Fi ni archivos extra. La sustitución de varios ficheros puede quedar parcial si se corta la alimentación. `--restore COPIA/main.py` solo repone ese archivo. Para volver a una versión completa usa las seis fuentes de una revisión previamente comprobada con el instalador vigente. Verifica la telemetría y los hashes.
 
 Una reinstalación desde cero requiere MicroPython para Pico W, no el UF2 de Pico 2 W. El ensayo BLE de referencia usó 1.29.0. No flashees una placa por el mero hecho de reinstalar la Pi.

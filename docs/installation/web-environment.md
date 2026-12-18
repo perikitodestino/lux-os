@@ -5,9 +5,9 @@
 
 La Pi 5 usa Node.js **24.23.0 LTS** para Linux ARM64, npm **11.21.3** (incluido con Node.js) y pnpm **12.26.0**. El instalador comprueba el SHA-256 del archivo oficial de Node.js e instala las herramientas en `~/.local` para el usuario de Lux.
 
+En una Pi nueva, ejecuta [el instalador](../../deploy/web/install-web-tools.sh) desde una copia temporal controlada en `~/Lux/tmp/deployment` antes de preparar la aplicación. Retira esa copia al terminar. No requiere el árbol completo de trabajo.
+
 ```sh
-cd ~/lux-src
-bash deploy/web/install-web-tools.sh
 node --version
 npm --version
 pnpm --version

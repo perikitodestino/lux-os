@@ -14,7 +14,8 @@ from pathlib import Path
 import serial
 from serial.tools import list_ports
 
-CONFIG = Path.home() / ".config/lux-os/pico-link.json"
+CONFIG = (Path.home() / ".config" / "lux-os" / "pico-link.json" if sys.platform == "win32"
+          else Path.home() / "Lux/config/secrets/pico-link.json")
 
 
 class Network:

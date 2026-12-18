@@ -1,10 +1,10 @@
 import type { APIRoute } from "astro";
 import { readFile, writeFile, rename, rm, mkdir, access } from "node:fs/promises";
-import { homedir } from "node:os";
+import { paths } from "../../../server/paths";
 import { randomUUID } from "node:crypto";
 
-const dir = homedir() + "/.config/lux-os";
-const path = dir + "/classic-voice";
+const dir = paths.conversation;
+const path = dir + "/voice";
 const voices = ["es_ES-sharvard-medium", "es_ES-carlfm-x_low"];
 const reply = (voice: string) => Response.json({voice}, {headers: {"Cache-Control":"no-store"}});
 
@@ -24,7 +24,7 @@ export const PATCH: APIRoute = async ({request,url}) => {
   if (!voices.includes(body?.voice)) return new Response(null,{status:400});
   const temp = path + "." + randomUUID();
   try {
-    const model = homedir() + "/.local/share/lux-tts/voices/" + body.voice + ".onnx";
+    const model = paths.voices + "/" + body.voice + ".onnx";
     await Promise.all([access(model),access(model+".json")]);
     await mkdir(dir,{recursive:true});
     await writeFile(temp,body.voice+"\n",{mode:0o600});
