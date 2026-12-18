@@ -212,7 +212,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
   return (
     <section className="panel talk-panel" aria-label="Control de voz">
       <div className="panel-head">
-        <h2 className="eyebrow">{status?.mode ? live ? "GPT-Live 1.1" : "Modo clásico" : "Control de voz"}</h2>
+        <h2 className="eyebrow">{status?.mode ? live ? <>GPT-Live 1.1 <small className="voice-legacy">Legacy</small></> : "Modo clásico" : "Control de voz"}</h2>
         <a className="link" href="/settings/"><Settings2 size={16} />Configurar</a>
       </div>
       <div className="talk-body">

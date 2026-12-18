@@ -82,7 +82,7 @@ export default function ConversationControl() {
             return <label key={mode}>
               <Icon size={20} aria-hidden="true" />
               <span>
-                <strong>{mode === "live" ? "GPT-Live 1.1" : "Clásico"}</strong>
+                <strong>{mode === "live" ? <>GPT-Live 1.1 <small className="voice-legacy">Legacy</small></> : "Clásico"}</strong>
                 <span>{mode === "live"
                   ? "Pulsa una vez para abrir la conversación en directo y otra para terminarla."
                   : "Mantén pulsado para hablar y suelta para enviar. También puedes dejar la grabación abierta."}</span>
