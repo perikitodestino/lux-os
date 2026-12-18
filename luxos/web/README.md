@@ -69,8 +69,8 @@ El 50 % y la activación del sonido afectan a la salida USB compartida durante l
 
 ### Reproductor · 18 de diciembre de 2026
 
-Laboratorio → Reproductor (/player/) permite elegir un MP3 de hasta 512 MiB y enviarlo para reproducirlo en la Pi con el volumen y silencio de Audio. La pausa visual y la navegación conservan la reproducción. El progreso es una estimación temporal. Parar vuelve al inicio. La prueba al 50 % y el reproductor se excluyen.
+Laboratorio → Reproductor (/player/) permite elegir un MP3 de hasta 512 MiB y enviarlo para reproducirlo en la Pi con el volumen y silencio de Audio. La pausa visual y la pausa de audio conservan la pista. Al salir del Reproductor, pulsar Parar o terminar el audio, se detiene la reproducción y se borra el MP3 temporal. El progreso es una estimación temporal. Si el navegador pierde el aviso de salida, la Pi limpia la pista en dos minutos sin señal de la pestaña que la cargó. La prueba al 50 % y el reproductor se excluyen.
 
-La Pi requiere ffprobe (FFmpeg) y pw-play con soporte MP3. POST /api/player recibe la carga por bloques y controla la reproducción. GET consulta el estado. Se conserva solo la última pista en ~/.local/share/lux-media/player.mp3 y sus metadatos en player.mp3.json, fuera de Git. Al reiniciar el servicio queda detenida.
+La Pi requiere ffprobe (FFmpeg) y pw-play con soporte MP3. POST /api/player recibe la carga por bloques y controla la reproducción. GET consulta el estado. La pista temporal usa `~/.local/share/lux-media/session-player.mp3`, fuera de Git. Al iniciar el servidor se limpian los restos de esa pista y de su carga. Los antiguos `player.mp3` y `player.mp3.json` quedan fuera de esta limpieza.
 
-Desplegado en la Pi 5. Compilación, comprobación Astro y pruebas del panel correctas. En una instancia aislada se verificaron carga, pausa, reanudación y parada con el proceso de sonido simulado. Página y estado verificados por LAN. Pendiente escucha física del reproductor.
+Desplegado en la Pi 5. Compilación, comprobación Astro y pruebas del panel correctas. En una instancia aislada se verificaron carga, pausa, reanudación y parada con el proceso de sonido simulado. Página y estado verificados por LAN. La eliminación de la pista al parar y al cerrar el proceso de reproducción se verificó en la Pi con salida simulada. Pendiente escucha física del reproductor.

@@ -12,6 +12,50 @@ export default function Player() {
   const [error,warn] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const version = useRef(0);
+  const session = useRef("");
+  const leaving = useRef(false);
+
+  useEffect(() => {
+    // Random UUIDs also work on the panel's HTTP LAN address.
+    const makeSession = () => Array.from(crypto.getRandomValues(new Uint8Array(18)),
+      byte => byte.toString(16).padStart(2, "0")).join("");
+    session.current = makeSession();
+    leaving.current = false;
+    const notify = (action: string) => fetch("/api/player?" + new URLSearchParams({
+      action, session: session.current,
+    }), {
+      method: "POST", keepalive: true,
+      headers: {"X-Lux-Player":"1", "Content-Type":"application/json"},
+    }).catch(() => {});
+    const leave = () => {
+      if (leaving.current) return;
+      leaving.current = true;
+      void notify("stop");
+    };
+    const restore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      session.current = makeSession();
+      leaving.current = false;
+      select(undefined);
+      set(undefined);
+      lock(false);
+    };
+    const timer = setInterval(() => { if (!leaving.current) void notify("keep"); }, 15_000);
+    const swap = () => {
+      const current = window.location.pathname.replace(/\/$/, "");
+      if (current !== "/player") leave();
+    };
+    document.addEventListener("astro:after-swap", swap);
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      leave();
+      clearInterval(timer);
+      document.removeEventListener("astro:after-swap", swap);
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
 
   useEffect(() => pollUpdates(async signal => {
     const current = version.current;
@@ -28,7 +72,7 @@ export default function Player() {
     lock(true);
     warn("");
     try {
-      const params = new URLSearchParams({action, name:track?.name ?? ""});
+      const params = new URLSearchParams({action, session:session.current, name:track?.name ?? ""});
       const response = await fetch("/api/player?" + params, {
         method:"POST", headers:{"X-Lux-Player":"1","Content-Type":track?"audio/mpeg":"application/json"}, body:track,
       });
@@ -68,7 +112,7 @@ export default function Player() {
       <button className="btn primary" disabled={busy || state?.uploading} onClick={()=>send("upload",file)}>
         {busy || state?.uploading ? "Enviando…" : "Enviar y reproducir"}
       </button></>}
-    <p className="muted">Hasta 512 MiB. Cada envío sustituye la pista anterior.</p>
+    <p className="muted">Hasta 512 MiB. La pista se borra al terminar, al parar o al salir.</p>
     {(error || state?.failed) && <p role="alert">{error || "No se pudo reproducir la pista."}</p>}
   </section>;
 }
