@@ -9,7 +9,7 @@ Lee la [distribución](../architecture/pi5-layout.md). Solo se despliega desde `
 
 1. Revisa cambios locales e identidad del equipo. Comprueba [estado de las unidades](services.md), preferencias y ocupación. Una placa conectada requiere seguir las reglas de identificación. Coordina el mantenimiento sin tracción. El despliegue ordinario comprueba el reposo de los componentes afectados. Si debe reiniciar el lector y detecta el robot conectado, se detiene. Se puede preparar una versión sin activarla.
 2. Mantén juntos código, pruebas, reglas, guías y espejo del personaje. Ejecuta `python character/tools/sync_sources.py` si hay cambios de voz. Usa el [flujo Git](../development/git-workflow.md). El paquete de producción requiere fuentes revisadas y registradas. El modo check permite cambios sin confirmar.
-3. Respalda el estado privado en el PC mediante `python character/tools/snapshot_pi.py --state-only`. Haz copia completa si cambian los recursos. Ante un cambio de esquema, datos o dependencias, planifica su recuperación aparte. Una entrega ordinaria utiliza los entornos instalados y falla si las dependencias no coinciden.
+3. El modo deploy respalda el estado privado automáticamente en el PC. Para una activación manual usa antes `python character/tools/snapshot_pi.py --state-only`. Haz copia completa si cambian los recursos. Ante un cambio de esquema, datos o dependencias, planifica su recuperación aparte. Una entrega ordinaria utiliza los entornos instalados y falla si las dependencias no coinciden.
 
 ## Desde Windows
 
@@ -46,3 +46,16 @@ El control posterior comprueba servicio, preferencias, integridad SQLite, socket
 Sigue [verificación](services.md). Guarda en el PC una nueva copia del personaje cuando cambien voz o fuentes. Revisa el informe de conservación. Si queda un temporal por un corte, identifica al propietario y confirma que no está en uso antes de retirarlo. Registra evidencias y límites en la ficha pertinente.
 
 El paso desde la distribución anterior usa [migrate_legacy.py](../../deploy/pi5/migrate_legacy.py) exclusivamente durante la transición inicial. Requiere copia verificada en Windows, cotejo de las bases y perfil, y revisión del inventario exacto antes de archivar. No se incluye en el software activo. Las rutas históricas se conservan dentro del respaldo privado de migración.
+
+## Transición del 18 de diciembre de 2026
+
+Primera versión 20261218-094955-fcd173c2e515. Se verificaron los respaldos antes de detener los cuatro procesos en reposo. Se copiaron las dos bases mediante SQLite con escritores detenidos, comprobando la coincidencia con Windows. Se convirtieron los ajustes manteniendo el puerto emparejado, el resto del TOML y el valor efectivo de cada preferencia. Antes de apartar las rutas anteriores se verificaron servicios, directorios de ejecución y ausencia de referencias antiguas en las bibliotecas cargadas.
+
+La entrega ordinaria 20261218-095535-f55fbd467bb2 activó la segunda versión. Se cotejaron 149 entradas con el PC y se comprobó el manifiesto desplegado. Pasaron 9 pruebas de despliegue, 32 de Python y 11 de web. Astro indicó cero errores y avisos. Las 15 páginas respondieron por HTTP local y desde el PC. Ambas versiones constan como verificadas. La recuperación automática tras un fallo se ensayó con dobles de prueba. No se provocó una avería real ni un reinicio de la placa.
+
+### Dónde quedó el material anterior
+
+- Pi, ~/Lux/backups/migration/20261218-094955-fcd173c2e515/. Archivo privado de transición de unos 4 GiB con 42 rutas revisadas y las unidades y comandos originales. Conserva rutas relativas al directorio personal, incluidos directorios ocultos. Para verlos usa ls -la. La variante de transfer.py guardada en .config/lux-os y las antiguas copias de firmware están aquí, fuera de la aplicación activa. No se escribió en ninguna Pico.
+- PC, backups/pi5/20261218T093616Z-migration dentro de la raíz del proyecto. Paquete privado de software, configuración y material histórico con verification.json. Las bases activas están en las copias específicas del personaje. La copia anterior completa verificada está en character/private/snapshots/20261218T093535.928807Z. La posterior queda en [estado](../project/current-state.md). Las dos conservan el mismo contenido lógico de las bases, clave, perfil y preferencias de conversación. Las copias del PC están excluidas de Git.
+- Excepción solicitada por José Antonio. Los dos archivos antiguos player.mp3 y player.mp3.json siguen en ~/.local/share/lux-media/ para retirada manual por el propietario. Están excluidos del respaldo y del reproductor. La auditoría solo admite esos dos nombres en esa ubicación histórica.
+- El archivo de transición se conserva para rescate de material histórico. La primera versión verificada en releases es el retorno ordinario. Nunca restaures en bloque la distribución antigua sobre la nueva ni sus bases sobre datos recientes.

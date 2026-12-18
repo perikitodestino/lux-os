@@ -1,7 +1,7 @@
 # Estado actual de Lux
 
 **Alcance.** Última evidencia por componente, desde Windows hasta el robot.
-**Estado.** 17 de diciembre de 2026. Primeras maniobras el día 16. Ensayos de conducción en pausa. Las comprobaciones del panel corresponden al día 16.
+**Estado.** 18 de diciembre de 2026. Pi 5 migrada a la [distribución por versiones](../architecture/pi5-layout.md). Ensayos de conducción en pausa.
 
 ## Dónde retomar
 
@@ -13,13 +13,13 @@
 
 | Área | Comprobación y límites |
 | --- | --- |
-| Pi 5 | Raspberry Pi OS de 64 bits. Instalación en `~/.local/share/lux-os/{pi5,web,voice-env}`. Panel, voz y lector de movimiento activos. El lanzador general ejecuta el módulo de sensores para el control de la luz. |
-| Panel | [LuxOS](../../luxos/web/README.md) instalado en la Pi. Rediseño oscuro, navegación lateral, búsqueda, diagnóstico, experimentos y juegos separados. Pausa visual manual por pestaña, automática en segundo plano y navegación con Astro ClientRouter. Audio permite probar los altavoces al 50 % sin iniciar conversación. [Verificaciones](../design/quality-checklist.md). |
+| Pi 5 | Raspberry Pi OS de 64 bits. Raíz en ~/Lux con README.md. [Despliegue](../installation/deployment.md) activo f55fbd467bb2. Las cuatro unidades están habilitadas y activas, con cero reinicios por fallo al comprobar. La voz, el núcleo, la web y la telemetría son independientes. [Comprobaciones y retorno](../installation/services.md). |
+| Panel | [LuxOS](../../luxos/web/README.md) instalado en la Pi. Rediseño oscuro, navegación lateral, búsqueda, diagnóstico, experimentos y juegos separados. Pausa visual y Astro ClientRouter. Audio prueba los altavoces al 50 %. Laboratorio incluye reproductor temporal. El 18 de diciembre respondieron las 15 rutas desde el PC, incluido el enlace anterior de sensores. [Verificaciones](../design/quality-checklist.md). |
 | Pico WH | Se cotejaron los seis archivos de flash con Windows por SHA-256 tras reiniciar. El panel Movimiento permite aplicar de 0 a 100 % y avisa por encima del 75 %. Arranca al 50 %. |
 | Movimiento | Cuatro TT sin encoder sobre madera, KAVAN y un Cytron con un canal por lado. El usuario condujo y giró con el GameSir. El PC suministraba USB a la WH. La Pi 5 no intervino en la conducción. El [rearme al centrar](../experiments/gamesir-ble-input.md) se probó antes en telemetría. Queda medir la parada física ante pérdida de enlace. |
 | Banco | [Pico 2 W](../../experiments/pico2w/README.md) con MicroPython 1.29.0 verificado por USB en la Pi 5. En la prueba del 12 de diciembre sustituyó físicamente a la WH. Movimiento e IMU offline. [BMP180 y DHT11](../experiments/bmp180-barometer.md) validados y desconectados. [Chispa al vuelo](../experiments/touch-flight.md) sigue publicado. La prueba del [HW-484 y la Govee H6008](../experiments/sound-sensor.md) utiliza el USB del banco. El 16 de diciembre el panel no detectaba ninguna Pico. |
-| Voz | El panel respondió con modo clásico encendido y en espera. Configuración y preferencias conservaron sus hashes. GPT-Live y el bloqueo de grabación están integrados. [Uso y memoria](../luxos/conversation-usage.md). |
-| Respaldo del personaje | Se conserva la copia completa del 13 de diciembre de 2026. El 16 de diciembre, después del despliegue web, se verificó otra copia privada de estado en Windows con SHA-256, integridad de ambas bases SQLite y las 15 fuentes web del manifiesto. [Carpeta del personaje](../../character/README.md). |
-| Visión y audio | En la revisión del 16 de diciembre la API indicó ausencia de cámara, micrófono y salida de sonido. La [Brio y YuNet](../experiments/usb-face-tracking.md), [gestos](../experiments/usb-hand-gestures.md) y el audio tienen pruebas anteriores. En la revisión anterior se cargaron ambos detectores con un fotograma negro generado, sin repetir la captura física. |
+| Voz | Modo clásico encendido y en reposo, Piper residente con Sharvard Medium. GPT-Live y el bloqueo de grabación siguen disponibles. En la migración se conservaron el perfil, preferencias, clave, ajustes de procesamiento y contenido lógico de ambas bases. [Uso y memoria](../luxos/conversation-usage.md). |
+| Respaldo del personaje | El 18 de diciembre se verificaron en Windows copias completas previas y posteriores a la migración. La última completa al cierre fue 20261218T095641.396572Z, con SHA-256 e integridad SQLite de ambas bases. El espejo de fuentes tiene 49 archivos. [Carpeta del personaje](../../character/README.md). |
+| Visión y audio | Salida USB disponible al 70 %, sin silencio. Sin cámara ni Pico durante la migración. Se procesó una imagen negra con ambos detectores. Piper generó un WAV y Whisper reconoció la frase con un error al final. No hubo captura de micrófono, emisión por los altavoces ni turnos de pago. [Brio y YuNet](../experiments/usb-face-tracking.md) y [gestos](../experiments/usb-hand-gestures.md). |
 
 Consulta [los pendientes](backlog.md) para próximos pasos y [la guía de instalación](../installation/recovery.md) para reproducir el entorno.

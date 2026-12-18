@@ -25,20 +25,20 @@
 
 - Windows y Pi 5. Astro comprobó 67 archivos sin avisos ni errores y se compiló en ambos equipos. La décima prueba de Node cubre cancelación, respuesta atrasada, restauración de página y prioridad de la pausa manual.
 - En las 13 vistas locales se comprobó navegación en pausa, reanudación y nueva pausa. Configuración conserva la consulta inicial. Con una API simulada se verificó la renovación y el cierre de una sesión Live durante la pausa.
-- En la Pi se instaló solo la web. Versión anterior en ~/.local/state/lux/backups/web-20261216-pause/web-before. El resto de unidades conservó sus procesos. Desde la LAN la hora de la muestra de CPU se mantuvo fija sin peticiones periódicas y avanzó al pulsar reproducir. Sin desbordamiento horizontal en diez anchos entre 320 y 1366 px.
+- En la Pi se instaló solo la web. Versión anterior en ~/Lux/backups/migration/20261218-094955-fcd173c2e515/.local/state/lux/backups/web-20261216-pause/web-before. El resto de unidades conservó sus procesos. Desde la LAN la hora de la muestra de CPU se mantuvo fija sin peticiones periódicas y avanzó al pulsar reproducir. Sin desbordamiento horizontal en diez anchos entre 320 y 1366 px.
 - El navegador de pruebas mantenía visibles ambas pestañas. Se simuló el evento de visibilidad y el valor de document.hidden sobre la web publicada. Se comprobó la suspensión, la reanudación y la prioridad manual. Sin pruebas físicas de voz, cámara, sensores o movimiento.
 
 ## Navegación con ClientRouter · 16 de diciembre de 2026
 
 - Windows y Pi 5. Astro comprobó 68 archivos sin errores ni avisos. Compilación correcta en ambos equipos. Las 11 pruebas de Node incluyen la retirada de scripts y su segunda inicialización.
 - En local se probaron búsqueda por DHT11 con Intro, Atrás, Adelante, menú compacto, pausa manual, menú móvil, reentrada en Chispa y retirada de consultas del banco. Una sesión Live simulada emitió la cancelación al abandonar Conversación. Sin pruebas físicas de voz, cámara, sensores o motores.
-- En la Pi se comprobaron las 13 rutas antes de publicar y se conservó la versión previa en ~/.local/state/lux/backups/web-20261216-router/web-before. Solo se reinició lux-web. En la LAN se hicieron 17 cambios de sección desde Audio sin sustituir la cabecera ni registrar errores de página. Al volver al resumen se recuperó la gráfica y cesaron las consultas de la IMU.
+- En la Pi se comprobaron las 13 rutas antes de publicar y se conservó la versión previa en ~/Lux/backups/migration/20261218-094955-fcd173c2e515/.local/state/lux/backups/web-20261216-router/web-before. Solo se reinició lux-web. En la LAN se hicieron 17 cambios de sección desde Audio sin sustituir la cabecera ni registrar errores de página. Al volver al resumen se recuperó la gráfica y cesaron las consultas de la IMU.
 
 ## Estabilidad al volver de Chispa · 16 de diciembre de 2026
 
 - Antes del ajuste, en la Pi a 1366 × 768 se midió un salto horizontal de 174 px en el botón de pausa al entrar en Resumen desde el juego. Al posar el puntero sobre Resumen medio segundo y pulsar, el navegador recibió dos copias del HTML. Tras el ajuste se recibió una sola. No se pudo atribuir toda la demora percibida a una única causa.
 - En la web publicada se recorrieron las 13 vistas mediante 18 cambios internos, incluidos dos retornos desde el juego en marcha. Se observó una única carga de documento, 18 eventos astro:after-swap, la misma cabecera, el mismo inicio del contenido y cero errores de página. EventSource pasó de una conexión en el juego a cero al salir. En móvil se verificaron buscador, Atrás, Adelante, menú y conservación de pausa. En 17 anchos de 320 a 1920 px se compararon juego, resumen, sonido y diagnóstico sin desplazamiento del botón ni desbordamiento horizontal.
-- Cinco vueltas adicionales al Resumen desde el juego dieron entre 50 y 56 ms desde el clic hasta astro:page-load. Antes se midieron entre 32 y 58 ms. La muestra no demuestra una mejora general de latencia. El evento no mide cuándo termina la hidratación. Se verificó la navegación sin ensayos físicos ni turnos de voz. Solo se sustituyó el panel y se conservó la versión anterior en ~/.local/state/lux/backups/web-20261216-stable-nav/web-before.
+- Cinco vueltas adicionales al Resumen desde el juego dieron entre 50 y 56 ms desde el clic hasta astro:page-load. Antes se midieron entre 32 y 58 ms. La muestra no demuestra una mejora general de latencia. El evento no mide cuándo termina la hidratación. Se verificó la navegación sin ensayos físicos ni turnos de voz. Solo se sustituyó el panel y se conservó la versión anterior en ~/Lux/backups/migration/20261218-094955-fcd173c2e515/.local/state/lux/backups/web-20261216-stable-nav/web-before.
 
 ## 18 de diciembre de 2026 · Altavoces
 
