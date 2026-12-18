@@ -1,6 +1,6 @@
 import {
   Activity, AudioLines, Camera, CircuitBoard, FlaskConical, Gamepad2,
-  Gauge, House, Map, MessagesSquare, Mic, Orbit, PlugZap, Settings2, Thermometer,
+  Gauge, House, Music, Map, MessagesSquare, Mic, Orbit, PlugZap, Settings2, Thermometer,
   Zap, type LucideIcon,
 } from "lucide-react";
 
@@ -40,6 +40,7 @@ export const navigation: { name: string; items: Entry[] }[] = [
   ] },
   { name: "Laboratorio", items: [
     { title: "Experimentos", icon: FlaskConical, href: "/experiments/", keywords: "sensores banco pruebas pico" },
+    { title: "Reproductor", icon: Music, href: "/player/", keywords: "mp3 música canción audio altavoces" },
     { title: "Juegos", icon: Gamepad2, href: "/games/", keywords: "jugar" },
   ] },
   { name: "Sistema", items: [

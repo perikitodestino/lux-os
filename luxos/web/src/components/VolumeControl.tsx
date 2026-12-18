@@ -7,7 +7,7 @@ type Output = { volume: number; muted: boolean; testing: boolean; testFailed: bo
 type Change = { test: boolean } | { volume: number } | { muted: boolean };
 const endpoint = "/api/audio/volume";
 
-export default function VolumeControl({ compact = false }: { compact?: boolean }) {
+export default function VolumeControl({ compact = false, showTest = true }: { compact?: boolean; showTest?: boolean }) {
   const paused = useSuspended();
   const [output, setOutput] = useState<Output | null>(null);
   const [draft, setDraft] = useState(0);
@@ -150,7 +150,7 @@ export default function VolumeControl({ compact = false }: { compact?: boolean }
           <button type="button" className="btn" onClick={() => void request()}>Reintentar</button>
         </>
       )}
-      {output && <>
+      {output && showTest && <>
         <button type="button" className="btn" disabled={busy && !output.testing}
           onClick={() => void request({ test: !output.testing })}>
           {output.testing ? <Square size={16} /> : <Play size={16} />}

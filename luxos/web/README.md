@@ -66,3 +66,11 @@ El panel envía `PATCH /api/audio/volume` con `{"test":true}` o `{"test":false}`
 Audio reproduce en la Pi el archivo local `~/.local/share/lux-media/test.mp3` mediante speaker_test.py, Python 3, wpctl y pw-play con soporte MP3. Para reinstalar el tema original, crea el directorio y descarga [Carefree](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3) de Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El MP3 queda fuera de Git. Si se cambia, actualiza los créditos y duración en VolumeControl.tsx.
 
 El 50 % y la activación del sonido afectan a la salida USB compartida durante la prueba. Al parar, terminar o cerrarse la entrada del proceso se recuperan volumen y silencio previos. Un corte de alimentación puede impedir la restauración. Verificado en salida virtual PipeWire de la Pi, el usuario confirmó que oyó la canción en los altavoces.
+
+### Reproductor · 18 de diciembre de 2026
+
+Laboratorio → Reproductor (/player/) permite elegir un MP3 de hasta 512 MiB y enviarlo para reproducirlo en la Pi con el volumen y silencio de Audio. La pausa visual y la navegación conservan la reproducción. El progreso es una estimación temporal. Parar vuelve al inicio. La prueba al 50 % y el reproductor se excluyen.
+
+La Pi requiere ffprobe (FFmpeg) y pw-play con soporte MP3. POST /api/player recibe la carga por bloques y controla la reproducción. GET consulta el estado. Se conserva solo la última pista en ~/.local/share/lux-media/player.mp3 y sus metadatos en player.mp3.json, fuera de Git. Al reiniciar el servicio queda detenida.
+
+Desplegado en la Pi 5. Compilación, comprobación Astro y pruebas del panel correctas. En una instancia aislada se verificaron carga, pausa, reanudación y parada con el proceso de sonido simulado. Página y estado verificados por LAN. Pendiente escucha física del reproductor.

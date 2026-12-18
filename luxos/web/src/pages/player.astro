@@ -1,0 +1,14 @@
+﻿---
+import Shell from "../layouts/Shell.astro";
+import Player from "../components/Player";
+import VolumeControl from "../components/VolumeControl";
+
+import "../styles/devices.css";
+import "../styles/voice.css";
+---
+<Shell subtitle="Envía música a los altavoces de Lux.">
+  <div class="split">
+    <Player client:load />
+    <VolumeControl showTest={false} client:load />
+  </div>
+</Shell>

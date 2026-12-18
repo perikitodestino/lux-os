@@ -14,6 +14,7 @@
 | Robot | Movimiento `/drive/` | Comprobar mando, órdenes y simulación. |
 | Robot | Sensores, Navegación, Energía | Reservados. Se muestran bloqueados y carecen de URL interactiva. |
 | Laboratorio | Experimentos `/experiments/` | Buscar una prueba temporal, filtrar señales y entrar en su vista. |
+| Laboratorio | Reproductor `/player/` | Enviar un MP3 y controlar su reproducción en la Pi con el volumen de Audio. |
 | Laboratorio | Juegos `/games/` | Elegir entre juegos de banco y futuros juegos con el robot. El medio de entrada es un atributo del juego. |
 | Sistema | Diagnóstico `/system/` | Consultar recursos, servicios y periféricos por separado. |
 | Sistema | Configuración `/settings/` | Modificar preferencias persistentes y ver qué confirmó la Pi. |
