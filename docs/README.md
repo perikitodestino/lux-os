@@ -9,7 +9,7 @@
 | ¿Cómo quedó y qué falta? | [Estado comprobado](project/current-state.md) · [Pendientes](project/backlog.md) · [Decisiones](project/decisions/README.md) |
 | ¿Dónde corre cada función? | [Arquitectura](luxos/architecture.md) · [Panel](../luxos/web/README.md) · [Telemetría](luxos/protocols/drive.md) |
 | ¿Cómo diseñar o ampliar el panel? | [Guía de diseño](design/README.md) · [Rutas](design/information-architecture.md) · [Sistema visual](design/design-system.md) · [Impeccable](design/impeccable.md) · [Interacción](design/interaction.md) · [Revisión](design/quality-checklist.md) |
-| ¿Cómo habla, recuerda y se comporta? | [Carpeta del personaje y copias privadas](../character/README.md) · [Uso de voz](luxos/conversation-usage.md) · [Identidad y lore](personality/identity.md) · [Notas de voz desde Windows](../tools/voice-messenger/README.md) |
+| ¿Cómo habla, recuerda y se comporta? | [Carpeta del personaje y copias privadas](../character/README.md) · [Uso de voz](luxos/conversation-usage.md) · [Plan de latencia](luxos/conversation-latency.md) · [Identidad y lore](personality/identity.md) · [Notas de voz desde Windows](../tools/voice-messenger/README.md) |
 | ¿Qué material tenemos o se ha pedido? | [Inventario](hardware/inventory.md) · [Compras](hardware/purchases.md) |
 | ¿Cómo se monta? | [GPIO](hardware/gpio.md) · [Chasis](hardware/chassis.md) · [Recursos](../hardware/README.md) |
 | ¿Qué ideas hay para la alimentación y el control térmico a largo plazo? | [Baterías, UPS y recarga](hardware/power.md) · [Sondas y diagnóstico térmico](hardware/thermal-monitoring.md) |

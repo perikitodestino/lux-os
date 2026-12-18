@@ -1,0 +1,119 @@
+# Reducir la espera de Lux en conversación clásica
+
+**Alcance.** Plan de ingeniería para solapar captura, Whisper local, diálogo por texto, Piper y salida en la Pi 5.
+**Estado al 18 de diciembre de 2026.** Propuesta pendiente. Piper residente ya está desplegado. Las fases siguientes no están implementadas.
+**Punto de partida.** [Uso y configuración](conversation-usage.md) · [Memoria del personaje](../../character/README.md) · [Incidencias](../project/backlog.md).
+
+## Resultado que buscamos
+
+Al soltar el botón, la mayor parte del audio largo ya estará transcrita. Lux esperará a tener la pregunta completa antes de decidir o consultar al modelo. Cuando llegue una primera frase pronunciable, podrá empezar a decirla mientras se genera el resto. El usuario seguirá eligiendo cuándo empieza y termina la entrada. Se conservan pulsación mantenida, bloqueo, cancelación, controles de acceso al turno y preferencias de voz y encendido.
+
+Objetivo exploratorio de 2–4 s desde la suelta hasta la primera palabra audible en conversación habitual. También importa que Lux termine sin pausas artificiales y entienda la última palabra. Mantener el mismo Whisper multilingüe ggml-base.bin, en español, sin reducir modelo ni cuantizarlo. Conservar el modelo de texto configurado, personalidad, recuerdos y las dos voces. GPT Live sigue por su camino actual.
+
+~~~text
+tiempo →                  soltar                   primer sonido
+captura     ███████████████│                             │
+Whisper        ████████████│██ cierre y validación        │
+diálogo                    │  contexto → texto ██████████│█████████
+Piper                      │                    frase 1 █│██  frase 2 ███
+PipeWire                   │                             │██████████████████
+~~~
+
+El dibujo expresa dependencias, no una escala de tiempo. El camino crítico tras soltar incluye la cola pendiente de Whisper, el cierre del texto, el contexto, la espera de la primera frase útil, su síntesis y la apertura efectiva de la salida. Los tiempos solapados no se suman dos veces.
+
+## Evidencia y límites
+
+Tres turnos correctos del diario de la Pi antes de activar Piper residente. Segundos desde los eventos de la aplicación. La duración de captura incluye silencios.
+
+| Captura | Whisper | Diálogo completo | Piper | Otros aprox. | Suelta a lanzamiento de reproducción |
+|---:|---:|---:|---:|---:|---:|
+| 20,03 | 6,30 | 3,17 | 2,07 | 0,02 | 11,56 |
+| 43,82 | 12,31 | 1,21 | 2,58 | 0,00 | 16,10 |
+| 94,93 | 22,51 | 3,75 | 4,18 | 0,02 | 30,46 |
+
+El diario mide antes de invocar pw-play. Falta medir el primer sonido. Diálogo incluye recuperación, red, generación y escritura. Tres casos no bastan para predecir percentiles. Repetir la referencia con el código actual antes de atribuir mejoras.
+
+- Frase sintética de 5,74 s, cuatro hilos. Whisper tardó 5,22 s, incluidos 3,67 s de codificación acústica y 0,079 s de carga. Con búsqueda simplificada tardó 4,21 s y cometió más errores. Conservar la búsqueda actual como referencia.
+- En cinco repeticiones por longitud, Piper residente redujo la mediana de 0,968 a 0,117 s para un segundo hablado, de 1,576 a 0,758 s para siete y de 2,325 a 1,506 s para catorce. Son mediciones sintéticas. La renovación cada tres horas se ensayó acelerada.
+- **Riesgo principal.** Si un segundo final de voz obliga a repetir una codificación de 3,67 s, ya casi se ha agotado el presupuesto. Precargar Whisper por sí solo ahorraría muy poco en esa muestra. Dividir en muchos trozos puede aumentar el trabajo total y crear retraso acumulado.
+
+## 0. Instrumentar y fijar una referencia reproducible
+
+Responsables actuales bajo [modules](../../luxos/pi5/modules/). [input.py](../../luxos/pi5/modules/conversation/input.py) arbitra la entrada. [service.py](../../luxos/pi5/modules/conversation/service.py) entrega el turno a un único trabajador. [audio.py de escucha](../../luxos/pi5/modules/listening/audio.py) graba PCM mono de 16 kHz y 16 bits con arecord, cierra el WAV y ejecuta whisper-cli. [dialogue.py](../../luxos/pi5/modules/conversation/dialogue.py) resuelve órdenes, memoria y Responses. [resident.py](../../luxos/pi5/modules/conversation/resident.py) y [audio.py de reproducción](../../luxos/pi5/modules/playback/audio.py) generan y reproducen un WAV completo.
+
+Crear un banco reproducible en experiments/pi5/voice-latency/ y pruebas de regresión en tests/pi5/. Reproducir PCM al ritmo real con reloj monotónico y una suelta simulada, además de ejecutar pruebas rápidas sin espera. Usar directorios temporales, SQLite desechable y respuestas de texto simuladas con tiempos conocidos. Sin micrófono, altavoces ni claves por defecto. Acordar aparte muestras reales, escucha y pruebas con coste. Nunca volcar conversaciones, perfil, claves o audio en Git o en las trazas.
+
+Registrar por turno un identificador efímero, marcas monotónicas relativas, modo, voz, modelo, número de fragmentos y resultados. Separar estos hitos:
+
+1. Pulsación, primer PCM, suelta recibida por la Pi, cierre de captura, última muestra con voz estimada. Medir aparte el retardo del panel con su propio reloj.
+2. Inicio y fin de cada ventana, audio pendiente al soltar, texto estable hasta qué muestra, validación final y uso de alternativa completa.
+3. Inicio y fin de contexto, salida de la petición, primer texto, primera frase pronunciable, respuesta final, persistencia y reintentos.
+4. Cola de Piper, primer WAV listo, envío a PipeWire, primer PCM con señal, drenaje y liberación del turno. Para estimar la primera palabra distinguir silencio inicial y latencia del dispositivo. Validar en el monitor de PipeWire y, si se necesita latencia acústica real, mediante grabación externa sincronizada y acordada.
+5. CPU por proceso, RAM, temperatura, reducción térmica de frecuencia, errores, pausas entre frases y coste por turno. Contabilizar por separado arranque frío, cambio de voz y renovación de Piper.
+
+**Salida de fase.** Una tabla por duración y una traza temporal que permitan reconstruir cada espera, con los mismos audios para todas las variantes. Comparar primero contra la versión residente actual.
+
+## 1. Comprobar si Whisper puede ir al día
+
+Primer experimento, antes de modificar captura en producción. Con el binario y modelo instalados, medir cortes de 1, 2, 4, 8, 12, 20 y 30 s extraídos de las mismas grabaciones. Medir cuánto cuesta resolver la cola final con y sin silencio. Separar codificación, decodificación y carga. Contrastar 2, 3 y 4 hilos bajo carga normal. Comprobar si el procesamiento tarda menos que el audio nuevo recibido entre dos pasadas, contando el solape.
+
+Evaluar en este orden:
+
+- Transcribir bloques cerrados por pausas naturales mientras sigue abierta la grabación. Probar pausas de 400–700 ms y bloques de 8–15 s con 1–2 s de solape como puntos de partida. Un detector de actividad solo propone cortes. Nunca termina el turno ni elimina por sí solo una palabra débil.
+- Para habla continua, comparar ventanas móviles y una última hipótesis anticipada. Si la suelta llega tras silencio y ya se cubrió toda la voz, reutilizar la última pasada válida. Si hay voz nueva, resolverla aunque cueste tiempo. Medir especialmente frases cortas sin pausa antes de soltar.
+- Si domina el coste fijo, investigar por separado el contexto acústico ajustable de la versión instalada de [whisper.cpp](https://github.com/ggml-org/whisper.cpp/blob/master/include/whisper.h). Comprobar qué permite su CLI o API. Evaluarlo solo en banco con los mismos pesos y comparación de exactitud. No presuponer que admite reutilizar estados del codificador entre ventanas.
+- Si ninguna variante conserva precisión y holgura de CPU, mantener la pasada completa para casos cortos o ambiguos y usar segmentación solo donde gane. Publicar el mínimo medido y revisar la meta. Descartada la reducción del modelo.
+
+**Decisión.** Medir el tiempo residual al soltar frente a la duración total. Si la cola crece con cada bloque, ampliar el intervalo o descartar esa estrategia. Si la cola final por sí sola supera 4 s, las mejoras posteriores siguen siendo útiles pero no justifican prometer 2–4 s.
+
+## 2. Integrar la transcripción progresiva sin efectos secundarios
+
+- Conservar arecord como único lector. Añadir a Capture lectura incremental del PCM temporal por desplazamiento, en muestras completas. No abrir otro micrófono. Un trabajador separado lee solo datos escritos y mantiene el índice absoluto de muestras. El bucle del botón y las renovaciones del panel nunca esperan a Whisper.
+- Una inferencia simultánea como máximo. Acotar la cola de trabajo especulativo a una ventana pendiente reemplazable. Conservar el audio íntegro hasta terminar. Si la Pi se retrasa, reagrupar desde la última muestra confirmada, sin saltarse audio.
+- Mantener prefijo confirmado y cola revisable. Alinear palabras por tiempo y texto normalizado entre ventanas. Cerrar solo acuerdos estables fuera del solape. Conservar tildes y puntuación originales y repeticiones intencionales como «no, no». Ante incertidumbre ampliar el tramo revisado o volver a la pasada completa.
+- Al soltar, cerrar arecord, drenar el PCM final, validar voz y reconciliar la cola. Nunca enviar parciales a GPT ni ejecutar «olvida», «recuerda», «corrige», «reintenta» o cambios de modo antes del cierre. Una frase como «guarda esto… espera, no» debe llegar completa.
+- Al cancelar, perder el control de la captura o apagar conversación, invalidar el identificador, detener y recoger los procesos, descartar resultados tardíos y limpiar ficheros cuando no queden lectores. Diferenciar una cancelación de una suelta normal. Mantener la exclusión de turnos hasta terminar la reproducción.
+
+Primero ejecutar en paralelo lógico de evaluación, sin duplicar inferencias simultáneas en la Pi. Comparar fuera de línea contra transcripción humana y la referencia completa. Medir errores en nombres, negaciones, cifras y última palabra. El texto de referencia de Whisper también puede equivocarse.
+
+## 3. Obtener una respuesta de texto progresiva
+
+Conservar la construcción de contexto, perfil, identidad, recuerdos, historial, modelo y opciones vigentes. Procesar primero órdenes locales. Para respuestas remotas, añadir un lector de [eventos de Responses](https://developers.openai.com/api/docs/guides/streaming-responses) con stream activado y almacenamiento remoto desactivado. Verificar compatibilidad con el modelo configurado en la primera prueba autorizada.
+
+- Separar transporte de interpretación. Leer eventos completos incluso si llegan divididos en bytes UTF-8. Consumir solo texto destinado al usuario, ordenar por salida y evitar duplicar texto al recibir el evento final. Distinguir final completo, respuesta incompleta, rechazo, error y desconexión.
+- El trabajador dueño de Dialogue conserva SQLite y construye una sola respuesta canónica. Publica texto por una cola ordenada a la síntesis. Guardar una sola vez al confirmar el final. No abrir conexiones por frase. Mantener el modo pez sin historial persistente y las órdenes locales sin llamada remota.
+- Actualmente hay reintento por longitud con 720 y 1200 tokens. Antes del primer audio se puede descartar la generación anterior e intentar de nuevo conforme a la política existente. Una vez oído el inicio, nunca volver a leerlo automáticamente. Ante truncamiento o caída, marcar el turno parcial, avisar sin reiniciar la historia y permitir recuperación explícita. Distinguir texto generado, texto reproducido y reproducción incierta. No introducir fragmentos fallidos como respuestas completas en el contexto.
+- Si hace falta ampliar el esquema, diseñar una migración aditiva compatible con el código anterior. Probarla sobre base desechable y copia privada verificada antes de aplicarla. Separar fallo de transporte y fallo de voz después de una respuesta completa. Un fallo de altavoz no debe repetir una orden ni facturar de nuevo.
+
+### Coste de API
+
+Una petición de texto por turno remoto normal. El streaming entrega eventos de esa misma respuesta. [OpenAI factura tokens y herramientas](https://openai.com/index/new-tools-for-building-agents/). A igualdad de modelo, tokens de entrada, caché, salida y herramientas, no se prevé recargo por recibir fragmentos. Whisper, segmentación y Piper siguen en la Pi. No enviar hipótesis parciales ni abrir peticiones por frase. Registrar por intento el uso agregado y los reintentos, sin texto privado. Separar consumo desconocido por desconexión del consumo cero. Comparar el coste por turno terminado incluyendo fallos y reintentos. Un cambio de contexto, longitud o caché puede cambiar la factura.
+
+## 4. Hablar mientras se genera el resto
+
+Crear un segmentador incremental y dos consumidores ordenados, uno de síntesis y otro de reproducción. Fijar voz y frecuencia al empezar la respuesta. Sharvard usa 22 050 Hz y CarlFM 16 000 Hz. Aplicar el cambio del selector a la siguiente respuesta. Mantener la renovación de Piper y su recuperación por síntesis individual.
+
+1. Acumular hasta una frase completa o una pausa sintáctica natural. Probar una primera unidad de 6–16 palabras, sin esperar al mínimo si llega un saludo completo. Proteger decimales, horas, abreviaturas, interrogaciones, comillas, listas y puntos suspensivos. Vaciar el resto al completar. No verbalizar marcas de formato, emojis ni eventos internos.
+2. Generar primero pequeños WAV con la interfaz residente existente. Mientras suena el primero, preparar el siguiente. Empezar con dos fragmentos pendientes y medir la reserva en segundos. Evitar que un consumidor lento bloquee la lectura de red. Conservar texto pendiente dentro del límite de respuesta y acotar audio en memoria.
+3. Usar una única salida PCM de PipeWire por respuesta para evitar aperturas y cortes entre frases. Verificar formato, canales y volumen de la reproducción clásica. Conservar las pausas de la voz. Ajustar el búfer inicial según los huecos medidos. La salida del reproductor y el volumen de prueba de altavoces no forman parte del turno.
+4. Si el primer fragmento sigue siendo lento, evaluar PCM incremental de Piper en una fase aparte. Medir la prosodia con frases cortadas frente al WAV completo. Evitar cambiar el carácter de Lux para forzar frases breves.
+5. Ante fallo, cancelar productores, descartar audio pendiente de ese turno y liberar el control. Si ya hubo sonido, no duplicar el contenido. Mantener el bloqueo hasta que PipeWire drene el último fragmento, incluso si GPT ya terminó.
+
+## 5. Validación y despliegue gradual
+
+| Prueba | Criterio propuesto |
+|---|---|
+| Latencia | Informar mediana y percentil 95 por duración. Aspirar a mediana ≤4 s y p95 ≤6 s en turnos habituales. Mostrar por separado monólogos y arranques fríos. |
+| Precisión | Comparar tasa de error por palabra y revisión humana ciega. Rechazar cualquier regresión observada en órdenes críticas, cifras, negaciones o finales. Sin recortes ni repeticiones en uniones. |
+| Continuidad | Cero frases perdidas, duplicadas o de otro turno. Medir silencios añadidos por falta de audio, con objetivo inicial de menos de 200 ms por unión sin contar pausas expresivas. |
+| Personaje | Misma identidad, recuperación y modo pez. Historia larga, saludo horas después, continuación solicitada, reintento y memoria explícita. Verificar filas y contexto del siguiente turno. |
+| Resistencia | Caída de red antes y después de hablar, límite de tokens, Piper reiniciado, salida desconectada, cancelación, pestaña perdida y apagado. Sin bloqueo permanente ni reactivación al reiniciar. |
+| Recursos | Sesión de más de tres horas con renovación real y carga concurrente del panel. Sin cola creciente ni degradación térmica sostenida. Comprobar memoria antes y después. |
+
+Usar al menos 30 repeticiones locales por grupo para explorar y 100 por grupo para estimar la cola con más confianza. Separar entradas de 2–6, 15–25, 40–60 y 90–120 s, con silencio, ruido, habla seguida y pausas. Incluir ambos modos de botón y ambas voces. Comparar sobre las mismas muestras alternando el orden. Para red real, acordar un lote pequeño con coste acotado y publicar su tamaño sin extrapolar percentiles de una muestra escasa.
+
+**Orden de entrega.** Un commit por fase verificable. Primero trazas y coste residual de Whisper. Después integrar la variante ganadora. Probar por separado diálogo progresivo con receptor simulado y síntesis por frases con texto local. Unirlos al final. Cada mejora tendrá un ajuste independiente, desactivado inicialmente, con la ruta clásica actual como referencia y vuelta atrás. No crear un tercer modo de conversación.
+
+Antes de publicar, revisar diferencias entre Windows y Pi, actualizar el espejo del personaje, verificar respaldo privado y probar recuperación, ejecutar pruebas de voz, documentación y las del panel si cambia. Desplegar con voz en reposo y respetar encendido, modo y voz elegidos. Si falla una fase, desactivar solo esa variante, conservar los datos y contrastar con la referencia. Registrar resultados y limitaciones en la ficha del ensayo y enlazarla desde esta página. Solo marcar validación física cuando el usuario confirme la escucha.
+
+**Primera tarea al retomar.** Ejecutar fases 0 y 1 en banco sin tocar el servicio. Entregar la tabla de coste residual, exactitud y carga antes de elegir tamaño de bloque. La decisión central es cuánto trabajo puede adelantar la Pi sin que se pierda el final de la pregunta.

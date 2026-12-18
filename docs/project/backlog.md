@@ -3,6 +3,10 @@
 **Alcance.** Preguntas abiertas, incidencias y funciones aplazadas.
 **Estado.** Pendientes, sin autorización automática de ejecución.
 
+## Latencia de conversación clásica
+
+[Plan por fases](../luxos/conversation-latency.md). Próximo paso propuesto: medir el coste residual de Whisper Base en la Pi sin reducir el modelo.
+
 ## Gestos y seguimiento autónomo
 
 El usuario dejó en pausa el trabajo de visión para decidir qué gestos le resultarían útiles. El [seguimiento facial](../experiments/usb-face-tracking.md) y el [contador de peinetas](../experiments/usb-hand-gestures.md) están desplegados.

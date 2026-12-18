@@ -49,6 +49,8 @@ En Conversación, Voz de Lux elige Sharvard Medium (inicial) o CarlFM X-Low para
 
 Probado en la Pi con configuración aislada y reproducción silenciada. Ambas selecciones se guardaron y Piper generó WAV a 22 050 y 16 000 Hz respectivamente. Queda la comparación de escucha.
 
+[Plan de reducción de latencia](conversation-latency.md) con mediciones, pruebas y criterios de aceptación.
+
 ### Piper residente · 18 de diciembre de 2026
 
 El modo clásico precarga una sola voz en un subproceso del entorno lux-tts. Cada síntesis consulta la preferencia del panel y reemplaza el proceso si cambia la voz. Al salir del modo se libera. Cada tres horas se renueva solo el hijo de Piper, esperando a que termine cualquier síntesis en curso. El WAV ya generado puede seguir sonando. La renovación limita la memoria retenida por precaución, sin evidencia de fuga sostenida. Si falla el proceso, se intenta síntesis individual y en el turno siguiente se vuelve a intentar la carga.
