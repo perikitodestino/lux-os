@@ -21,7 +21,9 @@ El 18 de diciembre, cuatro «Lux» y tres negativos (luz, Lucas, enciende la luz
 | Amplia inicial | 2/4 | 3/4 |
 | lux, luz, lucas y desconocido | 4/4 | 4/4 |
 
-Ninguna variante eligió Lux en los tres negativos. En la compacta normalizada las cuatro confianzas redondearon a 1. Se elige esta combinación para repetir en el flujo real. La normalización es privada de Vosk. No garantiza una tasa de acierto con otras frases, distancias o ruido. La primera invocación real produjo «Dime» confirmado por el usuario. La tarjeta USB mantenía RUNNING después de que pw-play terminase y la ventana posterior se cancelaba. Se reprodujo con PCM de ceros y se añadió la comprobación de enlaces activos de PipeWire con pw-link. Pendiente comprobar el turno posterior.
+Ninguna variante eligió Lux en los tres negativos. En la compacta normalizada las cuatro confianzas redondearon a 1. Se elige esta combinación para repetir en el flujo real. La normalización es privada de Vosk. No garantiza una tasa de acierto con otras frases, distancias o ruido. La primera invocación real produjo «Dime» confirmado por el usuario. La tarjeta USB mantenía RUNNING después de que pw-play terminase y la ventana posterior se cancelaba. Se reprodujo con PCM de ceros y se añadió la comprobación de enlaces activos de PipeWire con pw-link. La versión dd2b572 de la Pi 5 completó la secuencia de detección, aviso, nueva captura, procesamiento, reproducción y regreso a espera. El usuario confirma funcionamiento inicial. En un turno se midieron 5,374 s al primer texto y 5,636 s al primer envío PCM desde el cierre de captura, con reproducción terminada a los 10,263 s. El tiempo incluye procesamiento local y remoto y no mide la primera muestra audible. La auditoría y las 15 páginas pasaron.
+
+Queda afinar con repeticiones a diferentes distancias, ruido y televisión, probar «Lux» unido a la petición, verificar silencios y falsos positivos prolongados y medir la latencia por etapas. No se ha certificado fiabilidad nocturna. El usuario dejó activadas las respuestas.
 
 ## Comportamiento que debe percibir José Antonio
 
