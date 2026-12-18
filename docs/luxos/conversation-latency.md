@@ -1,7 +1,7 @@
 # Reducir la espera de Lux en conversación clásica
 
 **Alcance.** Plan de ingeniería para solapar captura, Whisper local, diálogo por texto, Piper y salida en la Pi 5.
-**Estado al 18 de diciembre de 2026.** Propuesta pendiente. Piper residente ya está desplegado. Las fases siguientes no están implementadas.
+**Estado al 18 de diciembre de 2026.** Primera implementación desplegada en la Pi 5. Validación parcial. Véanse resultados al final. Los criterios del plan son objetivos, no garantías.
 **Punto de partida.** [Uso y configuración](conversation-usage.md) · [Memoria del personaje](../../character/README.md) · [Incidencias](../project/backlog.md).
 
 ## Resultado que buscamos
@@ -116,4 +116,26 @@ Usar al menos 30 repeticiones locales por grupo para explorar y 100 por grupo pa
 
 Antes de publicar, revisar diferencias entre Windows y Pi, actualizar el espejo del personaje, verificar respaldo privado y probar recuperación, ejecutar pruebas de voz, documentación y las del panel si cambia. Desplegar con voz en reposo y respetar encendido, modo y voz elegidos. Si falla una fase, desactivar solo esa variante, conservar los datos y contrastar con la referencia. Registrar resultados y limitaciones en la ficha del ensayo y enlazarla desde esta página. Solo marcar validación física cuando el usuario confirme la escucha.
 
-**Primera tarea al retomar.** Ejecutar fases 0 y 1 en banco sin tocar el servicio. Entregar la tabla de coste residual, exactitud y carga antes de elegir tamaño de bloque. La decisión central es cuánto trabajo puede adelantar la Pi sin que se pierda el final de la pregunta.
+## Primera implementación · 18 de diciembre de 2026
+
+[Configuración y vuelta atrás](conversation-usage.md). El nuevo camino de [captura](../../luxos/pi5/modules/conversation/progressive.py) usa bloques separados por al menos 600 ms de amplitud baja a partir de 10 s. Divide dentro del silencio, sin cortar palabras a intervalos fijos ni unir hipótesis solapadas. Si en 25 s no encuentra corte, procesa el resto al soltar. Una orden reconocible de memoria o un bloque ambiguo puede exigir repetir la pasada completa. El umbral es experimental. En ruido continuo puede no haber mejora y si se suelta durante una inferencia hay que esperar su cierre.
+
+[Salida](../../luxos/pi5/modules/conversation/streaming.py). Eventos SSE a frases, un productor Piper y hasta dos bloques de PCM esperando al consumidor pw-cat. La selección de voz se fija por respuesta. El texto completo se guarda una vez en el hilo del diálogo. Tras encolar la primera frase se inhibe el reintento automático por longitud, incluso antes de oírla, para evitar repeticiones. Si se corta el flujo se avisa y el turno normal sigue pendiente. No se ha modificado el esquema SQLite ni se guarda un cursor de audio. Un fallo de salida puede dejar una respuesta completa guardada y solo parcialmente oída.
+
+| Audio sintético (s) | Base habitual (s) | Contexto acústico experimental (s) |
+|---:|---:|---:|
+| 1 | 4,48 | 3,20 |
+| 2 | 4,23 | 0,85 |
+| 4 | 4,50 | 1,29 |
+| 8 | 5,40 | 2,40 |
+| 12 | 6,29 | 3,32 |
+| 20 | 10,00 | 5,95 |
+| 30 | 8,54 | 8,57 |
+
+Una pasada por variante con cuatro hilos y los mismos pesos. El barrido usó -ac igual a 50 por segundo más 100, hasta 1500. En 1 s produjo una repetición falsa y en 20 s cambió palabras. Queda apagado. El prototipo posterior con mínimo 400 y margen 125 sigue sin validar. No extrapolar a voz humana.
+
+[Ensayo reproducible](../../experiments/pi5/voice-latency/bench.py) desde el entorno de la Pi con PYTHONPATH=luxos/pi5 y el entorno de voz. Grabación sintética reproducida a ritmo real de 19,18 s. Bloque de 12,50 s resuelto en 6,09 s durante la entrada. Tras soltar quedaron 6,68 s de audio y 5,23 s de espera frente a 6,85 s para la pasada completa. Mismas palabras, distinta puntuación. Sin red ni historial real. En otra prueba con primera frase inmediata y Piper caliente, el primer envío al sumidero virtual tardó 0,144 s en Sharvard y 0,096 s en CarlFM. No incluye GPT ni latencia acústica.
+
+31 pruebas en Linux, incluidas las de [flujo y memoria aislada](../../tests/pi5/test_latency.py). Comprobados arranque, preferencias y archivos instalados. Respaldo privado de estado antes del cambio verificado en Windows, dos bases íntegras. Sin llamadas de pago durante el ensayo.
+
+**Al retomar.** Medir turnos reales coordinados con el usuario, una consulta breve y otra larga con pausas. Revisar cierre PCM, segundos adelantados, texto definitivo, primer texto, primera frase, primer PCM y final en el diario. Confirmar calidad del último tramo y cadencia con ambas voces. Pendientes muestras amplias, coste real, precisión humana, pausas acústicas, resistencia de tres horas y habla continua sin silencios. No declarar alcanzada la meta de 2–4 s.

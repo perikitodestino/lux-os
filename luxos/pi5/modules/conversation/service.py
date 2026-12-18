@@ -9,6 +9,8 @@ import wave
 from modules.listening.audio import Capture, has_voice, transcribe
 from modules.playback.audio import speak, speech_options, selected_voice
 from .resident import resident
+from .progressive import ProgressiveCapture
+from .streaming import Speech
 
 from .dialogue import Dialogue
 from .input import run_input
@@ -20,6 +22,8 @@ LOG = logging.getLogger("lux.conversacion")
 class TurnWorker:
     def __init__(self, audio_settings, whisper_threads, stop):
         self.dialogue = None
+        self.stream = False
+        self.sentences = False
         self.audio_settings = speech_options(audio_settings)
         self.whisper_threads = whisper_threads
         self.stop = stop
@@ -32,10 +36,29 @@ class TurnWorker:
             if not has_voice(capture.path):
                 LOG.info("Pulsación sin audio suficiente")
                 return
-            phrase = transcribe(capture.path, self.whisper_threads)
+            LOG.info("Captura cerrada +%.3fs", time.monotonic()-released_at)
+            phrase = (capture.transcript() if isinstance(capture, ProgressiveCapture)
+                      else transcribe(capture.path, self.whisper_threads))
+            LOG.info("Texto definitivo +%.3fs", time.monotonic()-released_at)
             if self.stop.is_set() or not phrase or re.fullmatch(r"[\[(].*[\])]", phrase):
                 return
 
+            if self.sentences:
+                with Speech(capture.path.parent, released_at, self.stop, **self.audio_settings) as speech:
+                    try:
+                        if self.dialogue is None:
+                            self.dialogue = Dialogue()
+                        answer = self.dialogue.reply(phrase, speech=speech if self.stream else None)
+                        LOG.info("Diálogo completo +%.3fs", time.monotonic()-released_at)
+                    except Exception as error:
+                        LOG.warning("Diálogo interrumpido (%s), parcial=%s", type(error).__name__, speech.started)
+                        if speech.started:
+                            speech.enqueue("Se ha cortado la respuesta. Puedes decir reintenta.")
+                            return
+                        answer = "No he podido pedir una respuesta. Puedes decir reintenta."
+                    if not self.stop.is_set():
+                        speech.finish(answer)
+                return
             start = time.monotonic()
             try:
                 if self.dialogue is None:
@@ -137,5 +160,17 @@ def run(settings, config, stop):
     with resident(selection) as render, ThreadPoolExecutor(max_workers=1) as pool:
         worker = TurnWorker(config.get("playback", {}), settings.get("whisper_threads", 4), stop)
         worker.audio_settings["render"] = render
-        controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at))
+        worker.sentences = settings.get("sentence_playback", False)
+        worker.stream = settings.get("stream_text", False)
+        progressive = settings.get("progressive_stt", False)
+        adaptive = settings.get("adaptive_context", False)
+        LOG.info("Clásico progresivo=%s contexto_variable=%s texto=%s frases=%s",
+                 progressive, adaptive, worker.stream, worker.sentences)
+
+        def capture(device):
+            if progressive:
+                return ProgressiveCapture(device, worker.whisper_threads, adaptive)
+            return Capture(device)
+
+        controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at), capture)
         run_input("classic", controller, settings.get("pico_port"), stop)

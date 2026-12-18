@@ -3,6 +3,10 @@ enabled = false
 entrypoint = "modules.conversation.service:run"
 audio_device = "plughw:CARD=Device,DEV=0"
 whisper_threads = 4
+progressive_stt = false
+adaptive_context = false
+stream_text = false
+sentence_playback = false
 
 [modules.sensors]
 enabled = false

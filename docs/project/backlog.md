@@ -5,7 +5,7 @@
 
 ## Latencia de conversación clásica
 
-[Plan por fases](../luxos/conversation-latency.md). Próximo paso propuesto: medir el coste residual de Whisper Base en la Pi sin reducir el modelo.
+[Plan por fases](../luxos/conversation-latency.md). Primera versión desplegada con Whisper Base. Pendiente latencia real y escucha de frases encadenadas.
 
 ## Gestos y seguimiento autónomo
 

@@ -1,4 +1,5 @@
 import json
+from .streaming import receive
 import re
 import sqlite3
 import unicodedata
@@ -153,22 +154,28 @@ class Memory:
         return memory_note, evidence, summary, messages
 
 
-def request_answer(key, model, instructions, messages):
+def request_answer(key, model, instructions, messages, speech=None):
     for token_limit in (720, 1200):
         req = urllib.request.Request(
             "https://api.openai.com/v1/responses",
             data=json.dumps({
                 "model": model, "instructions": instructions, "input": messages,
-                "reasoning": {"effort": "none"}, "max_output_tokens": token_limit, "store": False,
+                "reasoning": {"effort": "none"}, "max_output_tokens": token_limit, "store": False, "stream": speech is not None,
             }).encode(), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
         )
         try:
             with urllib.request.urlopen(req, timeout=30) as reply:
-                result = json.load(reply)
+                result = receive(reply, speech) if speech is not None else json.load(reply)
         except urllib.error.HTTPError as error:
             raise RuntimeError(f"OpenAI devolvió HTTP {error.code}") from None
-        if result.get("status") != "incomplete":
+        if result.get("status") == "completed":
             break
+        if result.get("status") != "incomplete":
+            raise RuntimeError("Respuesta sin completar")
+        if speech is not None and speech.started:
+            raise RuntimeError("Respuesta interrumpida tras comenzar la voz")
+        if speech is not None:
+            speech.buffer = ""
         reason = (result.get("incomplete_details") or {}).get("reason")
         if reason != "max_output_tokens":
             raise RuntimeError(f"OpenAI devolvió una respuesta incompleta ({reason})")
@@ -202,7 +209,7 @@ class Dialogue:
         self.fish = None
         self.answers_in_fish = []
 
-    def reply(self, phrase):
+    def reply(self, phrase, speech=None):
         phrase = phrase.strip()
         command = normalize(phrase).strip(" .¿?¡!,")
         command = re.sub(r"^lux[,\s]+", "", command)
@@ -283,7 +290,7 @@ class Dialogue:
         if key:
             model_file = self.config / "model"
             model = model_file.read_text(encoding="utf-8").strip() if model_file.exists() else "gpt-6-luna"
-            answer = request_answer(key, model, instructions, messages)
+            answer = request_answer(key, model, instructions, messages, speech)
         elif self.simulated:
             answer = self.simulated(instructions, messages)
         else:
