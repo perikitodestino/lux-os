@@ -11,7 +11,11 @@ El usuario completó el montaje de las cuatro ruedas, con tres motores pegados c
 
 El usuario observó ocasionalmente que la llanta giraba dentro de la goma, sobre todo al rotar. Se comentó la cinta de doble cara entre ambas como posibilidad, sin aplicación confirmada. Es independiente del fallo de mezcla del stick. Un encoder en el motor tampoco mediría el deslizamiento entre llanta y goma.
 
-## Siguiente base
+## Siguiente base · propuesta A para Yahboom TT
+
+El 18 de diciembre de 2026 José Antonio señaló esta propuesta como la más cercana a lo que pediría. Se conservan la [plantilla PDF](../../hardware/chassis/yahboom-tt/proposal-a/assembly-template.pdf), el [SVG de la base](../../hardware/chassis/yahboom-tt/proposal-a/base-draft.svg) y el [detalle de montaje](../../hardware/chassis/yahboom-tt/motor-mount-detail.avif).
+
+El SVG reutiliza el contorno V05 de 200 × 280 mm. Incluye 16 taladros de Ø 3,2 mm en cuatro grupos con separación entre centros de 10 × 12 mm. Son medidas del dibujo. Queda comprobar la posición de las escuadras, las ruedas y los tornillos con los motores reales antes de aprobar el corte.
 
 Antes de cortar, usa las ruedas, soportes y tornillos reales para dibujar la huella y la altura. Reserva acceso a bornes, USB, alimentación y apagado. Coloca el conjunto con la batería en su posición prevista y comprueba despeje de las ruedas, la abertura de la cámara y el espacio para los conectores. La alimentación de motores y la de la Pi se dimensionan para sus cargas reales.
 

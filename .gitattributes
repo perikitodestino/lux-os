@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Preserve original CAD export bytes.
+hardware/chassis/yahboom-tt/proposal-a/base-draft.svg -text
