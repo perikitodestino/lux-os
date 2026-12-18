@@ -5,6 +5,7 @@ onPage("#signal", (visit) => {
   const slider = document.querySelector<HTMLInputElement>("#threshold")!;
   const enabled = document.querySelector<HTMLInputElement>("#enabled")!;
   const reset = document.querySelector<HTMLButtonElement>("#reset-count")!;
+  const light = document.querySelector<HTMLButtonElement>("#light-toggle")!;
   const error = document.getElementById("error")!;
   const sensorStatus = document.getElementById("status")!;
   const gesture = document.getElementById("gesture")!;
@@ -60,6 +61,8 @@ onPage("#signal", (visit) => {
     slider.disabled = false;
     enabled.disabled = !state.available || pending > 0;
     enabled.checked = state.enabled;
+    light.disabled = !state.available || state.busy || pending > 0;
+    show("light-result", state.message);
     reset.disabled = false;
     show("hits", String(state.hits));
     show("pairs", String(state.pairs));
@@ -80,6 +83,7 @@ onPage("#signal", (visit) => {
     pending++;
     generation++;
     enabled.disabled = true;
+    light.disabled = true;
     try {
       const response = await fetch("/api/sensors/claps", {
         method: "PATCH", headers: { "Content-Type": "application/json" },
@@ -104,6 +108,7 @@ onPage("#signal", (visit) => {
   window.addEventListener("pointercancel", () => { dragging = false; }, { signal: visit });
   enabled.addEventListener("change", () => { void change({ enabled: enabled.checked }); });
   reset.addEventListener("click", () => { void change({ reset: true }); });
+  light.addEventListener("click", () => { void change({ toggle: true }); });
 
   async function readState(signal: AbortSignal) {
     const version = generation;
@@ -130,7 +135,7 @@ onPage("#signal", (visit) => {
       if (signal.aborted) return;
       show("mode", "Detector sin conexión");
       show("feedback", "Sin datos del detector");
-      slider.disabled = enabled.disabled = reset.disabled = true;
+      slider.disabled = enabled.disabled = reset.disabled = light.disabled = true;
     }
   }
 

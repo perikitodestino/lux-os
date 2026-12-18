@@ -3,6 +3,8 @@ import tempfile
 from threading import Event
 import unittest
 from unittest.mock import Mock, patch
+import asyncio
+import json
 
 from modules.sensors.claps import ClapDetector
 from modules.sensors.govee import Bulb, GoveeError
@@ -71,3 +73,30 @@ class GoveeTests(unittest.TestCase):
         with self.assertRaises(GoveeError):
             bulb.toggle(Event())
         bulb.request.assert_called_once_with("state")
+
+
+class ManualLightTests(unittest.IsolatedAsyncioTestCase):
+    async def test_manual_toggle_without_sensor_and_reject_concurrent_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Automation(Path(tmp))
+            app.bulb = Mock()
+            app.bulb.toggle.return_value = 1
+            reader = asyncio.StreamReader()
+            reader.feed_data(b'{"toggle":true}\n')
+            reader.feed_eof()
+            writer = Mock()
+            writer.drain = unittest.mock.AsyncMock()
+            await app.serve(reader, writer)
+            reply = json.loads(writer.write.call_args.args[0])
+            self.assertTrue(reply['busy'])
+            self.assertFalse(reply['live'])
+            await app.job
+            self.assertEqual(app.power, 1)
+            self.assertEqual(app.message, 'Encendido confirmado')
+            app.bulb.toggle.assert_called_once()
+            app.busy = True
+            reader = asyncio.StreamReader()
+            reader.feed_data(b'{"toggle":true}\n')
+            reader.feed_eof()
+            await app.serve(reader, writer)
+            self.assertIn('error', json.loads(writer.write.call_args.args[0]))

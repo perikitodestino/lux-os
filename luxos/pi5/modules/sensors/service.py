@@ -30,6 +30,8 @@ class Automation:
         self.last_pair = None
         self.power = None
         self.bulb = None
+        self.job = None
+        self.manual = False
         try:
             secret = json.loads(((secrets or directory) / "govee.json").read_text())
             self.bulb = Bulb(secret["key"], secret["device"])
@@ -67,7 +69,7 @@ class Automation:
         self.threshold, self.enabled = threshold, enabled
         self.configured = True
         self.detector.reset_sequence()
-        if not enabled:
+        if not enabled and not self.manual:
             self.cancelled.set()
 
     def status(self):
@@ -83,7 +85,15 @@ class Automation:
         try:
             line = await asyncio.wait_for(reader.readline(), timeout=1)
             command = json.loads(line)
-            if command != "status":
+            if command == {"toggle": True}:
+                if not self.bulb or self.busy:
+                    raise ValueError
+                self.cancelled = Event()
+                self.manual = True
+                self.busy = True
+                self.message = "Consultando Govee…"
+                self.job = asyncio.create_task(self.switch())
+            elif command != "status":
                 self.change(command)
             reply = self.status()
         except (ValueError, OSError, asyncio.TimeoutError):
@@ -106,10 +116,10 @@ class Automation:
             self.power = None
         finally:
             self.busy = False
+            self.manual = False
             self.detector.reset_sequence()
 
     async def watch(self, source, stop):
-        job = None
         previous = None
         try:
             while not stop.is_set():
@@ -123,7 +133,8 @@ class Automation:
                 except (OSError, ValueError, TypeError, KeyError):
                     if self.live:
                         self.detector.reset_sequence()
-                        self.cancelled.set()
+                        if not self.manual:
+                            self.cancelled.set()
                         self.live = False
                     continue
                 self.live = True
@@ -137,16 +148,17 @@ class Automation:
                 self.last_pair = stamp
                 if self.enabled:
                     self.cancelled = Event()
+                    self.manual = False
                     self.busy = True
                     self.until = time.monotonic() + 3
                     self.message = "Consultando Govee…"
-                    job = asyncio.create_task(self.switch())
+                    self.job = asyncio.create_task(self.switch())
                 else:
                     self.message = "Doble palmada detectada"
         finally:
             self.cancelled.set()
-            if job:
-                await job
+            if self.job:
+                await self.job
 
 
 async def listen(stop):

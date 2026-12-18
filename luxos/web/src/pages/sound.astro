@@ -29,6 +29,8 @@ import Shell from "../layouts/Shell.astro";
         </label>
       </div>
       <p id="mode">Consultando la Pi…</p>
+      <button class="btn" id="light-toggle" type="button" disabled><Lightbulb size={16} aria-hidden="true"/> Encender o apagar la luz</button>
+      <p id="light-result" role="status" aria-live="polite"></p>
       <div class="gesture" id="gesture">
         <div class="hands" aria-hidden="true"><Hand size={21}/><Hand size={21}/></div>
         <strong id="feedback" role="status">Esperando señal</strong>
