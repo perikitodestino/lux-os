@@ -17,6 +17,7 @@ export interface VoiceStatus {
   wakeState?: string;
   detections?: number;
   silent?: boolean;
+  wakeStats?: { speech: number; weak: number; late: number; similar: number; other: number } | null;
   mode?: ConversationMode;
   state: "off" | "unavailable" | "idle" | "starting" | "recording" | "processing" | "listening" | "closing" | "error";
   owned: boolean;

@@ -108,13 +108,17 @@ class Segment:
                 self.frames.append(frame)
         self.age += 1
         self.gap = 0 if speech else self.gap + 1
+        if self.age == 1 and not self.follow:
+            return "speech"
         if not self.accepted and (self.age >= 32 or self.gap >= 13):
             words = self.decode(b"".join(self.frames))
             first = words[0] if words else {}
             if first.get("word") != "lux" or first["conf"] < .72 or first["start"] > .45:
                 self.ignored = True
                 self.frames.clear()
-                return None
+                if first.get("word") == "lux":
+                    return "late" if first["start"] > .45 else "weak"
+                return "similar" if first.get("word") == "luz" else "other"
             self.accepted = True
             self.end = first["end"]
             return "detected"

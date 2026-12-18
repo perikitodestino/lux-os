@@ -17,7 +17,7 @@ class WakeTests(unittest.TestCase):
         events = []
         for p in [0]*8 + [1]*length + [0]*40:
             event = segment.feed(bytes(1024), p)
-            if event:
+            if event and event != "speech":
                 events.append(event)
                 if event != "detected":
                     break
@@ -30,9 +30,9 @@ class WakeTests(unittest.TestCase):
 
     def test_negatives(self):
         for word in ("luz", "lucas", "[unk]"):
-            self.assertEqual(self.events(word), [])
-        self.assertEqual(self.events(confidence=.3), [])
-        self.assertEqual(self.events(start=.7), [])
+            self.assertEqual(self.events(word), ["similar" if word == "luz" else "other"])
+        self.assertEqual(self.events(confidence=.3), ["weak"])
+        self.assertEqual(self.events(start=.7), ["late"])
 
     def test_follow_timeout(self):
         s = Segment(None, True)
@@ -43,7 +43,7 @@ class WakeTests(unittest.TestCase):
         clip.process.poll.return_value = None
         controller = ButtonController("mic", Mock(), lambda _: clip)
         voice = VoiceInput("classic", controller)
-        voice.wake = Mock(phase="waiting")
+        voice.wake = Mock(phase="waiting", silent=False)
         self.assertTrue(voice.web("start", "web")["owned"])
         voice.wake.release.assert_called_once()
 

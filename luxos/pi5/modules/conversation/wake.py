@@ -55,6 +55,7 @@ class Wake(Thread):
         self.mic = None
         self.phase = "off"
         self.count = 0
+        self.stats = dict.fromkeys(("speech", "weak", "late", "similar", "other"), 0)
         self.silent = False
 
     def release(self):
@@ -135,6 +136,9 @@ class Wake(Thread):
                 event = engine.stdout.readline().split()
                 if not event:
                     raise RuntimeError("Detector stopped")
+                code = event[0].decode()
+                if mode == "test" and code in self.stats:
+                    self.stats[code] += 1
                 if event[0] == b"detected":
                     self.count += 1
                     self.phase = "listening"

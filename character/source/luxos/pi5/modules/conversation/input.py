@@ -91,7 +91,8 @@ class VoiceInput:
 
     def _status(self, state, client, error=None):
         return {
-            **({"wakeState": self.wake.phase, "detections": self.wake.count, "silent": self.wake.silent} if self.wake else {}),
+            **({"wakeState": self.wake.phase, "detections": self.wake.count, "silent": self.wake.silent,
+                "wakeStats": self.wake.stats.copy() if self.wake.silent else None} if self.wake else {}),
             "mode": self.mode,
             "state": state,
             "owned": bool(client and self.owner == client),

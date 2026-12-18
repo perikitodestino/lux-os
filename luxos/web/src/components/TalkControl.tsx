@@ -226,7 +226,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
       </p>
       {!paused && status?.wakeState && wakeLabels[status.wakeState] && (
         <p className="eyebrow">{wakeLabels[status.wakeState]} · {status.detections} detecciones
-          {status.silent ? " · Prueba silenciosa" : ""}</p>
+          {status.wakeStats ? ` · Prueba silenciosa · ${status.wakeStats.speech} intervenciones de voz` : ""}</p>
       )}
       {status?.state === "off" ? (
         <a className="btn" href="/settings/">Ir a Configuración</a>
