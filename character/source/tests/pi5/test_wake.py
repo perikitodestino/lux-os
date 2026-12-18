@@ -1,7 +1,7 @@
 import unittest
 from tempfile import TemporaryDirectory
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import wave
 
 from modules.conversation.detector import Segment, normalize
