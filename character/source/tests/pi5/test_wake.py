@@ -40,6 +40,15 @@ class WakeTests(unittest.TestCase):
         self.assertEqual(self.events(confidence=.3), ["weak"])
         self.assertEqual(self.events(start=.7), ["late"])
 
+    @unittest.skipUnless(Path("/proc").exists(), "Linux audio backend")
+    def test_ignore_open_sink_after_prompt(self):
+        from modules.conversation import wake
+        with patch.object(wake.subprocess, "check_output", side_effect=["", "  |-> alsa_output.usb:playback_FL"]):
+            self.assertFalse(wake.pipewire_playing())
+            wake.pipewire_playing.until = 0
+            self.assertTrue(wake.pipewire_playing())
+            wake.pipewire_playing.until = 0
+
     def test_follow_timeout(self):
         s = Segment(None, True)
         self.assertEqual([s.feed(b"", 0) for _ in range(188)].count("timeout"), 1)

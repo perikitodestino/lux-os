@@ -21,7 +21,7 @@ El 18 de diciembre, cuatro «Lux» y tres negativos (luz, Lucas, enciende la luz
 | Amplia inicial | 2/4 | 3/4 |
 | lux, luz, lucas y desconocido | 4/4 | 4/4 |
 
-Ninguna variante eligió Lux en los tres negativos. En la compacta normalizada las cuatro confianzas redondearon a 1. Se elige esta combinación para repetir en el flujo real. La normalización es privada de Vosk. No garantiza una tasa de acierto con otras frases, distancias o ruido. Sigue pendiente validar la conversación audible.
+Ninguna variante eligió Lux en los tres negativos. En la compacta normalizada las cuatro confianzas redondearon a 1. Se elige esta combinación para repetir en el flujo real. La normalización es privada de Vosk. No garantiza una tasa de acierto con otras frases, distancias o ruido. La primera invocación real produjo «Dime» confirmado por el usuario. La tarjeta USB mantenía RUNNING después de que pw-play terminase y la ventana posterior se cancelaba. Se reprodujo con PCM de ceros y se añadió la comprobación de enlaces activos de PipeWire con pw-link. Pendiente comprobar el turno posterior.
 
 ## Comportamiento que debe percibir José Antonio
 

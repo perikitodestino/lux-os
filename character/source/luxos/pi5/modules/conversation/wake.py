@@ -16,11 +16,31 @@ from .preference import wake_mode
 LOG = logging.getLogger("lux.wake")
 
 
+def pipewire_playing():
+    # PipeWire holds the ALSA sink RUNNING for several seconds after pw-play exits.
+    now = time.monotonic()
+    if now < getattr(pipewire_playing, "until", 0):
+        return pipewire_playing.active
+    try:
+        links = subprocess.check_output(["pw-link", "-l"], timeout=.45, text=True)
+    except (OSError, subprocess.SubprocessError):
+        return True
+    pipewire_playing.active = any("|->" in line and "alsa_output." in line for line in links.splitlines())
+    pipewire_playing.until = now + .2
+    return pipewire_playing.active
+
+
 def playing():
     for path in Path("/proc/asound").glob("card*/pcm*p/sub*/status"):
         try:
-            if "RUNNING" in path.read_text():
-                return True
+            state = path.read_text()
+            if "RUNNING" not in state:
+                continue
+            owner = next((line.split()[-1] for line in state.splitlines() if "owner_pid" in line), "")
+            if owner.isdigit() and (Path("/proc") / owner / "comm").read_text().strip() == "pipewire":
+                if not pipewire_playing():
+                    continue
+            return True
         except OSError:
             continue
     return False
