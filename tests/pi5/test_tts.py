@@ -42,6 +42,10 @@ class SpeechChoices(unittest.TestCase):
             popen.return_value.poll.return_value = None
             for key in ("mini/lucia", "mini/lucia", "es_ES-carlfm-x_low"):
                 resident.render("Hola", self.root / "clip.wav", voice=key)
+                if key == "mini/lucia":
+                    scratch = Path(resident.work.name)
+                    (scratch / "library.so").touch()
+            self.assertFalse(scratch.exists())
             self.assertEqual(popen.call_count, 2)
             popen.return_value.kill.assert_called_once()
             popen.return_value.wait.assert_called_once()

@@ -7,6 +7,7 @@ import logging
 import subprocess
 import sys
 import threading
+import tempfile
 
 from modules.paths import PIPER, VOICES, TTS_LIBS, TTS_MODELS, RELEASE
 
@@ -34,6 +35,7 @@ class Resident:
         self.interval = interval
         self.lock = threading.Lock()
         self.closed = threading.Event()
+        self.work = None
         self.process = None
 
     def stop(self):
@@ -43,6 +45,9 @@ class Resident:
             self.process.stdin.close()
             self.process.stdout.close()
             self.process = None
+        if self.work is not None:
+            self.work.cleanup()
+            self.work = None
 
     def expect(self, message, timeout):
         import select
@@ -63,7 +68,9 @@ class Resident:
             if voice not in catalog("voices"):
                 raise OSError("Unknown TTS voice")
             cmd = ["python3", "-BSu", str(RELEASE / "pi5/modules/playback/worker.py"), str(TTS_MODELS), voice]
-            env.update(PYTHONPATH=os.pathsep.join(str(TTS_LIBS / part) for part in ("libs", "llama", "extra")),
+            # Native phonemizers and Torch leave files when the child is killed.
+            self.work = tempfile.TemporaryDirectory(prefix="lux-tts-")
+            env.update(TMPDIR=self.work.name, PYTHONPATH=os.pathsep.join(str(TTS_LIBS / part) for part in ("libs", "llama", "extra")),
                        HF_HUB_OFFLINE="1", OMP_NUM_THREADS="3", OPENBLAS_NUM_THREADS="1")
         self.process = subprocess.Popen(
             cmd, env=env, stderr=subprocess.DEVNULL,
