@@ -69,7 +69,7 @@ def preferences():
     stt = read("stt", "base")
     require(stt in {"base", "q8", "hitz8", "fast", "surus"}, "Invalid STT setting")
     pause = int(read("pause_ms", "1000"))
-    require(pause in (1000, 1500, 1750, 2000, 3000, 4000, 5000), "Invalid speech pause")
+    require(pause in (1000, 2000, 3000, 4000, 5000), "Invalid speech pause")
     follow = int(read("follow", "0"))
     require(follow in (0, 5, 10, 15, 20, 30, 45, 60), "Invalid follow window")
     wake = read("wake", "off")

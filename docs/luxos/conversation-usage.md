@@ -9,7 +9,7 @@ Para recuperar el historial, el perfil o el código de voz consulta [la carpeta 
 
 ## En la Pi
 
-**Pausa al hablar.** En Configuración → Conversación, elige 1 s, 1,5 s, 1,75 s, 2 s, 3 s, 4 s o 5 s de silencio antes de enviar una petición por voz. El cambio se aplica desde la próxima intervención en ambos modos de invocación. El botón manual sigue terminando la captura al soltarlo.
+**Pausa al hablar.** En Configuración → Conversación, elige 1 s, 2 s, 3 s, 4 s o 5 s de silencio antes de enviar una petición por voz. El cambio se aplica desde la próxima intervención en ambos modos de invocación. El botón manual sigue terminando la captura al soltarlo.
 
 **Una respuesta o Conversación.** En Configuración → Conversación → Al decir «Lux», el modo inicial pide el nombre por turno. Conversación abre el micro después de cada respuesta automática y espera 15 s por defecto, ajustables entre 5 y 60 s. «Hasta luego», «adiós, Lux» o «terminamos» cierran con despedida local. El silencio cierra sin sonido. Se conserva el historial. Botón manual y Live mantienen su funcionamiento.
 
