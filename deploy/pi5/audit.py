@@ -81,8 +81,8 @@ def installed():
         "luxos": {"current", "releases"}, "tools": {"maintenance", "audio", "pico"},
         "config": {"config.toml", "conversation", "movement", "secrets", "sensors"},
         "character": {"memory", "profile"}, "tmp": {"deployment", "player", "speech"},
-        "runtime": {"python", "piper", "vision", "whisper", "system-packages.tsv"},
-        "models": {"piper", "vision", "whisper", "wake-v1"},
+        "runtime": {"python", "piper", "vision", "whisper", "tts-v1", "system-packages.tsv"},
+        "models": {"piper", "vision", "whisper", "tts-v1", "wake-v1"},
         "backups": {"config", "pico", "character", "migration"},
     }.items():
         for item in safe(ROOT, folder).iterdir():
@@ -92,7 +92,7 @@ def installed():
         if not link.is_symlink() or link.readlink() != reference or not link.exists():
             yield f"Incorrect link {link}"
     for folder, allowed in {
-        "config/conversation": {"enabled", "mode", "voice", "model", "wake", "follow", "pause_ms", "stt", "control.lock"},
+        "config/conversation": {"enabled", "mode", "voice", "notice", "model", "wake", "follow", "pause_ms", "stt", "control.lock"},
         "config/secrets": {"openai.key", "govee.json", "pico-link.json"},
         "config/sensors": {"claps.json"},
         "character/profile": {"profile.txt"},
