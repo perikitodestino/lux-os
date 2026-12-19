@@ -120,7 +120,7 @@ export default function DrivePanel() {
         <div className="panel-foot"><span>Mantén A y mueve el stick izquierdo · B para frenar</span></div>
       </section>
       <section className="panel traction">
-        <div className="panel-head"><h2 className="eyebrow">Tracción · {sample.transport ?? "Pico WH"}</h2>
+        <div className="panel-head"><h2 className="eyebrow">Tracción · {sample.transport ?? "Pico 2 W"}</h2>
           <span className="chip">{fresh ? motion[sample.mode ?? "idle"] ?? "Parado" : "Sin datos"}</span>
         </div>
         <div className="drive-limit">

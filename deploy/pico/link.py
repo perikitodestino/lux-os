@@ -1,4 +1,4 @@
-"""Manage the paired WH from Windows or Linux, preferring local USB."""
+"""Manage the paired Pico 2 W from Windows or Linux, preferring local USB."""
 import argparse
 import contextlib
 import hashlib
@@ -113,9 +113,9 @@ def main():
             stack.callback(network.sock.close)
             send = network.send
         identity = send("info")
-        if identity != config["uid"] + " Raspberry Pi Pico W with RP2040":
+        if identity != config["uid"] + " Raspberry Pi Pico 2 W with RP2350":
             raise RuntimeError("Unexpected board")
-        print("USB " + port if wired else "Wi-Fi " + network.host, "Pico W RP2040 verified")
+        print("USB " + port if wired else "Wi-Fi " + network.host, "Pico 2 W RP2350 verified")
         if args.action == "info":
             return
         if args.action == "hash":

@@ -9,6 +9,7 @@ from pathlib import Path
 import time
 
 import serial
+from serial.tools import list_ports
 
 ROOT = Path(__file__).resolve().parents[2] / "luxos" / "pico"
 MODULES = ("drive.py", "gamepad.py", "wheel_output.py", "transfer.py", "boot.py", "main.py")
@@ -36,6 +37,12 @@ def main():
     sources = {"main.py": args.restore.read_bytes()} if args.restore else {
         name: (ROOT / name).read_bytes() for name in MODULES
     }
+    home = Path.home()
+    config = home / (".config/lux-os/pico-link.json" if sys.platform == "win32" else "Lux/config/secrets/pico-link.json")
+    uid = json.loads(config.read_text())["uid"]
+    if not uid or not any(p.device == args.port and (p.serial_number or "").lower() == uid
+                          for p in list_ports.comports()):
+        raise RuntimeError("Puerto distinto de la Pico 2 W emparejada")
     with serial.Serial(args.port, 115200, timeout=3, write_timeout=3, exclusive=True) as dev:
         dev.write(b"\x03\x03")
         time.sleep(0.25)
@@ -44,12 +51,12 @@ def main():
         if b"raw REPL" not in dev.read_until(b">"):
             raise RuntimeError("No respondió el REPL de MicroPython.")
         try:
-            board = raw(dev, "import os; print(os.uname().machine)")
-            if "Pico W" not in board or "RP2040" not in board:
-                raise RuntimeError(f"Se esperaba la Pico WH de Lux. Placa recibida: {board}")
+            board = raw(dev, "import os, machine; print(os.uname().machine, machine.unique_id().hex())")
+            if board != "Raspberry Pi Pico 2 W with RP2350 " + uid:
+                raise RuntimeError(f"Se esperaba la Pico 2 W de Lux con RP2350")
             names = ast.literal_eval(raw(dev, "import os, ubinascii, hashlib; print(os.listdir('/'))"))
             backup = (ROOT.parents[1] if sys.platform == "win32" else Path.home() / "Lux")
-            backup = backup / "backups/pico/wh" / datetime.now().strftime("pico-%Y%m%d-%H%M%S-%f")
+            backup = backup / "backups/pico/pico2w" / datetime.now().strftime("pico-%Y%m%d-%H%M%S-%f")
             backup.mkdir(parents=True)
             for name in sources:
                 if name in names:

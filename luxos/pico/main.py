@@ -1,4 +1,4 @@
-"""Lux WH, one Cytron MDD3A, two motors per side."""
+"""Lux Pico 2 W, one Cytron MDD3A, two motors per side."""
 import json
 import select
 import sys

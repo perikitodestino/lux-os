@@ -1,4 +1,4 @@
-"""Prefer paired USB, otherwise fetch signed samples from the WH."""
+"""Prefer paired USB, otherwise fetch signed samples from the Pico 2 W."""
 import contextlib
 import json
 import os
@@ -67,7 +67,7 @@ def read_wifi(port, output):
     config = json.loads(client["CONFIG"].read_text())
     network = client["Network"](config)
     with contextlib.closing(network.sock):
-        expected = config["uid"] + " Raspberry Pi Pico W with RP2040"
+        expected = config["uid"] + " Raspberry Pi Pico 2 W with RP2350"
         if network.send("info", attempts=4) != expected:
             raise ValueError("Unexpected board")
         while not Path(port).exists():

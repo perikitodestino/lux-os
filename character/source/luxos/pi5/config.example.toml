@@ -16,5 +16,5 @@ volume = 0.60
 live_volume = 0.75
 
 [movement]
-# Set this only after verifying the robot Pico WH (RP2040).
+# Set this only after verifying the robot Pico 2 W (RP2350).
 # port = "/dev/serial/by-id/REPLACE_WITH_VERIFIED_ROBOT_ID"

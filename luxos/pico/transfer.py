@@ -1,4 +1,4 @@
-"""Authenticated maintenance for the Lux WH. Poll from the main loop."""
+"""Authenticated maintenance for the Lux Pico 2 W. Poll from the main loop."""
 import hashlib
 import machine
 import os
