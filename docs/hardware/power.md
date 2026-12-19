@@ -3,6 +3,8 @@
 **Alcance.** Tracción, Pi 5, autonomía, recarga manual y automática, estación de carga e integración con LuxOS.
 **Estado.** 16 de diciembre de 2026. Tracción probada en suelo. Alimentación móvil de la Pi en estudio. Sin selección de batería para la Pi, compra prevista, implementación ni ensayos de autonomía. Revisar desde cero cuando se plantee incorporar la Pi al chasis.
 
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 ## Objetivos y prioridades del usuario
 
 Lux debe poder volver a una base y recargarse por sí mismo en el futuro. Una hora de funcionamiento del robot entre cargas sería razonable. Al principio se enchufará a mano. Se busca un presupuesto intermedio para el conjunto, incluidos alimentación, cargador, conexiones y montaje. No hay un importe cerrado. Interesa conocer la carga desde LuxOS, mostrarla en el panel y gestionar el apagado.
@@ -19,7 +21,7 @@ La plataforma inferior ya se movió sin depender de la Pi 5. Retomar este estudi
 
 | Etapa | Alimentación | Recarga |
 | --- | --- | --- |
-| Prototipo de madera | Kavan para tracción, Pico WH para control. Concretar cómo se alimentará la Pico en movimiento | Manual |
+| Prototipo de madera | Kavan para tracción, Pico 2 W para control. Concretar cómo se alimentará la Pico en movimiento | Manual |
 | Incorporación de la Pi 5 | Batería independiente gestionada para la Pi y sus periféricos | Cable manual |
 | Integración energética | Monitorización de ambas baterías si se mantienen separadas | Conector exterior accesible |
 | Autonomía | Gestión energética desde LuxOS | Estación automática |

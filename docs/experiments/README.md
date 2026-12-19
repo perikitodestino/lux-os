@@ -3,7 +3,9 @@
 **Alcance.** Pruebas por modelo, GPIO, objetivo y alias.
 **Estado.** Registro histórico y resultados de integración.
 
-Busca una prueba por su nombre, componente o GPIO. Cada ficha empieza con su alcance y estado. Las pruebas anteriores al reparto de placas conservan su cableado histórico. Para repetirlas usa el [banco RP2350](../../experiments/pico2w/README.md). El [estado actual](../project/current-state.md) recoge lo que está desplegado y las fichas conservan cómo se comprobó.
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
+Busca una prueba por su nombre, componente o GPIO. Cada ficha empieza con su alcance y estado. Las pruebas anteriores al reparto de placas conservan su cableado histórico. Para repetirlas usa el [banco RP2040](../../experiments/pico2w/README.md). El [estado actual](../project/current-state.md) recoge lo que está desplegado y las fichas conservan cómo se comprobó.
 
 | Área | Ficha | Términos de búsqueda | Qué se probó |
 | --- | --- | --- | --- |

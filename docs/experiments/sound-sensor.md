@@ -3,6 +3,8 @@
 **Alcance.** Medición relativa de sonido con el módulo HW-484 V0.2 en el banco Pico 2 W.
 **Estado.** Validado el 12 de diciembre de 2026 con lecturas reales en la web. Doble palmada y cambio de estado de la Govee H6008 confirmados por la API.
 
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 El panel incluye un botón manual para alternar la bombilla mediante Govee, aunque el sensor esté desconectado. Consulta el estado antes de enviar una sola orden y muestra la confirmación o el error. El interruptor de palmadas sigue siendo independiente.
 
 A0 va a GP26 (ADC0), D0 a GP17 y G a tierra común. El [programa de banco](../../experiments/pico2w/sensors/sound/read_sound.py) registra mínimo, máximo y cambios de D0 cada 50 ms. El panel muestra amplitud pico a pico en unidades del ADC.

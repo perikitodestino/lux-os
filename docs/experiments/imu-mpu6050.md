@@ -3,6 +3,8 @@
 **Alcance.** Ensayo en banco del acelerómetro y giroscopio de la placa HW-123E, con la Pico por USB a la Pi 5. Se evaluó su uso para medir giros del chasis de Lux.
 **Estado.** Prueba básica cerrada. La unidad transitoria está detenida, se verificó el retorno del programa habitual de la Pico y la vista sigue desplegada.
 
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 ## Montaje
 
 Con la Pico sin USB, conecta VCC a 3V3(OUT) (pin físico 36), GND a GND (8), SDA a GP4 (6) y SCL a GP5 (7). Deja libres XDA, XCL, AD0 e INT. Conecta entonces el USB a la Pi 5. Se usa I²C0 a 100 kHz y dirección 0x68.

@@ -3,6 +3,8 @@
 **Alcance.** Distribución del robot, pines físicos, masas, dos MDD3A e IMU.
 **Estado.** Un MDD3A usado en suelo. Mapa de dos MDD3A aprobado y pendiente de montaje.
 
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 ## Montaje temporal con un MDD3A · 16 de diciembre de 2026
 
 M1 agrupa el lateral izquierdo y M2 el derecho. M1A → GP10, M1B → GP11, M2A → GP12, M2B → GP13. GND al pin físico 18. Con alimentación USB independiente, 5V0 queda libre. En suelo, José Antonio confirmó avance y retroceso invertidos con giro correcto. El 16 de diciembre se corrigió en la fuente local de floor_control.py la traslación conservando el giro. Para avanzar en recta se prevén M1B y M2A. Pendiente de validar en el montaje.
@@ -11,7 +13,7 @@ El 17 de diciembre se instaló en flash el [control por laterales](drivetrain.md
 
 ## Distribución con dos MDD3A
 
-Distribución aprobada el 8 de diciembre de 2026 para la Pico WH, con el USB arriba y un MDD3A a cada lado. Los dos bloques de cuatro señales y sus masas quedan enfrentados. Las entradas A y B se indican tal como aparecen en el Cytron. El número de pin físico corresponde al conector de 40 pines de la Pico.
+Distribución aprobada el 8 de diciembre de 2026 para la Pico WH y adoptada en la Pico 2 W el 19/12, con el USB arriba y un MDD3A a cada lado. Los dos bloques de cuatro señales y sus masas quedan enfrentados. Las entradas A y B se indican tal como aparecen en el Cytron. El número de pin físico corresponde al conector de 40 pines de la Pico.
 
 | Rueda | Cytron y canal | Entrada A | Entrada B |
 | --- | --- | --- | --- |

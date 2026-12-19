@@ -3,6 +3,8 @@
 **Alcance.** Comparar temperatura entre BMP180 y DHT11, con humedad, presión local y altura relativa en la Pico 2 W.
 **Estado.** Validado el 12 de diciembre de 2026. Ambos módulos quedan montados en la protoboard y desconectados eléctricamente.
 
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 | BMP180 | Pico 2 W | Pin físico |
 | --- | --- | --- |
 | SDA | GP4 · I²C0 | 6 |

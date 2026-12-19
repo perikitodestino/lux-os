@@ -3,6 +3,8 @@
 **Alcance** — Validar la entrada directa del GameSir G7 Pro 8K para la etapa RC de Lux. La Pico se alimentó por USB del PC y usó el mismo cable como consola serie.
 
 **Estado** — El 8 de diciembre de 2026 se verificaron A, B, X, Y y el movimiento a la derecha del stick izquierdo en un ensayo en RAM con MicroPython 1.29.0. Después se instaló el firmware RC y se confirmaron lecturas de ambos sticks y órdenes de tracción en la API de la Pi.
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 
 ## Qué se comprobó
 

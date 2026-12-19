@@ -1,4 +1,4 @@
-"""Run the BMP180 and DHT11 bench test in Pico 2 W RAM and update the panel."""
+"""Run the BMP180 and DHT11 bench test in Pico W RAM and update the panel."""
 import argparse
 import json
 import os
@@ -59,8 +59,8 @@ def collect(device, source, output):
             raise RuntimeError("The Pico did not enter raw REPL.")
         device.write(b"import os; print(os.uname().machine)\x04")
         model = device.read_until(b"\x04\x04>")
-        if b"Raspberry Pi Pico 2 W with RP2350" not in model or not model.endswith(b"\x04\x04>"):
-            raise RuntimeError("Expected the Pico 2 W with RP2350.")
+        if b"Raspberry Pi Pico W with RP2040" not in model or not model.endswith(b"\x04\x04>"):
+            raise RuntimeError("Expected the Pico W with RP2040.")
         device.write(source + b"\x04")
         if device.read(2) != b"OK":
             raise RuntimeError("The Pico did not accept the BMP180 experiment.")
@@ -110,14 +110,18 @@ def stop(_signum, _frame):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("port", type=Path, help="Verified USB by-id link for the Pico 2 W")
+    parser.add_argument("port", type=Path, help="Verified USB by-id link for the Pico W")
     parser.add_argument("--touch", action="store_true", help="Also enable the GP16 touch controller")
     parser.add_argument("--sound", action="store_true", help="Run the GP26/GP17 sound experiment")
     args = parser.parse_args()
     if args.sound and args.touch:
         parser.error("Choose either the sound or shared climate/touch experiment.")
     if args.port.parent != Path("/dev/serial/by-id") or not args.port.is_symlink():
-        parser.error("Use the already verified Pico 2 W USB by-id symlink.")
+        parser.error("Use the already verified Pico W USB by-id symlink.")
+    pairing = Path.home() / "Lux/config/secrets/pico-link.json"
+    robot = json.loads(pairing.read_text())["uid"]
+    if not robot or robot.lower() in args.port.name.lower():
+        parser.error("Robot USB reserved for lux-drive")
     source = Path(__file__).with_name("read_sensor.py").read_bytes()
     if args.sound:
         sound = Path(__file__).resolve().parents[1] / "sound/read_sound.py"

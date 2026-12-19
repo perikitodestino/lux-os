@@ -1,7 +1,9 @@
 # Tracción futura de Lux · Pololu 25D y 37D con encoder
 
-**Alcance.** Alternativas a los TT para cuatro ruedas, dos Cytron MDD3A y Pico WH. Pololu 4865 y 4692, mecánica, alimentación a 12 V y presupuesto de Opencircuit.
+**Alcance.** Alternativas a los TT para cuatro ruedas, dos Cytron MDD3A y Pico 2 W. Pololu 4865 y 4692, mecánica, alimentación a 12 V y presupuesto de Opencircuit.
 **Estado.** 14 de diciembre de 2026 · referencia para una posible V2, V3 o V4 de Lux, sin versión asignada. Ambas opciones quedan fuera del presupuesto a corto plazo. Sin compra prevista ni pruebas físicas.
+
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
 
 ## Qué aporta esta comparación
 
@@ -69,7 +71,7 @@ El [4692](https://www.pololu.com/product/4692) usa engranajes helicoidales en la
 
 - **Tracción.** Cada [Cytron MDD3A](https://www.cytron.io/c-stepper-driver/p-3amp-4v-16v-dc-motor-driver-2-channels) admite 3 A continuos y 5 A de pico por canal. A 12 V las dos opciones encajan con un motor por canal. La [batería pedida](purchases.md) es de 4,8 V nominales. Estos cálculos suponen otra alimentación. Quedan por decidir batería, tensión a plena carga, descarga admisible, conectores y protección. La suma de bloqueos de la tabla no representa el consumo habitual.
 - **Cableado.** Los dos motores traen seis conductores de unos 20 cm en conector hembra 1×6 de paso 2,54 mm. Se pueden separar los dos conductores de potencia para las bornas sin soldar al motor. Comprobar la longitud hasta cada driver con el chasis presentado.
-- **Lectura.** Los encoders admiten 3,5–20 V y su nivel alto sigue la alimentación. La propuesta usa 5 V para los encoders y un [74LVC245](https://www.adafruit.com/product/735) alimentado a 3,3 V para las ocho señales A/B hacia la WH. El chip cabe en protoboard. Verificar los niveles y el consumo de la fuente de 5 V. Queda pendiente asignar las entradas en el [mapa GPIO](gpio.md).
+- **Lectura.** Los encoders admiten 3,5–20 V y su nivel alto sigue la alimentación. La propuesta usa 5 V para los encoders y un [74LVC245](https://www.adafruit.com/product/735) alimentado a 3,3 V para las ocho señales A/B hacia la Pico 2 W. El chip cabe en protoboard. Verificar los niveles y el consumo de la fuente de 5 V. Queda pendiente asignar las entradas en el [mapa GPIO](gpio.md).
 - **Control.** Conservar la parada, el rearme en neutro y la protección de inversión. El [apartado de encoders](drivetrain.md#registro) explica cómo pasar de cuentas a rpm y distinguir la consigna del giro medido. Las cifras de la tabla suponen los cuatro flancos por ciclo. Confirmar signo y cuentas por vuelta en cada rueda antes de ajustar el regulador.
 
 ## Si se reconsidera la tracción en una futura versión

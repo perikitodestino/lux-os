@@ -7,7 +7,7 @@
 
 1. Activa `enabled = true` en la sección `[modules.sensors]` del [ejemplo](../../config.example.toml) que se copie a `~/Lux/config/config.toml`. El servicio de usuario `lux-os` arranca el módulo con el lanzador habitual.
 2. Guarda en la Pi `~/Lux/config/secrets/govee.json` con permisos 0600. El objeto JSON contiene `key` y `device`. Obtén el identificador de la H6008 de la [lista de dispositivos](https://developer.govee.com/reference/get-you-devices) y comprueba que ofrece `powerSwitch`. Conserva este archivo privado al reinstalar.
-3. Tras instalar el módulo y preparar la configuración, inicia o reinicia `lux-os`. Sigue la [ficha del banco](../../../../docs/experiments/sound-sensor.md) para arrancar el lector de la Pico 2 W. El panel abre en `/sound/`.
+3. Tras instalar el módulo y preparar la configuración, inicia o reinicia `lux-os`. Sigue la [ficha del banco](../../../../docs/experiments/sound-sensor.md) para arrancar el lector de la Pico WH. El panel abre en `/sound/`.
 
 ## Uso y datos
 

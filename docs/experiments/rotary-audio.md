@@ -3,6 +3,8 @@
 **Alcance.** Probar un mando físico de volumen y silencio para la salida USB de Lux.
 
 **Estado.** Validado por el usuario desde el panel y cerrado a petición suya. La Pico ejecuta de nuevo su programa habitual.
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 
 | HW-040 | Pico WH |
 | --- | --- |

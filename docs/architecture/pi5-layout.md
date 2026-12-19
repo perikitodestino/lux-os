@@ -13,7 +13,7 @@ El PC conserva las fuentes y el historial. En la Pi, `~/Lux` pertenece al usuari
 | `config/` | [Ajustes](configuration.md) y secretos privados. |
 | `runtime/` | Entornos Python, Whisper y bibliotecas. Los cambios de entorno se preparan aparte de las actualizaciones ordinarias. |
 | `models/`, `assets/` | El directorio models/wake-v1 contiene Vosk ARM64, español y Silero, instalados con python deploy/pi5/send.py wake-assets antes de desplegar. Pesos de voz y visión, pista de prueba y otros recursos identificados por huella. |
-| `tools/` | Accesos estables a herramientas de mantenimiento, audio y comunicación con la WH. |
+| `tools/` | Accesos estables a herramientas de mantenimiento, audio y comunicación con la Pico 2 W. |
 | `data/`, `backups/`, `cache/`, `tmp/` | [Política de almacenamiento](storage-policy.md). |
 | `experiments/<plataforma>/<tema>/` | Sesiones aisladas con fuente en el PC. Nunca importarlas desde la aplicación ni ejecutar pruebas sobre su directorio. |
 

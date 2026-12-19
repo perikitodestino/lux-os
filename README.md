@@ -9,4 +9,4 @@ Robot autónomo en desarrollo. LuxOS es el software de a bordo. La primera etapa
 - [Mapa de documentación](docs/README.md) · [Dónde va cada cosa](docs/development/organization.md) · [Guía para agentes](AGENTS.md)
 - [Instalar y recuperar](docs/installation/recovery.md) · [Pruebas](docs/development/testing.md) · [Experimentos](docs/experiments/README.md)
 
-El PC mantiene las fuentes. En la Pi 5 se ejecutan [Python](luxos/pi5/) y el [panel web](luxos/web/). La [Pico WH](luxos/pico/) lleva MicroPython. La Pico 2 W queda para el [banco de trabajo](experiments/pico2w/README.md).
+El PC mantiene las fuentes. En la Pi 5 se ejecutan [Python](luxos/pi5/) y el [panel web](luxos/web/). La [Pico 2 W](luxos/pico/) lleva MicroPython. La Pico WH queda para el [banco de trabajo](experiments/pico2w/README.md).

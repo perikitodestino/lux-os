@@ -9,7 +9,7 @@
 | lux-voice | El mismo lanzador con --module conversation | Micrófono y salida de voz según preferencia. LUX_PICO_RC=1 excluye la entrada serie. |
 | lux-drive | [read_drive.py](../../luxos/pi5/modules/movement/read_drive.py) | Lector USB exclusivo. Publica el último estado por sustitución atómica de JSON. |
 | lux-web | [Panel Node](../../luxos/web/README.md) | Astro SSR, interfaz React/TSX, API, captura compartida y procesos de visión a demanda. |
-| Pico WH | [main.py MicroPython](../../luxos/pico/main.py) | BLE, mezcla de movimiento y telemetría independientes de Linux. |
+| Pico 2 W | [main.py MicroPython](../../luxos/pico/main.py) | BLE, mezcla de movimiento y telemetría independientes de Linux. |
 
 ## Módulos de la Pi
 

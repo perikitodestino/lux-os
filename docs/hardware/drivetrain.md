@@ -1,8 +1,10 @@
 # Tracción de Lux · del GameSir a los cuatro motores TT
 
-**Alcance.** Pico WH RP2040, BLE, LUXRC1, dos Cytron MDD3A, cuatro ruedas, programación PWM, primera marcha, calibración sin encoders y diagnóstico.
-**Estado.** Control permanente en la WH con un MDD3A. Dos canales, dos TT por lado.
+**Alcance.** Pico 2 W RP2350, BLE, LUXRC1, dos Cytron MDD3A, cuatro ruedas, programación PWM, primera marcha, calibración sin encoders y diagnóstico.
+**Estado.** Control permanente en la Pico 2 W con un MDD3A. Dos canales, dos TT por lado.
 **Punto de reanudación.** 17 de diciembre de 2026. Firmware y panel instalados. Pendiente probar el nuevo control en suelo. Ver el [registro](#registro), el [mapa actual](gpio.md) y el [protocolo](../luxos/protocols/drive.md).
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 
 ## Para retomar en otro chat
 
@@ -12,7 +14,7 @@ Lee [las reglas de Lux](../../AGENTS.md), estas primeras líneas y la sección c
 | --- | --- |
 | Saber qué existe, qué representa el coche de la web y de dónde sale cada número | [1. Recorrido de una orden](#recorrido) |
 | Colocar y cablear los motores, distinguir izquierda y derecha, verificar batería | [2. Montaje y mapa eléctrico](#montaje) |
-| Implementar la salida, los límites y la parada en la WH | [3. Firmware propuesto](#firmware) |
+| Implementar la salida, los límites y la parada en la Pico 2 W | [3. Firmware propuesto](#firmware) |
 | Ampliar el panel sin perder la simulación | [4. Telemetría](#telemetria) |
 | Saber en qué orden probar y cómo volver atrás | [5. Puesta en marcha](#pruebas) |
 | Conseguir velocidades parecidas con los TT actuales | [6. Calibración individual](#calibracion) |
@@ -22,7 +24,7 @@ Lee [las reglas de Lux](../../AGENTS.md), estas primeras líneas y la sección c
 
 **Objetivo de la primera etapa.** Que Lux arranque de forma deliberada, se mueva bajo control del GameSir, gire, se pare y quede inmóvil al perder el mando. Después, reducir las diferencias entre motores y medir si mejora la trayectoria. El primer recorrido controlado es un hito de la [plataforma autónoma](../project/vision.md). El usuario consiguió las primeras maniobras con los TT actuales el 16 de diciembre. Falta cuantificar la parada y la trayectoria.
 
-**Configuración prevista con los dos drivers.** Cuatro TT amarillos con cables, un canal independiente por rueda, dos MDD3A, la Pico WH a cargo de la tracción y el GameSir directo a la WH. El panel permite observar. La Pi 5 puede acompañar para registrar datos, pero el control básico debe seguir funcionando sin servidor, navegador o PC. La Pico 2 W RP2350 se reserva para experimentos. Los TT Yahboom con encoder están pedidos. Los TT amarillos siguen instalados.
+**Configuración prevista con los dos drivers.** Cuatro TT amarillos con cables, un canal independiente por rueda, dos MDD3A, la Pico 2 W a cargo de la tracción y el GameSir directo a la Pico 2 W. El panel permite observar. La Pi 5 puede acompañar para registrar datos, pero el control básico debe seguir funcionando sin servidor, navegador o PC. La WH RP2040 se reserva para experimentos. Los TT Yahboom con encoder están pedidos. Los TT amarillos siguen instalados.
 
 **Qué queda abierto.** Verificación de la etiqueta y tensión real de la batería, montaje de los soportes nuevos, sentido de cada motor, frecuencia PWM definitiva, límites, forma de habilitar potencia, tiempos de parada, tolerancia de deriva y coeficientes. Los nombres de módulos y las políticas futuras de esta guía son propuestas para implementar y probar. Consultar [pedidos](purchases.md), [inventario](inventory.md) y [estado por componente](../project/current-state.md) antes de suponer que un dispositivo está conectado.
 
@@ -37,7 +39,7 @@ GameSir G7 Pro 8K · modo Android, Bluetooth LE
     → LUXRC1 por USB o muestra autenticada Wi-Fi → lux-drive → panel
 ```
 
-**Telemetría** es lo que la Pico cuenta sobre lo que está haciendo. **Consigna** es el valor que quiere alcanzar el programa. **PWM** son pulsos eléctricos cuyo tiempo activo se puede regular. Con los TT actuales, la WH conoce los pulsos que ordena y carece de una medida del giro real. Una rueda bloqueada puede aparecer animada en pantalla. El robot también podría moverse mientras el panel muestra «sin señal».
+**Telemetría** es lo que la Pico cuenta sobre lo que está haciendo. **Consigna** es el valor que quiere alcanzar el programa. **PWM** son pulsos eléctricos cuyo tiempo activo se puede regular. Con los TT actuales, la Pico 2 W conoce los pulsos que ordena y carece de una medida del giro real. Una rueda bloqueada puede aparecer animada en pantalla. El robot también podría moverse mientras el panel muestra «sin señal».
 
 ### Código vigente de la Pico
 
@@ -65,7 +67,7 @@ El [ensayo GameSir](../experiments/gamesir-ble-input.md) incluye pérdida de con
 
 - Identificar las dos placas por la serigrafía **MDD3A** y cotejar la revisión con el manual. Registrar lo que ha llegado. Si falta un driver, se puede preparar el lado disponible y dejar el otro sin habilitar.
 - Leer la etiqueta de la batería, química, celdas, tensión nominal y máxima cargada, polaridad del conector y capacidad de descarga documentada. Anotar en [alimentación](power.md) la tensión medida en vacío y, más adelante, bajo carga. Los mAh por sí solos describen capacidad.
-- Separar la alimentación lógica de la WH de la potencia de los motores. Para la primera prueba la WH puede ir por USB y los MDD3A por su línea de tracción. Antes de encender, verificar masas, aislamiento, conexión firme y un corte de potencia de tracción accesible sin depender de software.
+- Separar la alimentación lógica de la Pico 2 W de la potencia de los motores. Para la primera prueba la Pico 2 W puede ir por USB y los MDD3A por su línea de tracción. Antes de encender, verificar masas, aislamiento, conexión firme y un corte de potencia de tracción accesible sin depender de software.
 - Marcar el frente del tablero, izquierda y derecha del robot. Asignar un identificador permanente a cada motor, por ejemplo T1…T4. Registrar su posición por separado. Si se intercambian motores para diagnosticar, se podrá seguir la pieza.
 - Comprobar los TT con cable recibidos antes de usar cualquier dato de otro modelo. La [ficha de ElectroHobby](https://www.electrohobby.es/motor-dc/265-motor-tt-con-cables.html) indica 3–6 V, 1:48, 100 rpm y 180 mA **en vacío** a 6 V. Son datos de catálogo. Falta corriente de bloqueo, par útil para esta carga y dispersión entre unidades. Evitar extrapolar los datos de los Funduino o de una prueba de USB.
 
@@ -80,7 +82,7 @@ El primer conjunto quedó atornillado a madera con el soporte compacto. El usuar
 
 ### Orden del programa y de los cables
 
-El [mapa GPIO aprobado](gpio.md) agrupa por **driver**. Esta tabla lo cruza con el **orden de los arrays del programa**. Si cambia el mapa, actualizar también este cruce y las pruebas. USB de la WH arriba. Los números entre paréntesis son los pines físicos.
+El [mapa GPIO aprobado](gpio.md) agrupa por **driver**. Esta tabla lo cruza con el **orden de los arrays del programa**. Si cambia el mapa, actualizar también este cruce y las pruebas. USB de la Pico 2 W arriba. Los números entre paréntesis son los pines físicos.
 
 | Índice | Posición | Placa y motor | Entrada A | Entrada B | Grupo PWM del RP2040 |
 | ---: | --- | --- | --- | --- | --- |
@@ -101,7 +103,7 @@ El [mapa GPIO aprobado](gpio.md) agrupa por **driver**. Esta tabla lo cruza con 
 
 El cableado de la derecha tiene GP descendentes. Un canal A del **Cytron** puede corresponder al canal B del generador PWM del **RP2040**. Configurar por GPIO según la tabla. Ordenar numéricamente los pines introduciría errores. El driver izquierdo recibe posiciones 0 y 2, el derecho 1 y 3. Probar una sola posición distinta de cero descubre permutas que pasarían inadvertidas en una recta.
 
-- **Señales.** Cabecera de control del Cytron izquierdo a GND físico 18 de la WH y derecho a GND físico 23. Los cuatro cables de señal por placa van a las entradas de la cabecera. Los ocho GPIO son de lógica de 3,3 V. Mantener GP26 y GP27 libres para la IMU según el mapa.
+- **Señales.** Cabecera de control del Cytron izquierdo a GND físico 18 de la Pico 2 W y derecho a GND físico 23. Los cuatro cables de señal por placa van a las entradas de la cabecera. Los ocho GPIO son de lógica de 3,3 V. Mantener GP26 y GP27 libres para la IMU según el mapa.
 - **Potencia.** Cuando se haya validado la fuente, distribuir positivo y negativo en paralelo a las entradas de alimentación de ambas placas respetando la serigrafía. Los retornos de corriente de motor van por el cableado de potencia. Evitar que circulen por la Pico o una protoboard. La salida `5V0` de cada driver queda libre con la Pico alimentada por USB.
 - **Motores.** Cada par de cables de un TT termina en las dos bornas de salida de su canal. La cabecera de lógica y las bornas de motor comparten nombres A/B. Comprobar el tipo de terminal y que la borna sujete conductor, sin extremos sueltos. Un terminal Dupont del cable original puede requerir adaptación mecánica para esa borna. Cambiar conexiones sin alimentación.
 
@@ -142,10 +144,10 @@ Mantener la mezcla independiente del hardware. La simulación y el robot deben u
 ### Tres perfiles de trabajo propuestos
 
 1. **Simulación.** Perfil por defecto de desarrollo. Calcula y publica. No genera pulsos de marcha. Antes de pasar desde otro perfil, detener y deshabilitar todas las salidas. En una instalación cableada verificar el estado de reposo en los pines.
-2. **Prueba individual.** Selección explícita de un solo canal, sentido, límite bajo y duración máxima local. Salida cero en los otros tres. Cada pulso necesita una acción deliberada, termina por plazo o al cancelar, vuelve a cero y no se repite al mantener la orden ni al reiniciar. Esta prueba forma parte de la integración de la WH del robot.
+2. **Prueba individual.** Selección explícita de un solo canal, sentido, límite bajo y duración máxima local. Salida cero en los otros tres. Cada pulso necesita una acción deliberada, termina por plazo o al cancelar, vuelve a cero y no se repite al mantener la orden ni al reiniciar. Esta prueba forma parte de la integración de la Pico 2 W del robot.
 3. **Conducción.** Cuatro canales autorizados solo tras superar los ensayos individuales. El perfil puede persistir, pero el permiso momentáneo de marcha se pierde en cada arranque, fallo o cambio de enlace. Proponer al usuario el gesto para habilitar antes de asignar otro botón. El LED o pulsador de pruebas antiguos no son requisitos.
 
-Ningún perfil debe mover una rueda por el mero hecho de conectar la batería, arrancar la WH, abrir la web o iniciar `lux-drive`. Si se desconecta y vuelve a conectar la potencia mientras sigue viva la WH, esta podría desconocerlo. Antes de restituir potencia, comprobar salida nula y desarme. Para detectarlo automáticamente haría falta una señal verificable de presencia de alimentación.
+Ningún perfil debe mover una rueda por el mero hecho de conectar la batería, arrancar la Pico 2 W, abrir la web o iniciar `lux-drive`. Si se desconecta y vuelve a conectar la potencia mientras sigue viva la Pico 2 W, esta podría desconocerlo. Antes de restituir potencia, comprobar salida nula y desarme. Para detectarlo automáticamente haría falta una señal verificable de presencia de alimentación.
 
 ### Política de parada y rearme
 
@@ -158,15 +160,15 @@ Ningún perfil debe mover una rueda por el mero hecho de conectar la batería, a
 | BLE perdido, error de lectura o cambio de generación | Desarma al observarlo en el bucle | Cortar los cuatro canales en cuanto se detecte, antes de reconectar o imprimir. Invalidar entradas anteriores. |
 | Informe inmóvil o ausente | Puede conservar indefinidamente el último mientras haya enlace | Caracterizar los mensajes periódicos antes de definir caducidad. Ante pérdida de validez demostrada o fin de permiso, cortar y exigir rearme. |
 | Excepción, ejecución interrumpida, bucle bloqueado | Sin etapa de potencia | Parada en salida normal y en `finally`, supervisor local para bloqueo, corte físico accesible y comprobación de reinicio con ruedas elevadas. |
-| Pi, web o USB de datos caídos | Se pierde la vista | El mando directo permanece bajo control local. El cable USB también puede alimentar la WH. Probar por separado caída del lector y pérdida de alimentación de la controladora. |
+| Pi, web o USB de datos caídos | Se pierde la vista | El mando directo permanece bajo control local. El cable USB también puede alimentar la Pico 2 W. Probar por separado caída del lector y pérdida de alimentación de la controladora. |
 
 **El caso difícil es mantener el stick quieto.** El GameSir puede notificar solo cambios. `age` mide la edad del último informe HID. Ni un JSON reciente ni un `link=connected` acreditan por sí solos que siguen llegando entradas. Registrar los intervalos en neutro, aceleración mantenida, pequeñas variaciones y pérdida brusca. Comprobar qué notificación o consulta BLE confirma que el mando continúa vivo y cuánto tarda en fallar. Un plazo arbitrario sobre `age` podría cortar rectas legítimas. Si no se puede demostrar una pérdida acotada, limitar la prueba a pulsos temporizados y resolver el permiso de marcha antes de permitir avance continuo en suelo.
 
-**Otro caso es bloquear la propia WH.** La escritura del USB, una excepción o una operación BLE larga no deben dejar indefinidamente el último PWM activo. Separar control y publicación también exige probar que la salida de datos no bloquea la parada. Si se usa [`machine.WDT`](https://docs.micropython.org/en/latest/library/machine.WDT.html), alimentarlo después de una vuelta de control válida. Un desarme correctamente atendido también es una vuelta válida. Medir plazos en el firmware instalado, comprobar el estado de los GPIO durante reset y permitir recuperación del dispositivo. El supervisor del bucle por sí solo no detecta un HID congelado con el programa todavía funcionando.
+**Otro caso es bloquear la propia Pico 2 W.** La escritura del USB, una excepción o una operación BLE larga no deben dejar indefinidamente el último PWM activo. Separar control y publicación también exige probar que la salida de datos no bloquea la parada. Si se usa [`machine.WDT`](https://docs.micropython.org/en/latest/library/machine.WDT.html), alimentarlo después de una vuelta de control válida. Un desarme correctamente atendido también es una vuelta válida. Medir plazos en el firmware instalado, comprobar el estado de los GPIO durante reset y permitir recuperación del dispositivo. El supervisor del bucle por sí solo no detecta un HID congelado con el programa todavía funcionando.
 
 ### Cómo obtener una prueba repetible sin otro pulsador
 
-Propuesta para el perfil individual, pendiente de acordar con el usuario. Permitir que el propio GameSir lance una orden conocida en la WH. Así dos mediciones de una misma rueda usarían el mismo porcentaje incluso si el stick resulta difícil de mantener fijo. Se puede implementar sobre informes ya disponibles, sin inventar botones físicos ni convertir la API web de lectura en un mando remoto.
+Propuesta para el perfil individual, pendiente de acordar con el usuario. Permitir que el propio GameSir lance una orden conocida en la Pico 2 W. Así dos mediciones de una misma rueda usarían el mismo porcentaje incluso si el stick resulta difícil de mantener fijo. Se puede implementar sobre informes ya disponibles, sin inventar botones físicos ni convertir la API web de lectura en un mando remoto.
 
 | Estado propuesto | Condición de entrada y salida |
 | --- | --- |
@@ -232,7 +234,7 @@ Con +25 e inversión desactivada se obtiene `(16384, 0)`. Con −25, `(0, 16384)
 
 El [contrato actual LUXRC1](../luxos/protocols/drive.md) es la referencia de campos vigentes. La Pico envía una línea con el prefijo `LUXRC1 ` y JSON. El [lector de la Pi](../../luxos/pi5/modules/movement/read_drive.py) abre el puerto USB exclusivo, acepta `wheels` con cuatro enteros de −100 a 100 y añade `timestamp` al recibir. Selecciona la última línea válida disponible y sustituye `$XDG_RUNTIME_DIR/lux-drive/latest.json`. Conserva como máximo 1024 bytes pendientes de una línea incompleta.
 
-La [API de Astro](../../luxos/web/src/pages/api/drive.ts) descarta muestras con antigüedad de 750 ms o más. El [panel React](../../luxos/web/src/components/DrivePanel.tsx) espera 55 ms entre consultas con telemetría y 800 ms sin ella. Cancela a los 650 ms y pausa las consultas en segundo plano. Por diseño se pueden perder estados breves en la vista. `timestamp` mide recepción en Linux, `age` mide antigüedad del HID en la WH. La interfaz puede actualizarse mientras `age` crece.
+La [API de Astro](../../luxos/web/src/pages/api/drive.ts) descarta muestras con antigüedad de 750 ms o más. El [panel React](../../luxos/web/src/components/DrivePanel.tsx) espera 55 ms entre consultas con telemetría y 800 ms sin ella. Cancela a los 650 ms y pausa las consultas en segundo plano. Por diseño se pueden perder estados breves en la vista. `timestamp` mide recepción en Linux, `age` mide antigüedad del HID en la Pico 2 W. La interfaz puede actualizarse mientras `age` crece.
 
 **Límite del simulador actual.** Las cuatro animaciones individuales usan `wheels`, pero la posición y el ángulo salen de los dos primeros valores. El botón «Centrar coche» modifica la representación gráfica. Al independizar motores, etiquetar la trayectoria como estimada. Para visualizar consignas por lado se pueden promediar FL con RL y FR con RR. No usar el promedio de PWM calibrados para inferir deriva. Una rueda rápida puede necesitar menos PWM precisamente para ir recta.
 
@@ -253,9 +255,9 @@ Ejemplo hipotético de lo que tendría sentido ver en una recta estabilizada con
 {"requested":[50,50,50,50],"wheels":[50,50,50,50],"applied":[48,50,46,49],"profile":"drive","enabled":true,"rpm":null}
 ```
 
-La segunda rueda recibe más que la tercera. Eso solo indica qué compensación se aplicó. Para diagnosticar una rueda invertida, añadir en la vista técnica el identificador de motor, la inversión y el par A/B de cada salida. Distinguir «calculado», «enviado por la WH» y «medido». Si la Pi recibe firmware antiguo, indicar que `applied` no está disponible. Conservar `LUXRC1` si los cambios son aditivos, validar los campos opcionales en Python y TypeScript y comprobar el tamaño de trama partida. Si cambia el significado de `wheels`, versionar el protocolo y migrar los dos extremos juntos.
+La segunda rueda recibe más que la tercera. Eso solo indica qué compensación se aplicó. Para diagnosticar una rueda invertida, añadir en la vista técnica el identificador de motor, la inversión y el par A/B de cada salida. Distinguir «calculado», «enviado por la Pico 2 W» y «medido». Si la Pi recibe firmware antiguo, indicar que `applied` no está disponible. Conservar `LUXRC1` si los cambios son aditivos, validar los campos opcionales en Python y TypeScript y comprobar el tamaño de trama partida. Si cambia el significado de `wheels`, versionar el protocolo y migrar los dos extremos juntos.
 
-**Para medir tiempos**, instrumentar en la WH los instantes de recepción de evento, decisión de corte y escritura a cero. Recoger una ventana corta en RAM o en el lector existente antes de descartar líneas. Para el tiempo físico usar observación externa, por ejemplo vídeo del mando y rueda en la misma toma. No abrir una segunda sesión sobre el puerto ocupado ni deducir la latencia de frenado mirando cuándo se detiene el dibujo.
+**Para medir tiempos**, instrumentar en la Pico 2 W los instantes de recepción de evento, decisión de corte y escritura a cero. Recoger una ventana corta en RAM o en el lector existente antes de descartar líneas. Para el tiempo físico usar observación externa, por ejemplo vídeo del mando y rueda en la misma toma. No abrir una segunda sesión sobre el puerto ocupado ni deducir la latencia de frenado mirando cuándo se detiene el dibujo.
 
 <a id="pruebas"></a>
 ## 5. Puesta en marcha · avanzar con una evidencia por fase
@@ -290,7 +292,7 @@ El 12 de diciembre de 2026 pasaron los dos casos de [test_wheels.py](../../tests
 
 ### Fase 2 · WH identificada y tracción sin alimentación
 
-1. Confirmar físicamente qué placa está en el PC o la Pi y cruzar el identificador USB estable con la referencia local. Seguir [identificación y despliegue de la Pico](../installation/pico.md). **Solo WH con RP2040 para Lux.** Si aparece la RP2350 de banco, parar. Si hay dudas, preguntar antes de abrir REPL, parar servicios o escribir. Una ruta `ttyACM0` o un COM no bastan.
+1. Confirmar físicamente qué placa está en el PC o la Pi y cruzar el identificador USB estable con la referencia local. Seguir [identificación y despliegue de la Pico](../installation/pico.md). **Solo Pico 2 W con RP2350 para Lux.** Si aparece la RP2040 de banco, parar. Si hay dudas, preguntar antes de abrir REPL, parar servicios o escribir. Una ruta `ttyACM0` o un COM no bastan.
 2. Comprobar la revisión presente en Windows, la copia en la Pi si se usa para instalar y el manifiesto esperado. Registrar el propietario del puerto y el estado de `lux-drive`. No tocar voz, configuración Wi-Fi, servicios del banco ni otros proyectos.
 3. Con la potencia de tracción desconectada, guardar copia verificable de los archivos que se vayan a reemplazar. Mantener el despliegue por manifiesto y SHA-256. El instalador comprueba el chip después de abrir la consola, así que la identificación previa continúa siendo necesaria. Usar el procedimiento de la guía de instalación, con el perfil de simulación primero.
 4. Confirmar arranque y ausencia de órdenes de potencia. Probar GameSir, centrar, mover y pulsar B. Contrastar las muestras con la tabla de la sección 1. Comprobar en el modo de salida sin motores que los pines están a cero al iniciar, parar y reiniciar. Un multímetro puede mostrar un valor medio, pero no demuestra la ausencia de pulsos breves. Registrar el método y lo que queda sin medir.
@@ -302,12 +304,12 @@ cat "$XDG_RUNTIME_DIR/lux-drive/latest.json"
 journalctl --user -u lux-drive -n 25 --no-pager
 ```
 
-En el navegador del panel, consultar `/api/drive` del mismo origen. Revisar la actualidad de `timestamp` y la fase de enlace. El archivo puede faltar si el lector no tiene la WH. Un panel sin datos no concede permiso para asumir que las salidas están a cero.
+En el navegador del panel, consultar `/api/drive` del mismo origen. Revisar la actualidad de `timestamp` y la fase de enlace. El archivo puede faltar si el lector no tiene la Pico 2 W. Un panel sin datos no concede permiso para asumir que las salidas están a cero.
 
 ### Fase 3 · un canal físico, ruedas libres
 
 - Sujetar el chasis con las ruedas al aire y despejar ropa, dedos y cables. Confirmar cómo cortar la potencia. Elegir FL, izquierdo M1, como primer caso si está disponible. Conectar un solo TT con todo apagado. Comprobar de nuevo bornas y alimentación. Mantener el resto inhibido.
-- Con la WH ya en reposo verificado, aplicar potencia al driver. Debe permanecer parado al encender. Si hay movimiento inesperado, cortar antes de investigar. Evitar los botones de la placa para la primera prueba limitada.
+- Con la Pico 2 W ya en reposo verificado, aplicar potencia al driver. Debe permanecer parado al encender. Si hay movimiento inesperado, cortar antes de investigar. Evitar los botones de la placa para la primera prueba limitada.
 - **Propuesta inicial**, ajustable tras revisar la fuente. Un pulso de 200 ms con techo del 15 % y final local automático. No es un valor de arranque conocido. Si no gira, comprobar LED del canal, roce, conexiones, tensión y respuesta. Con el motor frío y libre, repetir de forma deliberada en pasos de 5 puntos con pausas. Si zumba sin girar, se calienta o cae la alimentación, interrumpir. Evitar mantenerlo calado o subir hasta el máximo por rutina.
 - Confirmar posición, polaridad y parada. En avance, la banda de rodadura en la parte superior se desplaza hacia el frente del robot. Mirar desde fuera produce sentidos visuales opuestos a izquierda y derecha. Si la rueda gira al revés, registrar `inverted` para esa pieza o cambiar su polaridad con la fuente desconectada. Usar una única corrección.
 - Desde el reposo, repetir hacia atrás y registrar. Verificar parada anticipada por cancelación y por pérdida de permiso. Pasar al canal siguiente solo después de comprobar que las demás ruedas permanecen inmóviles. Repetir FR, RL, RR y guardar el mapa real.
@@ -323,7 +325,7 @@ En el navegador del panel, consultar `/api/drive` del mismo origen. Revisar la a
 | Invertir progresivamente y después pedir cambio directo a baja potencia | Registrar última salida positiva, primer cero, primer pulso negativo y movimiento real. Si la rueda aún gira rápido al invertir, revisar la pausa y la rampa. |
 | Desactivar BLE en el mando manteniendo algo de avance, después reconectar sin soltar el stick | Medir la demora. Cuatro ceros al detectar pérdida, sin arranque al reconectar, centrar y mover de nuevo para reanudar. Repetir con pérdida durante giro. |
 | Mantener una posición estable y después soltar | Comparar edad HID y nueva orden. Comprobar que una orden vieja no queda retenida indefinidamente ante fallo. |
-| Cerrar panel o detener solo la lectura en una prueba coordinada | La parada por mando sigue siendo local. Verificar que el USB sin consumidor no bloquea la WH. Probar el reinicio de la controladora de forma controlada y verificar que no arranca sola. |
+| Cerrar panel o detener solo la lectura en una prueba coordinada | La parada por mando sigue siendo local. Verificar que el USB sin consumidor no bloquea la Pico 2 W. Probar el reinicio de la controladora de forma controlada y verificar que no arranca sola. |
 
 **Antes del suelo**, acordar el límite de velocidad de prueba y el tiempo o distancia de parada admisibles para el espacio disponible. Medir varias repeticiones y registrar el peor caso, además del típico. Si hay movimiento espontáneo, demora sin acotar, pérdida del corte o una rueda de sentido dudoso, continuar con ruedas elevadas y diagnosticar. El ensayo del coche virtual por sí solo no cumple este criterio.
 
@@ -419,7 +421,7 @@ Comparar la mediana y la peor pasada con y sin corrección. La desviación later
 
 | Observación | Comprobación que discrimina causas |
 | --- | --- |
-| El coche virtual responde y los cuatro TT permanecen quietos | Revisar perfil, permiso, `applied`, potencia en ambos drivers y masa común. Distinguir la WH real de una muestra antigua o del banco. |
+| El coche virtual responde y los cuatro TT permanecen quietos | Revisar perfil, permiso, `applied`, potencia en ambos drivers y masa común. Distinguir la Pico 2 W real de una muestra antigua o del banco. |
 | Se mueve otra rueda | Probar un único índice. Seguir desde GPIO hasta entrada, placa y borna. Buscar sobre todo el cruce FR/RL entre orden de arrays y orden por driver. |
 | Una rueda gira siempre al revés | Verificar A/B y polaridad de ese canal. Corregir una sola vez. Evitar cambiar signos globales o la mezcla por una pieza. |
 | Un motor tarda en arrancar | Comparar su mínimo de arranque con el de marcha, tensión durante el arranque y rozamiento. Si se mueve al elevarlo, revisar carga y alineación. |
@@ -508,7 +510,7 @@ RC50H usa StickMixer de drive.py. Bloqueo horizontal a 15° hasta salir de 19°,
 
 El usuario informó de una mejora clara al desviarse ligeramente del eje y de atascos al llevar el stick a las diagonales. Desconectó la Pico y dejó en pausa el ensayo. Se [compararon las consignas en Windows](../experiments/stick-sectors.md) sin tocar la WH. No asumir que RC50H sigue en RAM tras perder alimentación. La prioridad indicada es depurar el stick antes del trabajo de red.
 
-**Qué se consiguió.** Desde los botones TEST del Cytron se pasó al control por GameSir directo a la WH, con la KAVAN para los motores y el USB del PC para la WH. El impulso corto produjo sonido sin desplazamiento claramente observado. Con el ensayo de 1,5 s el usuario sí observó desplazamiento y distinguió el sentido invertido. Después se pasó a conducción sostenida. Queda por confirmar explícitamente cada sentido tras la corrección. La Pi 5 y el panel quedaron fuera de ese recorrido de control.
+**Qué se consiguió.** Desde los botones TEST del Cytron se pasó al control por GameSir directo a la Pico 2 W, con la KAVAN para los motores y el USB del PC para la WH. El impulso corto produjo sonido sin desplazamiento claramente observado. Con el ensayo de 1,5 s el usuario sí observó desplazamiento y distinguió el sentido invertido. Después se pasó a conducción sostenida. Queda por confirmar explícitamente cada sentido tras la corrección. La Pi 5 y el panel quedaron fuera de ese recorrido de control.
 
 **Cómo funcionaba el último ensayo.** [RC50H](../../deploy/pico/floor_control.py) requiere enlace, neutro sin botones y A mantenido para conducir. B desarma. Usa PWM a 16 kHz, intervalos nominales de 40 ms, rampa independiente y espera de 80 ms en inversión. El temporizador de 150 ms protege ante bloqueo del bucle. Esos plazos son del código. No se midió la distancia de frenado ni la latencia física ante desconexión. La salida de diagnóstico RC50H no es la trama LUXRC1 del panel.
 
@@ -523,3 +525,7 @@ WH alimentada por POCO F7 OTG, KAVAN desconectada. Instalación desde Windows po
 El primer intento con A y stick desplazado quedó bloqueado hasta centrar y soltar. En la repetición el GameSir produjo avance (+50/+50), derecha (+50/−50) y retroceso (−50/−50). Lectura PWM en orden GP10 a GP13 respectivamente [0,32772,32772,0], [32772,0,32772,0] y [32772,0,0,32772]. Tras soltar A se observaron cuatro ceros. Falta validar en suelo, incluida la parada por pérdida de enlace.
 
 El panel de la Pi recibió por Wi-Fi la confirmación de los límites 75, 76, 100 y de nuevo 50 %. El aviso apareció a partir de 76. El ajuste dura hasta reiniciar. El usuario decide tras probar si aumenta la histéresis.
+
+### 19 de diciembre · Pico 2 W en plataforma
+
+MicroPython 1.29.0, firmware persistente y un Cytron con GP10–13. El primer enlace agotó la espera. Después del emparejamiento se observaron 100 s de enlace continuo por USB y 80 consultas correctas por Wi-Fi. El panel de la Pi 5 recibió avance (GP11 y GP12), derecha (GP10 y GP12), retroceso (GP10 y GP13) y PWM cero al soltar A. Sin batería de tracción. Reinicio remoto con recuperación de Wi-Fi, informe HID centrado y límite del 50 %. Pendientes marcha física con esta placa y conexión USB directa a la Pi 5.

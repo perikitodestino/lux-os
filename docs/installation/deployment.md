@@ -3,7 +3,7 @@
 **Alcance.** Preparación desde Windows, activación por versión, controles de integridad, retorno y excepciones.
 **Estado.** Procedimiento de la distribución aprobada el 18 de diciembre de 2026.
 
-Lee la [distribución](../architecture/pi5-layout.md). Solo se despliega desde `D:\Lux`, previa autorización para la tarea. No edites la aplicación, dependencias, enlaces ni servicios instalados por SSH. Para una Pi nueva sigue [reinstalación](recovery.md). El firmware de la WH va por un procedimiento independiente.
+Lee la [distribución](../architecture/pi5-layout.md). Solo se despliega desde `D:\Lux`, previa autorización para la tarea. No edites la aplicación, dependencias, enlaces ni servicios instalados por SSH. Para una Pi nueva sigue [reinstalación](recovery.md). El firmware de la Pico 2 W va por un procedimiento independiente.
 
 ## Antes
 

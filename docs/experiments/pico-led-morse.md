@@ -3,6 +3,8 @@
 **Alcance.** Pruebas de salida en GP16 y GP20 con el indicador Freenove y un LED externo.
 
 **Estado.** Conmutación y Morse comprobados en banco.
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 
 ## Registro
 

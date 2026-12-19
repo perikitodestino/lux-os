@@ -3,6 +3,8 @@
 **Alcance.** PIR en banco con Pico WH y lectura USB desde la Pi 5.
 
 **Estado al 6 de diciembre de 2026.** Detección comprobada en banco. El PIR sigue siendo un experimento independiente de LuxOS. Queda por caracterizar qué provoca los disparos que no se asociaron a un gesto.
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
+
 
 ## Montaje y diagnóstico
 

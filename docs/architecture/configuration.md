@@ -9,7 +9,7 @@
 - `conversation/follow` guarda la espera por silencio en segundos (5, 10, 15, 20, 30, 45 o 60). Cero o ausencia selecciona una respuesta.
 - `conversation/wake` guarda off, test (solo contador local) u on. Valor inicial off. Solo se aplica con conversación clásica encendida.
 - `conversation/{enabled,mode,voice,notice,model}` conserva las elecciones de usuario. Activación on/off, modo classic/live, voz clásica del catálogo, avisos locales (auto o Kitten Pico) y modelo de texto opcional. Ausencia de preferencia inicial implica conversación apagada. Un valor inválido se investiga. El despliegue no escribe preferencias.
-- `sensors/claps.json` guarda la automatización y umbral del sensor. `movement/` queda para ajustes persistentes del lector. El límite de tracción gestionado por el firmware permanece en la WH.
+- `sensors/claps.json` guarda la automatización y umbral del sensor. `movement/` queda para ajustes persistentes del lector. El límite de tracción gestionado por el firmware permanece en la Pico 2 W.
 - `secrets/{openai.key,govee.json,pico-link.json}` solo para el usuario local. En Windows se conserva la ubicación privada de emparejamiento existente. Ningún secreto viaja en el paquete de software.
 - Perfil y memoria residen en [character](../../character/README.md). La identidad programada se versiona con el código. Los bloqueos y mensajes entre procesos son efímeros.
 

@@ -1,7 +1,9 @@
-# Banco de electrónica · Pico 2 W
+# Banco de electrónica · archivo de la Pico 2 W
 
-**Alcance.** Ensayos en RP2350 antes de integrar un componente.
+**Alcance.** La ruta pico2w conserva ensayos históricos. El lanzador actual exige WH con RP2040. Antes de usar la WH, aislar el driver y comprobar su arranque anterior.
 **Estado.** MicroPython estable 1.29.0 instalado el 12 de diciembre de 2026 desde la Pi 5.
+
+> **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
 
 Comprueba [placa y puerto](../../docs/installation/pico.md) en el host conectado. Ante cualquier duda para y pregunta. Prepara cada ensayo en RAM por defecto. Los ensayos originales de la WH están en [archivo](../../archive/experiments/) y requieren adaptación. No reutilices sus lanzadores ni sus operaciones sobre servicios del robot.
 

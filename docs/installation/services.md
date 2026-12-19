@@ -8,7 +8,7 @@
 | lux-os | Coordina módulos Python salvo conversación. Actualmente mantiene los sensores. |
 | lux-web | Aplicación Astro compilada, puerto 4321. |
 | lux-voice | Conversación condicionada por la preferencia del usuario. |
-| lux-drive | Lector WH por USB emparejado o Wi-Fi. Sin placa puede estar activo y mostrar enlace desconectado. |
+| lux-drive | Lector Pico 2 W por USB emparejado o Wi-Fi. Sin placa puede estar activo y mostrar enlace desconectado. |
 
 Desde la Pi usa el gestor del usuario de Lux, sin sudo.
 

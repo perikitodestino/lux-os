@@ -39,7 +39,7 @@ Para reproducirla, distingue transcripción del segundo turno, historial enviado
 | Asunto | Siguiente comprobación |
 | --- | --- |
 | Stick | Valorar en suelo los [cuatro sectores](../experiments/stick-sectors.md) instalados y la tolerancia de 7°. Medir parada ante pérdida del mando y verificar el rearme con tracción. |
-| Independencia del PC | Medir autonomía con el [POCO por OTG](../hardware/power.md) y comprobar el nuevo ajuste de potencia por USB cuando la WH esté en la Pi. |
+| Independencia del PC | Medir autonomía con el [POCO por OTG](../hardware/power.md) y comprobar el nuevo ajuste de potencia por USB cuando la Pico 2 W esté en la Pi. |
 | Tracción y mecánica | Seguir la [guía de tracción](../hardware/drivetrain.md). Medir latencia de parada y desvío. Registrar por separado el deslizamiento ocasional de la goma. Al recibir el segundo Cytron, pasar de dos canales a cuatro y verificar sentidos por rueda. Revisar montaje de escuadras y encoders al recibir el material. |
 | Pan/tilt y seguimiento | El servo averiado se descartó y el paso a paso queda en banco. Confirmar el material de la montura y los servos. Verificar centro, límites seguros y alimentación de cada eje sin la cámara cargada. Integrar giro manual y después seguimiento facial si se retoma. |
 | Sensores | El [PIR HC-SR501](../experiments/pir-hc-sr501.md) detectó gestos en banco. Queda por correlacionar disparos con una escena quieta y elegir qué sensores combinar en Lux. |
