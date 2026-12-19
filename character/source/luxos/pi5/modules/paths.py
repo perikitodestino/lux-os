@@ -13,5 +13,7 @@ VOICES = HOME / "models/piper"
 WHISPER = HOME / "runtime/whisper/bin/whisper-cli"
 WHISPER_MODEL = HOME / "models/whisper/ggml-base.bin"
 
+TTS_MODELS = HOME / "models/tts-v1"
+TTS_LIBS = HOME / "runtime/tts-v1"
 STT_MODELS = HOME / "models/whisper/stt-v1"
 STT_LIBS = HOME / "runtime/whisper/stt-v1"

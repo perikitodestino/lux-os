@@ -7,6 +7,8 @@ export const paths = {
   conversation: join(home, "config/conversation"),
   recognition: join(home, "models/whisper"),
   inference: join(home, "runtime/whisper/stt-v1"),
+  synthesis: join(home, "models/tts-v1"),
+  speechRuntime: join(home, "runtime/tts-v1"),
   voices: join(home, "models/piper"),
   vision: join(home, "runtime/vision"),
   detectors: join(home, "models/vision"),

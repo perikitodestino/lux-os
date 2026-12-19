@@ -22,3 +22,7 @@ El [README de la raíz](../../deploy/pi5/README.md) apunta a la guía de la vers
 Las unidades de usuario van enlazadas desde `~/.config/systemd/user`. Se permiten accesos de compatibilidad a comandos en `~/.local/bin`, sockets y estado efímero en XDG_RUNTIME_DIR, el journal y las instalaciones compartidas del sistema, Node y pnpm. La selección de un puerto de hardware se guarda en configuración. Las herramientas de despliegue no son una barrera de permisos frente a un usuario con acceso de escritura por SSH.
 
 Para añadir un destino, justifica su propietario y ciclo de vida, actualiza el mapa y las pruebas de rechazo, revisa restauración y documentación. [Procedimiento](../installation/deployment.md).
+
+## Síntesis local v1
+
+El servicio clásico supervisa un proceso de síntesis residente, relee la preferencia en reposo y recicla el proceso a las tres horas. Las librerías para ARM64 y Python 3.13 están aisladas en runtime/tts-v1 (libs, extra y llama). models/tts-v1 contiene catálogo, pesos y 16 WAV locales de Kitten Pico. El instalador comprueba tts.lock y tts.sha256 antes de publicar el catálogo. Para importar en otra Pi compatible, preparar en tmp/deployment/tts-v1 los tres árboles de paquetes y weights con los mismos archivos de una copia completa, y ejecutar desde el PC `python deploy/pi5/send.py tts-assets` antes de desplegar. No mezclar versiones ni descargar durante una conversación. La comparativa y la retirada futura se describen en la guía de conversación.

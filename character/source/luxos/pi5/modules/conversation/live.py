@@ -13,7 +13,7 @@ from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
 
 from modules.paths import PROFILE, SECRETS as CONFIG
-from modules.playback.audio import synthesize
+from modules.playback.audio import synthesize, notice_voice, notice_path
 from .input import run_input
 
 
@@ -233,23 +233,31 @@ def run(settings, config, stop):
     with TemporaryDirectory(prefix="lux-live-") as temp, ThreadPoolExecutor(max_workers=1) as pool:
         notices = [Path(temp) / "on.wav", Path(temp) / "off.wav"]
 
-        def prepare_notices():
+        def prepare_notices(key):
+            if key != "auto":
+                return [notice_path(key, phrase) for phrase in ("Activado", "Desactivado")]
             for phrase, target in zip(("Activado", "Desactivado"), notices):
                 synthesize(phrase, target, voice=playback.get("notice_voice", "es_ES-sharvard-medium"))
 
-        ready = pool.submit(prepare_notices)
+            return notices
+
+        key = notice_voice()
+        ready = pool.submit(prepare_notices, key)
 
         def listen(cancel):
-            nonlocal ready
-            if ready is None:
-                prepare_notices()
+            nonlocal ready, key
+            selected = notice_voice()
+            if ready is None or selected != key:
+                key = selected
+                ready = None
+                clips = prepare_notices(key)
             else:
                 try:
-                    ready.result()
+                    clips = ready.result()
                 except Exception:
                     ready = None
                     raise
-            asyncio.run(button_session(settings, notices, playback, cancel, stop, controller.listening))
+            asyncio.run(button_session(settings, clips, playback, cancel, stop, controller.listening))
 
         controller = LiveButton(lambda cancel: pool.submit(listen, cancel))
         run_input("live", controller, config.get("movement", {}).get("port"), stop)

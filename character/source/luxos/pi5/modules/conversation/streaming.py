@@ -187,7 +187,7 @@ class Speech:
                 start = time.monotonic()
                 self.render(text, self.path, voice=self.voice)
                 self.segments += 1
-                LOG.info("Piper frase %d %.3fs", self.segments, time.monotonic()-start)
+                LOG.info("TTS frase %d %.3fs", self.segments, time.monotonic()-start)
                 with wave.open(str(self.path)) as clip:
                     if clip.getnchannels() != 1 or clip.getsampwidth() != 2:
                         raise ValueError("Formato PCM inesperado")

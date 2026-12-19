@@ -1,15 +1,17 @@
-﻿"""Single Piper subprocess owned by classic conversation."""
+﻿"""Single TTS subprocess owned by classic conversation."""
 from contextlib import contextmanager
 import json
+import os
+import time
 import logging
 import subprocess
 import sys
 import threading
 
-from modules.paths import PIPER, VOICES
+from modules.paths import PIPER, VOICES, TTS_LIBS, TTS_MODELS, RELEASE
 
 
-LOG = logging.getLogger("lux.piper")
+LOG = logging.getLogger("lux.tts")
 
 
 def serve(name):
@@ -48,28 +50,41 @@ class Resident:
         until = time.monotonic() + timeout
         while not select.select([self.process.stdout], [], [], .1)[0]:
             if self.shutdown.is_set() or time.monotonic() >= until:
-                raise TimeoutError("Piper timeout")
+                raise TimeoutError("TTS timeout")
         if self.process.stdout.readline().strip() != message:
-            raise OSError("Piper worker failed")
+            raise OSError("TTS worker failed")
 
     def start(self, voice):
         self.stop()
+        cmd = [str(PIPER), "-u", "-m", "modules.conversation.resident", voice]
+        env = os.environ.copy()
+        if "/" in voice:
+            from modules.playback.audio import catalog
+            if voice not in catalog("voices"):
+                raise OSError("Unknown TTS voice")
+            cmd = ["python3", "-BSu", str(RELEASE / "pi5/modules/playback/worker.py"), str(TTS_MODELS), voice]
+            env.update(PYTHONPATH=os.pathsep.join(str(TTS_LIBS / part) for part in ("libs", "llama", "extra")),
+                       HF_HUB_OFFLINE="1", OMP_NUM_THREADS="3", OPENBLAS_NUM_THREADS="1")
         self.process = subprocess.Popen(
-            [str(PIPER), "-u", "-m", "modules.conversation.resident", voice],
+            cmd, env=env, stderr=subprocess.DEVNULL,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
-        self.expect("ready", 20)
+        self.expect("ready", 90)
+        self.started = time.monotonic()
         self.voice = voice
-        LOG.info("Piper residente listo (%s, pid %d)", voice, self.process.pid)
+        LOG.info("TTS residente listo (%s, pid %d)", voice, self.process.pid)
 
     def maintain(self):
         while not self.closed.is_set():
             with self.lock:
                 try:
-                    self.start(self.selection())
+                    key = self.selection()
+                    if (not self.process or self.process.poll() is not None or self.voice != key
+                            or time.monotonic() - self.started >= self.interval):
+                        self.start(key)
                 except OSError:
                     self.stop()
-                    LOG.warning("No se pudo precargar Piper")
-            if self.closed.wait(self.interval):
+                    LOG.warning("No se pudo precargar TTS")
+            if self.closed.wait(2 if self.process else 30):
                 return
 
     def render(self, phrase, output, *, voice):
@@ -79,10 +94,12 @@ class Resident:
                     self.start(voice)
                 self.process.stdin.write(json.dumps([phrase, str(output)]) + "\n")
                 self.process.stdin.flush()
-                self.expect("done", max(30, len(phrase) / 35))
+                self.expect("done", max(90, len(phrase) * 2) if "/" in voice else max(30, len(phrase) / 35))
                 return
             except OSError:
                 self.stop()
+                if "/" in voice:
+                    raise
                 LOG.warning("Piper residente falló, usando síntesis individual")
         if self.shutdown.is_set():
             raise InterruptedError()

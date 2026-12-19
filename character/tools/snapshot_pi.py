@@ -64,6 +64,7 @@ def stream_snapshot(state_only):
         sources += (
             "Lux/runtime/python/voice", "Lux/runtime/whisper", "Lux/runtime/piper",
             "Lux/models/whisper", "Lux/models/piper",
+            *(["Lux/models/tts-v1", "Lux/runtime/tts-v1"] if (home / "Lux/models/tts-v1").is_dir() else []),
             *(["Lux/models/wake-v1"] if (home / "Lux/models/wake-v1").is_dir() else []),
         )
 
@@ -188,6 +189,12 @@ def verify_snapshot(path, working_directory):
                     if name.startswith(("models/wake-v1/", "models/piper/", "models/whisper/")):
                         if manifest["weights"].get("Lux/" + name) != digest:
                             raise RuntimeError("Invalid wake, voice or base model")
+                if any(name.startswith("Lux/models/tts-v1/") for name in names):
+                    mandatory.update({"Lux/models/tts-v1/catalog.json", "Lux/runtime/tts-v1/libs/torch/__init__.py"})
+                    for line in (hashes / "tts.sha256").read_text().splitlines():
+                        digest, name = line.split()
+                        if manifest["weights"].get("Lux/models/tts-v1/" + name) != digest:
+                            raise RuntimeError("Missing or invalid TTS weight")
                 for line in (hashes / "stt.sha256").read_text().splitlines():
                     digest, name = line.split()
                     target = "Lux/models/whisper/stt-v1/" + name.removeprefix("models/")

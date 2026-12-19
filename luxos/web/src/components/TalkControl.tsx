@@ -49,10 +49,7 @@ const engines = {
     ["fast", "Faster Whisper", "Base INT8 · en memoria"],
     ["surus", "Surus Zipformer", "Transcribe mientras hablas"],
   ],
-  voice: [
-    ["es_ES-sharvard-medium", "Sharvard", "Piper · calidad media"],
-    ["es_ES-carlfm-x_low", "CarlFM", "Piper · muy ligera"],
-  ],
+  voice: [], notice: [],
 };
 
 function SpeechChoice({kind}: {kind: keyof typeof engines}) {
@@ -60,20 +57,26 @@ function SpeechChoice({kind}: {kind: keyof typeof engines}) {
   const [available, setAvailable] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const title = kind === "stt" ? "Reconocimiento de voz" : "Voz de Lux";
+  const title = kind === "stt" ? "Reconocimiento de voz" : kind === "notice" ? "Avisos locales" : "Voz de Lux";
   const Icon = kind === "stt" ? Mic : AudioLines;
-  const options = engines[kind];
+  const [options,setOptions] = useState<string[][]>(engines[kind]);
   async function load(next?: string) {
     setSaving(true);
     try {
-      const response = await fetch("/api/settings/" + kind, next ? {
+      const response = await fetch("/api/settings/" + (kind === "notice" ? "voice" : kind), next ? {
         method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({[kind]:next})
       } : {cache:"no-store"});
       if (!response.ok) throw Error();
       const data = await response.json();
+      if (kind !== "stt") {
+        const choices: Record<string,[string,string]> = kind === "voice" ? data.voices : data.notices;
+        setOptions(Object.entries(choices).map(([key,[engine,name]]) => [key, engine+" · "+name,
+          kind === "notice" ? "Invocación, despedida y GPT-Live" :
+          ["Pocket TTS","NeuTTS Nano"].includes(engine) ? "Síntesis lenta en la Pi 5" : "Síntesis local en español"]));
+      }
       setAvailable(data.models ?? options.map(([key]) => key));
       setValue(data[kind]);
-      setMessage(next ? kind === "voice" ? "Guardado para la próxima síntesis" : "Guardado para el próximo turno" : "");
+      setMessage(next ? kind !== "stt" ? "Guardado para la próxima síntesis" : "Guardado para el próximo turno" : "");
     } catch { setMessage(next ? "No se pudo guardar" : "No se pudo consultar"); }
     finally { setSaving(false); }
   }
@@ -98,7 +101,7 @@ function SpeechChoice({kind}: {kind: keyof typeof engines}) {
 }
 
 function ClassicVoice() {
-  return <div className="speech-fields"><SpeechChoice kind="stt"/><SpeechChoice kind="voice"/></div>;
+  return <div className="speech-fields"><SpeechChoice kind="stt"/><SpeechChoice kind="voice"/><SpeechChoice kind="notice"/></div>;
 }
 
 export default function TalkControl({ initial }: { initial: HardwareStatus }) {
@@ -357,7 +360,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
         )
       )}
       </div>
-      {status?.mode === "classic" && <ClassicVoice />}
+      {status?.mode === "classic" ? <ClassicVoice /> : live && <SpeechChoice kind="notice"/>}
       {(error || status?.error) && <p className="settings-error" role="alert">{error || status?.error}</p>}
     </section>
   );

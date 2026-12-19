@@ -76,7 +76,10 @@ def preferences():
     require(wake in {"off", "on", "test"}, "Unknown wake setting")
     voice = read("voice", "es_ES-sharvard-medium")
     require(enabled in {"on", "off"} and mode in {"classic", "live"}, "Invalid voice settings")
-    require(voice in {"es_ES-sharvard-medium", "es_ES-carlfm-x_low"}, "Unknown voice")
+    path = safe(ROOT, "models/tts-v1/catalog.json")
+    catalog = json.loads(path.read_text()) if path.exists() else {}
+    require(voice in {"es_ES-sharvard-medium", "es_ES-carlfm-x_low", *catalog.get("voices", {})}, "Unknown voice")
+    require(read("notice", "auto") in {"auto", *catalog.get("notices", {})}, "Unknown notice")
     return {"stt": stt, "enabled": enabled == "on", "mode": mode, "voice": voice, "wake": wake, "follow": follow, "pauseMs": pause}
 
 
@@ -195,7 +198,7 @@ def health(expected, prefs):
                 if (release(current()) / "pi5/modules/listening/recognition.py").is_file():
                     stt = get("/api/settings/stt")
                     require(stt["stt"] == prefs["stt"] and len(stt["models"]) == 5, "STT mismatch")
-                require(get("/api/settings/voice")["voice"] == prefs["voice"], "Piper preference mismatch")
+                require(get("/api/settings/voice")["voice"] == prefs["voice"], "TTS preference mismatch")
                 require("link" in get("/api/drive"), "Invalid drive API")
                 require("playing" in get("/api/player"), "Invalid player API")
                 if expected["lux-voice"][0]:

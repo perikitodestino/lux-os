@@ -48,9 +48,9 @@ El acceso **Hablar con Lux** del resumen o la entrada **Conversación** del men�
 Para un turno clásico más largo, pulsa **Mantén pulsado para hablar** y desliza hacia arriba antes de soltar, o selecciona **Grabar sin mantener**. Cuando acabes, usa **Enviar grabación** para pedir la respuesta o **Cancelar** para descartar el audio.
 
 - **Pulsación mantenida.** Pulsa y espera a ver Grabando, habla y suelta para recibir la respuesta. En este modo Lux puede guardar recuerdos, abrir una nueva conversación o activar el modo pez.
-- **GPT-Live 1.1.** Pulsa y suelta. Después de «Activado» puedes hablar varios turnos. Una segunda pulsación corta el micrófono y el audio de salida. Piper dice «Desactivado» al cerrar. GPT-Live mantiene el hilo durante esa sesión y usa el perfil local cuando existe. El historial SQLite pertenece al modo de pulsación mantenida.
+- **GPT-Live 1.1.** Pulsa y suelta. Después de «Activado» puedes hablar varios turnos. Una segunda pulsación corta el micrófono y el audio de salida. El aviso local dice «Desactivado» al cerrar. GPT-Live mantiene el hilo durante esa sesión y usa el perfil local cuando existe. El historial SQLite pertenece al modo de pulsación mantenida.
 
-En `[playback]` de `~/Lux/config/config.toml`, `live_volume` ajusta solo la voz de GPT-Live. Los avisos de Piper usan `volume`. Si falta `live_volume`, ambas pistas usan `volume`.
+En `[playback]` de `~/Lux/config/config.toml`, `live_volume` ajusta solo la voz de GPT-Live. Los avisos locales usan `volume`. Si falta `live_volume`, ambas pistas usan `volume`.
 
 
 ## Evidencia del panel
@@ -79,4 +79,10 @@ En la Pi 5 se probó con intervalo de un segundo, salida WAV silenciosa, ambas v
 
 ## Reconocimiento de voz · 19 de diciembre de 2026
 
-En Conversación, modo clásico, el selector guarda en la Pi el modelo para la próxima captura. Whisper Base es el original. Base Q8 y HiTZ Q8 español usan whisper.cpp y el procesamiento progresivo. Faster Whisper Base INT8 adelanta bloques largos y termina el tramo pendiente al cerrar. Surus Zipformer procesa PCM durante el habla. Solo el motor residente elegido permanece cargado entre turnos. Cambiarlo libera el anterior al quedar libre. Vosk y Silero siguen gestionando la invocación y los silencios. La voz de Piper es independiente. Las pruebas sintéticas no establecen precisión con la voz del propietario. Véase [recuperación](../installation/recovery.md).
+En Conversación, modo clásico, el selector guarda en la Pi el modelo para la próxima captura. Whisper Base es el original. Base Q8 y HiTZ Q8 español usan whisper.cpp y el procesamiento progresivo. Faster Whisper Base INT8 adelanta bloques largos y termina el tramo pendiente al cerrar. Surus Zipformer procesa PCM durante el habla. Solo el motor residente elegido permanece cargado entre turnos. Cambiarlo libera el anterior al quedar libre. Vosk y Silero siguen gestionando la invocación y los silencios. La síntesis de voz es independiente. Las pruebas sintéticas no establecen precisión con la voz del propietario. Véase [recuperación](../installation/recovery.md).
+
+## Comparativa personal de voz · 19 de diciembre
+
+Los selectores de STT y TTS son temporales para comparar cómo entiende Lux a José Antonio y qué voz le convence escuchándola en su entorno. No se pretende mantener todos los motores. Cuando el usuario elija, retirar opciones, adaptadores, pesos y dependencias sobrantes, revisando primero preferencias, bibliotecas compartidas, copias, pruebas y documentación. Una medición sintética no decide la selección.
+
+En Conversación → Voz de Lux elige Piper, Phonon, Kitten Mini, Kokoro, Pocket TTS o NeuTTS Nano. La respuesta en curso mantiene su voz. Pocket y NeuTTS pueden tardar más que la duración del audio. «Avisos locales» permite elegir Kitten Pico para Dime, Hasta luego, Activado y Desactivado. Automático conserva Piper para avisos, con la voz clásica de Piper cuando corresponde. La voz remota de Live sigue independiente.

@@ -127,7 +127,7 @@ class Wake(Thread):
                                     continue
                                 self.phase = "prompt"
                             with TemporaryDirectory(prefix="wake-") as scratch:
-                                speak("Dime", Path(scratch), **self.control.notice)
+                                speak("Dime", Path(scratch), notice=True, **self.control.notice)
                             self.stop.wait(.12)
                             result = self.listen(engine, mode, True, seconds)
                         while self.resume(result, mode, seconds):

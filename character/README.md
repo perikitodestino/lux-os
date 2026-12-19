@@ -62,3 +62,5 @@ Versiona juntas ambas copias. Para desplegar usa la [guía de servicios](../docs
 Las copias nuevas registran presencia del perfil y huellas de los pesos. Para verificar una completa conserva los inventarios de la revisión correspondiente. Se comprueban también tablas de conversación y ficheros imprescindibles. La capacidad de restauración física se confirma aparte. Los respaldos anteriores carecen de parte de estos metadatos.
 
 En el primer uso la base añade de forma compatible las tablas de entrega de respuestas y procedencia de recuerdos. Los turnos anteriores se conservan. La entrega fallida no se incluye como respuesta escuchada. Volver a una versión anterior no requiere eliminar tablas ni restaurar una base antigua. La recuperación de audio fallido vive solo en RAM, con caducidad de cinco minutos. No forma parte de las copias.
+
+La copia completa incluye models/tts-v1 y runtime/tts-v1 cuando están instalados. Para migrar de soporte conservar esa copia además del estado del personaje. Los motores de comparación podrán retirarse tras la elección del usuario. No borrar el perfil ni el historial al limpiar modelos.

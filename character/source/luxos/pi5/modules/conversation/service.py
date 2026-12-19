@@ -119,7 +119,7 @@ class TurnWorker:
 
             continuing = getattr(capture, "continuous", False) is True
             if continuing and farewell(phrase):
-                speak("Hasta luego.", capture.path.parent, **self.audio_settings)
+                speak("Hasta luego.", capture.path.parent, notice=True, **self.audio_settings)
                 return False
             if self.dialogue is None:
                 self.dialogue = Dialogue()
