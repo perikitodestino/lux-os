@@ -13,7 +13,15 @@ def engine(folder, key):
     if kind == "phonon":
         import ptts
         model = ptts.TTS(model=str(root), lang="es", quant="q8")
-        return model.sample_rate, model.synth
+        import numpy as np
+
+        def render(text):
+            samples = model.synth(text)
+            peak = float(np.max(np.abs(samples))) if len(samples) else 0
+            gain = min(10 ** (3 / 20), .98 / peak) if peak else 1
+            return samples * gain
+
+        return model.sample_rate, render
     if kind == "kokoro":
         from kokoro_onnx import Kokoro
         model = Kokoro(str(root / "kokoro-v1.0.int8.onnx"), str(root / "voices-v1.0.bin"))
