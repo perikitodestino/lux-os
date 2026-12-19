@@ -54,7 +54,7 @@ def wake_mode(directory):
     return mode if mode in {"on", "test"} else "off"
 
 
-PAUSES = (1000, 1500, 1750, 2000)
+PAUSES = (1000, 1500, 1750, 2000, 3000, 4000, 5000)
 
 
 def pause_ms(directory):

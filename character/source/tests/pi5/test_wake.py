@@ -54,7 +54,8 @@ class WakeTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.assertEqual(pause_ms(directory), 1000)
-            for ms, frames in [(1000, 32), (1500, 47), (1750, 55), (2000, 63)]:
+            for ms, frames in [(1000, 32), (1500, 47), (1750, 55), (2000, 63),
+                               (3000, 94), (4000, 125), (5000, 157)]:
                 write_setting(directory / "pause_ms", str(ms))
                 segment = Segment(None, True, pause=lambda: pause_ms(directory))
                 segment.feed(b"", 1)

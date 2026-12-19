@@ -130,7 +130,7 @@ export default function ConversationControl() {
             <span id="speech-pause-label">Pausa al hablar</span>
             <select aria-labelledby="speech-pause-label" className="btn" value={status.pauseMs}
               onChange={event => void update({ pauseMs: Number(event.target.value) })}>
-              {[1000, 1500, 1750, 2000].map(ms =>
+              {[1000, 1500, 1750, 2000, 3000, 4000, 5000].map(ms =>
                 <option key={ms} value={ms}>{(ms / 1000).toLocaleString("es-ES")} s</option>)}
             </select>
           </div>

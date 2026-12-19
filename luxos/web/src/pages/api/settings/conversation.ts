@@ -26,7 +26,7 @@ export const PATCH: APIRoute = async ({ request, url }) => {
   }
   const change = await request.json().catch(() => null);
   if (!change || Object.keys(change).length !== 1) return failure("Envía un único ajuste.", 400);
-  const pause = [1000, 1500, 1750, 2000].includes(change.pauseMs);
+  const pause = [1000, 1500, 1750, 2000, 3000, 4000, 5000].includes(change.pauseMs);
   const follow = [0, 5, 10, 15, 20, 30, 45, 60].includes(change.follow);
   const wake = ["on", "off", "test"].includes(change.wake);
   const enabled = typeof change?.enabled === "boolean" && change.mode === undefined;
