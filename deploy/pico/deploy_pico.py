@@ -9,6 +9,7 @@ from pathlib import Path
 import time
 
 import serial
+from link import CONFIG
 from serial.tools import list_ports
 
 ROOT = Path(__file__).resolve().parents[2] / "luxos" / "pico"
@@ -37,9 +38,7 @@ def main():
     sources = {"main.py": args.restore.read_bytes()} if args.restore else {
         name: (ROOT / name).read_bytes() for name in MODULES
     }
-    home = Path.home()
-    config = home / (".config/lux-os/pico-link.json" if sys.platform == "win32" else "Lux/config/secrets/pico-link.json")
-    uid = json.loads(config.read_text())["uid"]
+    uid = json.loads(CONFIG.read_text())["uid"]
     if not uid or not any(p.device == args.port and (p.serial_number or "").lower() == uid
                           for p in list_ports.comports()):
         raise RuntimeError("Puerto distinto de la Pico 2 W emparejada")
