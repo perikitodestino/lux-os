@@ -17,9 +17,13 @@ def engine(folder, key):
 
         def render(text):
             samples = model.synth(text)
-            peak = float(np.max(np.abs(samples))) if len(samples) else 0
-            gain = min(10 ** (3 / 20), .98 / peak) if peak else 1
-            return samples * gain
+            boosted = np.asarray(samples) * 10 ** (9 / 20)
+            # Compress only the peaks above the knee to preserve quiet speech.
+            knee, ceiling = .72, .98
+            magnitude = np.abs(boosted)
+            excess = np.maximum(magnitude - knee, 0)
+            compressed = knee + (ceiling - knee) * np.tanh(excess / (ceiling - knee))
+            return np.copysign(np.where(magnitude > knee, compressed, magnitude), boosted)
 
         return model.sample_rate, render
     if kind == "kokoro":
