@@ -23,7 +23,7 @@ mkdir -p "$dest"/{pi5,web,services,tools/{pico,audio,maintenance}}
 )
 (cd luxos/pi5 && find main.py modules -type f \( -name '*.py' -o -name '*.txt' \) -print0 | tar --null -T - -cf -) | tar -xf - -C "$dest/pi5"
 cp deploy/pi5/lux-*.service deploy/web/lux-web.service "$dest/services/"
-cp deploy/pi5/{README.md,layout.py,layout.toml,deploy.py,backup.py,verify.py,audit.py,model-hashes.txt,*-requirements.txt} "$dest/tools/maintenance/"
+cp deploy/pi5/{README.md,layout.py,layout.toml,deploy.py,backup.py,verify.py,audit.py,model-hashes.txt,stt.sha256,stt.lock,*-requirements.txt} "$dest/tools/maintenance/"
 cp deploy/pico/link.py "$dest/tools/pico/"
 install -m 700 experiments/desktop/voice/lux-dice "$dest/tools/audio/"
 test -s "$dest/web/dist/server/entry.mjs"

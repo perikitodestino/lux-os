@@ -55,15 +55,26 @@ class Engines:
                      STT_LIBS, STT_MODELS / name, str(self.threads)],
                     stdin=child, stdout=child,
                     env=dict(os.environ, HF_HUB_OFFLINE="1", OPENBLAS_NUM_THREADS="1"))
+            try:
+                self.channel.settimeout(30)
+                if self.channel.recv(6, socket.MSG_WAITALL) != b"ready\n":
+                    raise RuntimeError("El reconocedor no pudo cargar el modelo")
+                self.channel.settimeout(120)
+            except Exception:
+                self.close()
+                raise
         self.name = name
         LOG.info("STT seleccionado %s", name)
 
     def watch(self):
-        while not self.closed.wait(1):
+        delay = 1
+        while not self.closed.wait(delay):
             if self.lock.acquire(False):
                 try:
                     self.switch(selected())
+                    delay = 1
                 except Exception:
+                    delay = min(delay * 2, 60)
                     LOG.exception("Error preparando STT")
                 finally:
                     self.lock.release()
@@ -99,7 +110,10 @@ class ResidentCapture(Capture):
                 while True:
                     final = self.finished.is_set()
                     if self.cancelled.is_set():
-                        self.engines.close()
+                        channel.sendall(bytes([255])*4)
+                        with channel.makefile("rb") as response:
+                            if json.loads(response.readline()) is not None:
+                                raise RuntimeError("STT reset failed")
                         return
                     if self.samples.exists():
                         with self.samples.open("rb") as source:
@@ -109,6 +123,8 @@ class ResidentCapture(Capture):
                                 if not data:
                                     break
                                 channel.sendall(struct.pack("<I", len(data)) + data)
+                                if channel.recv(1) != b"+":
+                                    raise RuntimeError("Sin progreso de STT")
                                 offset += len(data)
                     if final:
                         break
@@ -132,6 +148,7 @@ class ResidentCapture(Capture):
 
     def cleanup(self):
         self.cancelled.set()
+        self.finished.set()
         super().cleanup()
 
     def transcript(self):

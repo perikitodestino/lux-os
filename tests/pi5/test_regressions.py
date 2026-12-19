@@ -1,5 +1,5 @@
 from concurrent.futures import Future
-from contextlib import closing
+from contextlib import closing, nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -18,6 +18,7 @@ class Tests(unittest.TestCase):
         clip = Mock(path=Path("micro.wav"))
         worker = TurnWorker({"voice": "test-voice", "volume": 0.6, "live_volume": 0.75}, 4, Event())
         worker.dialogue = Mock()
+        worker.dialogue.delivery.return_value = nullcontext()
         worker.dialogue.reply.return_value = "Respuesta de control."
 
         with (
@@ -121,6 +122,10 @@ class Tests(unittest.TestCase):
             restarted.reply("¿Sabes el soporte?")
             self.assertNotIn("soporte: metálico", seen[-1][0])
             self.assertNotIn("es metálico", str(seen[-1]))
+
+            for instance in (lux, restarted):
+                instance.real.db.close()
+                instance.demo.db.close()
 
     def test_profile_is_available_only_in_normal_mode(self):
         with TemporaryDirectory() as target:

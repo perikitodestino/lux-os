@@ -9,7 +9,7 @@ const headers = { "Cache-Control": "no-store" };
 const clientPattern = /^[0-9a-f]{32}$/;
 const actions = new Set(["start", "finish", "cancel", "keep"]);
 
-function requestVoice(action: VoiceAction, client: string): Promise<VoiceStatus> {
+function requestVoice(action: VoiceAction, client: string, mode?: string, generation?: string): Promise<VoiceStatus> {
   const runtime = process.env.XDG_RUNTIME_DIR ?? `/run/user/${process.getuid?.()}`;
   return new Promise((resolve, reject) => {
     const socket = createConnection(join(runtime, "lux-voice", "control.sock"));
@@ -18,7 +18,7 @@ function requestVoice(action: VoiceAction, client: string): Promise<VoiceStatus>
     socket.setTimeout(4000, () => socket.destroy(new Error("Voice command timed out")));
     socket.once("error", reject);
     socket.once("end", () => reject(new Error("Voice service closed the connection")));
-    socket.once("connect", () => socket.write(JSON.stringify([action, client]) + "\n"));
+    socket.once("connect", () => socket.write(JSON.stringify([action, client, mode, generation]) + "\n"));
     socket.on("data", (chunk: string) => {
       response += chunk;
       if (!response.endsWith("\n")) return;
@@ -54,11 +54,11 @@ export const POST: APIRoute = async ({ request, url }) => {
     return new Response(null, { status: 415, headers });
   }
   const body = await request.json().catch(() => null);
-  if (typeof body?.client !== "string" || !clientPattern.test(body.client) || !actions.has(body?.action)) {
+  if (typeof body?.client !== "string" || !clientPattern.test(body.client) || !actions.has(body?.action) || !["classic","live"].includes(body.mode) || !clientPattern.test(body.generation ?? "")) {
     return new Response(null, { status: 400, headers });
   }
   try {
-    return Response.json(await requestVoice(body.action, body.client), { headers });
+    return Response.json(await requestVoice(body.action, body.client, body.mode, body.generation), { headers });
   } catch {
     return Response.json({ error: "El servicio de voz no está disponible." }, { status: 503, headers });
   }

@@ -36,10 +36,15 @@ WEB_SOURCES = (
 )
 
 
+def digest_file(path):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
 def stream_snapshot(state_only):
     home = Path.home()
     required = (
-        DATABASE, f"{CONFIG_DIR}/profile.txt", f"{VOICE_CODE}/identity.txt",
+        DATABASE, f"{VOICE_CODE}/identity.txt",
         f"{VOICE_CODE}/live_identity.txt", f"{VOICE_CODE}/dialogue.py",
     )
     for name in required:
@@ -88,6 +93,10 @@ def stream_snapshot(state_only):
         included = [path for path in sources if (home / path).exists()]
         manifest = {
             "format": 2,
+            "profile_present": (home / CONFIG_DIR / "profile.txt").is_file(),
+            "weights": {str(f.relative_to(home)): digest_file(f)
+                        for folder in included if folder.startswith("Lux/models/")
+                        for f in (home / folder).rglob("*") if f.is_file()},
             "release": release.name,
             "scope": "state" if state_only else "full",
             "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -122,6 +131,8 @@ def verify_snapshot(path, working_directory):
         code = LEGACY_VOICE if legacy else VOICE_CODE
         database_name = LEGACY_DB if legacy else DATABASE
         profile = ".config/lux-conversacion/profile.txt" if legacy else f"{CONFIG_DIR}/profile.txt"
+        weights = dict(manifest.get("weights", {}))
+        populated = set()
         checked = set()
         names = set()
         live_sources = {}
@@ -129,6 +140,12 @@ def verify_snapshot(path, working_directory):
             if member.name in names:
                 raise RuntimeError(f"Duplicate snapshot entry: {member.name}")
             names.add(member.name)
+            if member.isfile() and member.size:
+                populated.add(member.name)
+            if member.name in weights:
+                with archive.extractfile(member) as f:
+                    if hashlib.file_digest(f, "sha256").hexdigest() != weights.pop(member.name):
+                        raise RuntimeError("Model checksum failed")
             if member.name.startswith(code + "/") and member.isfile():
                 with archive.extractfile(member) as content:
                     live_sources[Path(member.name).name] = hashlib.file_digest(content, "sha256").hexdigest()
@@ -141,6 +158,9 @@ def verify_snapshot(path, working_directory):
                 while chunk := source.read(1024 * 1024):
                     target.write(chunk)
             with closing(sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True)) as connection:
+                tables = {r[0] for r in connection.execute("select name from sqlite_master where type='table'")}
+                if not legacy and not {"threads", "turns", "memory", "memory_actions", "search_turns"} <= tables:
+                    raise RuntimeError("Invalid conversation schema")
                 if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                     raise RuntimeError(f"Local integrity check failed for {database.name}")
             checked.add(member.name)
@@ -149,12 +169,32 @@ def verify_snapshot(path, working_directory):
 
     mandatory = {database_name, profile, f"{code}/identity.txt", f"{code}/live_identity.txt", f"{code}/dialogue.py"}
     if not legacy:
+        if manifest.get("profile_present") is False:
+            mandatory.remove(profile)
+        elif profile in names:
+            populated.add(profile)  # An intentionally empty profile is valid.
         mandatory.update({f"{ACTIVE}/manifest.json", f"{ACTIVE}/pi5/modules/paths.py",
                           "Lux/config/config.toml", f"{ACTIVE}/services/lux-voice.service"})
         if manifest["scope"] == "full":
             mandatory.update({"Lux/models/whisper/ggml-base.bin", "Lux/runtime/whisper/bin/whisper-cli",
                               "Lux/runtime/piper/venv/pyvenv.cfg", "Lux/runtime/python/voice/pyvenv.cfg"})
-    if not mandatory.issubset(names) or checked != set(manifest["sqlite"]) or database_name not in checked:
+            if "weights" in manifest:
+                mandatory.update({"Lux/models/wake-v1/silero.onnx", "Lux/models/wake-v1/libvosk.so"})
+                for voice in ("es_ES-sharvard-medium", "es_ES-carlfm-x_low"):
+                    mandatory.update("Lux/models/piper/" + voice + ext for ext in (".onnx", ".onnx.json"))
+                hashes = ROOT.parent / "deploy/pi5"
+                for line in (hashes / "model-hashes.txt").read_text().splitlines():
+                    digest, name = line.split()
+                    if name.startswith(("models/wake-v1/", "models/piper/", "models/whisper/")):
+                        if manifest["weights"].get("Lux/" + name) != digest:
+                            raise RuntimeError("Invalid wake, voice or base model")
+                for line in (hashes / "stt.sha256").read_text().splitlines():
+                    digest, name = line.split()
+                    target = "Lux/models/whisper/stt-v1/" + name.removeprefix("models/")
+                    if manifest["weights"].get(target) != digest:
+                        raise RuntimeError("Missing or invalid STT weight")
+        mandatory.update({f"{code}/service.py", f"{code}/hardware.txt", f"{ACTIVE}/pi5/main.py"})
+    if weights or not mandatory.issubset(names if legacy else populated) or checked != set(manifest["sqlite"]) or database_name not in checked:
         raise RuntimeError("Snapshot missing required files or verified database")
     manifest["verified_local_sqlite"] = sorted(checked)
     manifest["file_entries"] = len(names)

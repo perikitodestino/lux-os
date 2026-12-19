@@ -113,6 +113,45 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.dialogue.real.recent()[0]["answer"], answer)
         capture.temp.cleanup.assert_called_once()
 
+    def test_reconcile(self):
+        with self.speech() as s:
+            s.feed("De acuerdo. ")
+            s.finish("De acuerdo, está bien. Aquí tienes el resto.")
+        self.assertEqual(self.pieces, ["De acuerdo.", "está bien. Aquí tienes el resto."])
+
+    def test_failure_after_generation(self):
+        worker = TurnWorker({}, 4, threading.Event())
+        worker.audio_settings.update(render=Mock(side_effect=RuntimeError("test")), sink=self.sink)
+        worker.dialogue = self.dialogue
+        worker.stream = worker.sentences = True
+        capture = Mock(path=self.root / "sample.wav", continuous=True, invoked=False)
+        with (patch("modules.conversation.service.has_voice", return_value=True),
+              patch("modules.conversation.service.transcribe", side_effect=["pregunta", "reintenta"]),
+              patch("urllib.request.urlopen", return_value=response(complete("Respuesta."))) as send):
+            with self.assertRaises(RuntimeError):
+                worker(capture, 0)
+            self.assertFalse(self.dialogue.real.recent())
+            worker.audio_settings["render"] = self.render
+            self.assertTrue(worker(capture, 0))
+            self.assertEqual(send.call_count, 1)
+            self.assertEqual(self.pieces, ["Respuesta."])
+
+    def test_partial_rearms(self):
+        worker = TurnWorker({}, 4, threading.Event())
+        worker.audio_settings.update(render=self.render, sink=self.sink)
+        worker.dialogue = self.dialogue
+        worker.stream = worker.sentences = True
+        capture = Mock(path=self.root / "sample.wav", continuous=True, invoked=False)
+        with (patch("modules.conversation.service.has_voice", return_value=True),
+              patch("modules.conversation.service.transcribe", return_value="pregunta"),
+              patch("urllib.request.urlopen", return_value=response(delta("Primera frase. Y luego"),
+                 {"type":"response.incomplete","response":{"status":"incomplete",
+                       "incomplete_details":{"reason":"max_output_tokens"}}})) as send):
+            self.assertTrue(worker(capture, 0))
+            self.assertEqual(send.call_count, 1)
+            self.assertIn("reintenta", self.pieces[-1])
+            self.assertFalse(self.dialogue.real.recent())
+
     def test_cuts(self):
         self.assertEqual(split("El Dr. Ruiz vio 3.14. Luego"), ("El Dr. Ruiz vio 3.14.", "Luego"))
         voice = b"\x00\x10" * (RATE*6)

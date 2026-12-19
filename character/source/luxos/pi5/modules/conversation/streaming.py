@@ -27,9 +27,61 @@ def events(source):
             data.clear()
 
 
+def interruptible(source, stop, seconds=120):
+    """Bound even a peer that trickles bytes without completing an event."""
+    items = queue.Queue(16)
+    closed = threading.Event()
+
+    def send(item):
+        while not closed.is_set():
+            try:
+                items.put(item, timeout=.1)
+                return
+            except queue.Full:
+                pass
+
+    def read():
+        try:
+            for event in events(source):
+                if closed.is_set():
+                    break
+                send(event)
+        except Exception as error:
+            send(error)
+        finally:
+            send(None)
+
+    deadline = time.monotonic() + seconds
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    try:
+        while not stop.is_set() and time.monotonic() < deadline:
+            try:
+                item = items.get(timeout=.1)
+            except queue.Empty:
+                continue
+            if item is None:
+                return
+            if isinstance(item, Exception):
+                raise item
+            yield item
+        # Unblock the HTTP reader before leaving urlopen's context.
+        import socket
+        transport = getattr(getattr(getattr(source, "fp", None), "raw", None), "_sock", None)
+        if transport:
+            try:
+                transport.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+        raise TimeoutError("Flujo interrumpido")
+    finally:
+        closed.set()
+        reader.join(.2)
+
+
 def receive(source, speech):
     prior = None
-    for event in events(source):
+    for event in interruptible(source, speech.stop):
         kind = event.get("type")
         if kind in {"response.output_text.delta", "response.refusal.delta"}:
             part = event.get("output_index"), event.get("content_index")
@@ -73,6 +125,8 @@ class Speech:
         self.stop, self.released = stop, released
         self.buffer = ""
         self.started = False
+        self.diverged = False
+        self.written = 0
         self.segments = 0
         self.sent = ""
         self.first_delta = True
@@ -104,8 +158,11 @@ class Speech:
         # The final response is canonical. Never replay a spoken prefix.
         already = self.sent.split()
         words = answer.split()
-        if words[:len(already)] != already:
-            self.enqueue(self.buffer)
+        def compare(parts):
+            return [w.strip(".,!?¿¡:…").casefold() for w in parts]
+        if compare(words[:len(already)]) != compare(already):
+            self.diverged = True
+            self.enqueue("La respuesta ha cambiado. Puedes decir reintenta para oírla completa.")
             LOG.warning("Diferencia entre texto progresivo y final")
         else:
             self.enqueue(" ".join(words[len(already):]))
@@ -121,7 +178,10 @@ class Speech:
     def produce(self):
         try:
             while not self.abort.is_set() and not self.stop.is_set():
-                text = self.chunks.get()
+                try:
+                    text = self.chunks.get(timeout=.1)
+                except queue.Empty:
+                    continue
                 if text is None:
                     break
                 start = time.monotonic()
@@ -164,6 +224,8 @@ class Speech:
                     proc = self.sink(rate, self.volume)
                     LOG.info("Primer envío PCM +%.3fs", time.monotonic()-self.released)
                 self.write(proc.stdin, pcm, rate)
+                if not self.stop.is_set():
+                    self.written += 1
             if proc and not self.abort.is_set() and not self.stop.is_set():
                 proc.stdin.close()
                 if proc.wait(timeout=20):

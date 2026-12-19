@@ -26,7 +26,8 @@ def serve(name):
 
 
 class Resident:
-    def __init__(self, selection, interval=3 * 3600):
+    def __init__(self, selection, interval=3 * 3600, stop=None):
+        self.shutdown = stop or threading.Event()
         self.selection = selection
         self.interval = interval
         self.lock = threading.Lock()
@@ -43,8 +44,11 @@ class Resident:
 
     def expect(self, message, timeout):
         import select
-        if not select.select([self.process.stdout], [], [], timeout)[0]:
-            raise TimeoutError("Piper timeout")
+        import time
+        until = time.monotonic() + timeout
+        while not select.select([self.process.stdout], [], [], .1)[0]:
+            if self.shutdown.is_set() or time.monotonic() >= until:
+                raise TimeoutError("Piper timeout")
         if self.process.stdout.readline().strip() != message:
             raise OSError("Piper worker failed")
 
@@ -80,13 +84,15 @@ class Resident:
             except OSError:
                 self.stop()
                 LOG.warning("Piper residente falló, usando síntesis individual")
+        if self.shutdown.is_set():
+            raise InterruptedError()
         from modules.playback.audio import synthesize
         synthesize(phrase, output, voice=voice)
 
 
 @contextmanager
-def resident(selection):
-    engine = Resident(selection)
+def resident(selection, stop=None):
+    engine = Resident(selection, stop=stop)
     thread = threading.Thread(target=engine.maintain, daemon=True)
     thread.start()
     try:

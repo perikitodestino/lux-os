@@ -67,6 +67,19 @@ def detector():
         proc.stdin.close()
 
 
+def read_frame(source, stop):
+    frame = bytearray()
+    deadline = time.monotonic() + 2
+    while len(frame) < 1024 and not stop.is_set() and time.monotonic() < deadline:
+        if not select([source], [], [], .1)[0]:
+            continue
+        part = source.read(1024 - len(frame))
+        if not part:
+            break
+        frame.extend(part)
+    return bytes(frame)
+
+
 class Wake(Thread):
     def __init__(self, voice, stop):
         super().__init__(name="lux-wake", daemon=True)
@@ -117,7 +130,10 @@ class Wake(Thread):
                                 speak("Dime", Path(scratch), **self.control.notice)
                             self.stop.wait(.12)
                             result = self.listen(engine, mode, True, seconds)
-                        while seconds and self.resume(result, mode, seconds):
+                        while self.resume(result, mode, seconds):
+                            seconds = follow_seconds(CONVERSATION)
+                            if not seconds:
+                                break
                             result = self.listen(engine, mode, True, seconds)
             except Exception:
                 LOG.exception("Detector de voz no disponible")
@@ -128,10 +144,10 @@ class Wake(Thread):
                     self.release()
 
     def resume(self, turn, mode, seconds):
-        if not turn:
+        if turn is None or isinstance(turn, str):
             return False
         while not self.stop.wait(.04):
-            if wake_mode(CONVERSATION) != mode or follow_seconds(CONVERSATION) != seconds:
+            if wake_mode(CONVERSATION) != mode or not follow_seconds(CONVERSATION):
                 return False
             if not turn.done():
                 self.phase = "paused"
@@ -162,13 +178,17 @@ class Wake(Thread):
         try:
             while not self.stop.is_set():
                 with self.voice.lock:
-                    if mic is not self.mic or not self.valid(mode) or (mode == "on" and follow_seconds(CONVERSATION) != seconds):
+                    if mic is not self.mic or not self.valid(mode):
                         return
                 if playing():
+                    if clip:
+                        self.control.error = "Otra reproducción interrumpió la grabación. Repite la petición."
                     return
                 if not select([mic.stdout], [], [], .25)[0]:
                     continue
-                frame = mic.stdout.read(1024)
+                frame = read_frame(mic.stdout, self.stop)
+                if self.mic is not mic or self.stop.is_set():
+                    return
                 if len(frame) != 1024:
                     raise RuntimeError("Audio interrumpido")
                 history.append(frame)
@@ -182,9 +202,18 @@ class Wake(Thread):
                 code = event[0].decode()
                 if mode == "test" and code in self.stats:
                     self.stats[code] += 1
+                if code == "noise" and clip:
+                    clip.cleanup()
+                    clip = None
+                    history.clear()
+                    self.phase = "continuing"
+                    continue
                 if event[0] == b"detected":
-                    self.count += 1
-                    self.phase = "listening"
+                    with self.voice.lock:
+                        if self.mic is not mic:
+                            return
+                        self.count += 1
+                        self.phase = "listening"
                     if mode == "test":
                         self.phase = "matched"
                         self.stop.wait(.65)
@@ -193,7 +222,10 @@ class Wake(Thread):
                     clip.invoked = True
                     clip.samples.write_bytes(b"".join(list(history)[-int(event[1]):]))
                 elif follow and code == "speech" and clip is None:
-                    self.phase = "listening"
+                    with self.voice.lock:
+                        if self.mic is not mic:
+                            return
+                        self.phase = "listening"
                     clip = self.control.capture_factory(None)
                     clip.samples.write_bytes(b"".join(list(history)[-8:]))
                 elif clip:
@@ -218,5 +250,7 @@ class Wake(Thread):
             with self.voice.lock:
                 if self.mic is mic:
                     self.release()
+                if self.phase == "listening":
+                    self.phase = "paused"
             if clip:
                 clip.cleanup()

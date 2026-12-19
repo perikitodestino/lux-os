@@ -22,14 +22,18 @@ const labels: Record<VoiceStatus["state"], string> = {
   error: "Error de audio",
 };
 
-async function send(action: VoiceAction, client: string, keepalive = false): Promise<VoiceStatus> {
+function newClient() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function send(action: VoiceAction, client: string, expected: VoiceStatus | null, keepalive = false): Promise<VoiceStatus> {
   const response = await fetch(action === "status" ? `${endpoint}?client=${client}` : endpoint, {
     cache: "no-store",
     signal: AbortSignal.timeout(6000),
     ...(action === "status" ? {} : {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, client }),
+      body: JSON.stringify({ action, client, mode: expected?.mode, generation: expected?.generation }),
       keepalive,
     }),
   });
@@ -69,11 +73,18 @@ function SpeechChoice({kind}: {kind: keyof typeof engines}) {
       const data = await response.json();
       setAvailable(data.models ?? options.map(([key]) => key));
       setValue(data[kind]);
-      setMessage(next ? "Guardado para el próximo turno" : "");
+      setMessage(next ? kind === "voice" ? "Guardado para la próxima síntesis" : "Guardado para el próximo turno" : "");
     } catch { setMessage(next ? "No se pudo guardar" : "No se pudo consultar"); }
     finally { setSaving(false); }
   }
-  useEffect(() => { void load(); }, [kind]);
+  useEffect(() => {
+    void load();
+    const update = () => {
+      if (!document.querySelector("#classic-" + kind + ":disabled")) void load();
+    };
+    window.addEventListener("focus", update);
+    return () => window.removeEventListener("focus", update);
+  }, [kind]);
   return <div className="speech-field">
     <label htmlFor={"classic-" + kind}><Icon size={15} aria-hidden="true"/>{title}</label>
     <select id={"classic-" + kind} disabled={saving || !value} value={value}
@@ -113,18 +124,27 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
   }, []);
 
   const command = useCallback((action: VoiceAction) => {
+    const expected = current.current;
+    const owner = client.current;
     queue.current = queue.current.then(async () => {
       if (!active.current) return;
       try {
-        const next = await send(action, client.current);
+        const next = await send(action, owner, expected);
+        if (owner !== client.current) return;
         if (!active.current) {
-          if (next.owned) await send("cancel", client.current, true).catch(() => undefined);
+          if (next.owned) await send("cancel", owner, next, true).catch(() => undefined);
           return;
         }
         if (action === "status" && suspended() && !classicInput.current && !liveRequested.current) return;
+        if (next.state === "unavailable" && current.current?.owned) {
+          setStatus(null);
+          return;
+        }
         if (classicInput.current && !next.owned && (action === "start" || current.current?.owned)) {
           clearClassic();
+          if (action !== "start") setError("La grabación caducó o se interrumpió. No se ha enviado.");
         }
+        if (next.owned && next.mode === "classic" && classicInput.current === "locked") setLocked(true);
         current.current = next;
         setStatus(next);
         if (action === "start" && !next.owned) liveRequested.current = false;
@@ -132,6 +152,14 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
       } catch (failure) {
         if (!active.current) return;
         if (action === "start") {
+          try {
+            const recovered = await send("status", owner, null);
+            if (active.current && recovered.owned && recovered.generation === expected?.generation) {
+              current.current = recovered;
+              setStatus(recovered);
+              return;
+            }
+          } catch { /* The lease will close a disconnected session. */ }
           liveRequested.current = false;
           clearClassic();
         }
@@ -179,7 +207,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
       if (!current.current?.owned && !classicInput.current && !liveRequested.current) return;
       clearClassic();
       liveRequested.current = false;
-      void send("cancel", client.current, true).catch(() => undefined);
+      void send("cancel", client.current, current.current, true).catch(() => undefined);
     }
 
     const unsubscribe = subscribeUpdates(refresh);
@@ -204,6 +232,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
 
   function startClassic(input: ClassicInput) {
     if (!idle || classicInput.current || live) return false;
+    client.current = newClient();
     classicInput.current = input;
     setLocked(input === "locked");
     setError("");
@@ -221,6 +250,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
     if (livePending || (!idle && !canEnd)) return;
     setError("");
     setLivePending(true);
+    if (!canEnd) client.current = newClient();
     liveRequested.current = !canEnd;
     void command(canEnd ? "finish" : "start");
   }
@@ -246,6 +276,7 @@ export default function TalkControl({ initial }: { initial: HardwareStatus }) {
       <p className="talk-status" role="status" data-capturing={capturing}>
         {paused && !status?.owned ? "Reanuda los datos para consultar la voz" : missing ? "Falta un dispositivo de audio" : locked && status?.owned && status.state === "recording"
           ? "Grabando sin mantener pulsado"
+          : status?.wakeState === "listening" && status.state === "processing" ? "Escuchando tu petición"
           : status ? labels[status.state] : "Conectando con Lux…"}
       </p>
       {!paused && status?.wakeState && wakeLabels[status.wakeState] && (

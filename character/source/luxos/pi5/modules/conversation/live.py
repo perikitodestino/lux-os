@@ -100,7 +100,7 @@ async def audio_process(*command, **kwargs):
 
 async def play_notice(path, volume):
     async with audio_process("pw-play", f"--volume={volume}", str(path)) as player:
-        if await player.wait() != 0:
+        if await asyncio.wait_for(player.wait(), 10) != 0:
             raise RuntimeError("Falló el aviso de voz de GPT-Live")
 
 
@@ -129,9 +129,12 @@ async def stream_audio(socket, volume, listening):
         player.stdin.transport.set_write_buffer_limits(high=FRAME * 3, low=FRAME)
         sender = asyncio.create_task(send_microphone(socket, microphone.stdout))
         reader = asyncio.create_task(play_output(socket, player.stdin))
+        exits = [asyncio.create_task(proc.wait()) for proc in (player, microphone)]
         listening.set()
         try:
-            done, _ = await asyncio.wait((sender, reader), return_when=asyncio.FIRST_COMPLETED)
+            done, _ = await asyncio.wait((sender, reader, *exits), return_when=asyncio.FIRST_COMPLETED)
+            if any(task in done for task in exits):
+                raise RuntimeError("Dispositivo de audio desconectado")
             for task in done:
                 task.result()
             return reader in done
@@ -139,10 +142,12 @@ async def stream_audio(socket, volume, listening):
             listening.clear()
             sender.cancel()
             reader.cancel()
-            await asyncio.gather(sender, reader, return_exceptions=True)
+            for task in exits:
+                task.cancel()
+            await asyncio.gather(sender, reader, *exits, return_exceptions=True)
 
 
-async def conversation(settings, activation, notice_volume, live_volume, listening):
+async def conversation(settings, activation, notice_volume, live_volume, listening, activated):
     key = (CONFIG / "openai.key").read_text(encoding="utf-8").strip()
     async with connection(key) as socket:
         await start_session(socket, session_config(settings))
@@ -150,6 +155,7 @@ async def conversation(settings, activation, notice_volume, live_volume, listeni
         closed = False
         try:
             await play_notice(activation, notice_volume)
+            activated.set()
             closed = await stream_audio(socket, live_volume, listening)
         finally:
             if not closed:
@@ -172,10 +178,11 @@ async def until_stopped(work, *stops):
 async def button_session(settings, notices, playback, cancel, stop, listening):
     notice_volume = playback.get("volume", 0.60)
     live_volume = playback.get("live_volume", notice_volume)
+    activated = Event()
     try:
-        await until_stopped(conversation(settings, notices[0], notice_volume, live_volume, listening), cancel, stop)
+        await until_stopped(conversation(settings, notices[0], notice_volume, live_volume, listening, activated), cancel, stop)
     finally:
-        if not stop.is_set():
+        if activated.is_set() and not stop.is_set():
             await until_stopped(play_notice(notices[1], notice_volume), stop)
 
 
@@ -233,7 +240,15 @@ def run(settings, config, stop):
         ready = pool.submit(prepare_notices)
 
         def listen(cancel):
-            ready.result()
+            nonlocal ready
+            if ready is None:
+                prepare_notices()
+            else:
+                try:
+                    ready.result()
+                except Exception:
+                    ready = None
+                    raise
             asyncio.run(button_session(settings, notices, playback, cancel, stop, controller.listening))
 
         controller = LiveButton(lambda cancel: pool.submit(listen, cancel))

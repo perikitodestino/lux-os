@@ -65,3 +65,32 @@ class LivePlaybackTests(unittest.IsolatedAsyncioTestCase):
                 await live.button_session({}, notices, {"volume": 0.60, "live_volume": 0.75}, Event(), Event(), listening)
                 stream.assert_awaited_once_with(peer.__aenter__.return_value, 0.75, listening)
                 self.assertEqual(announce.await_args_list, [call(notices[0], 0.60), call(notices[1], 0.60)])
+
+    async def test_no_false_notice(self):
+        from modules.conversation import live
+        with patch.object(live, "conversation", side_effect=RuntimeError(), new_callable=AsyncMock), patch.object(
+                live, "play_notice", new_callable=AsyncMock) as notice:
+            with self.assertRaises(RuntimeError):
+                await live.button_session({}, ["on","off"], {}, Event(), Event(), Event())
+            notice.assert_not_called()
+
+    async def test_player_failure_stops_microphone(self):
+        import asyncio
+        from modules.conversation import live
+        from contextlib import asynccontextmanager
+        blocked = asyncio.Event()
+        microphone, player = MagicMock(), MagicMock()
+        player.wait = AsyncMock(return_value=1)
+        microphone.wait = blocked.wait
+        microphone.stdout.readexactly = lambda _: blocked.wait()
+        devices = iter([microphone, player])
+        @asynccontextmanager
+        async def device(*args, **kwargs):
+            yield next(devices)
+        listening = Event()
+        peer = MagicMock()
+        with patch.object(live, "audio_process", device), patch.object(live, "receive", lambda _: blocked.wait()):
+            with self.assertRaises(RuntimeError):
+                await asyncio.wait_for(live.stream_audio(peer, .5, listening), 1)
+        self.assertFalse(listening.is_set())
+        peer.send.assert_not_called()

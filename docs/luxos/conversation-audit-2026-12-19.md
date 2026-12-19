@@ -1,7 +1,7 @@
 # Auditoría de conversación de Lux · 19 de diciembre de 2026
 
 **Alcance.** Historias largas, invocación por voz, control web, reconocimiento, memoria del personaje, respuesta progresiva, Piper, GPT Live y recuperación en la Pi 5.
-**Estado.** Diagnóstico de la revisión `69a4f6a`. **Pendiente de autorización para corregir.** Ningún cambio funcional, despliegue, reinicio ni cambio de preferencias en esta auditoría.
+**Estado.** Diagnóstico de la revisión `69a4f6a`. **Corrección autorizada después de la auditoría.** [Seguimiento](#seguimiento). Ningún cambio funcional, despliegue, reinicio ni cambio de preferencias en esta auditoría.
 
 ## Lectura rápida
 
@@ -565,3 +565,23 @@ Esta matriz describe las pruebas **pendientes tras una corrección**. No represe
 - **Entender la voz real.** El audio sintético permite probar límites, gestión y errores. Queda por comprobar el habla espontánea del usuario, su acento, pausas, ambiente y el resultado acústico real con su equipo. Tampoco se validaron una sesión real de pago, una caída real del supervisor ni una migración física de disco.
 
 **Punto de parada.** Auditoría y propuesta de pruebas. Ninguna corrección de esta lista está aplicada ni se ha reanudado la ampliación de motores TTS.
+
+<a id="seguimiento"></a>
+## Seguimiento de correcciones · 19 de diciembre
+
+El informe anterior conserva el diagnóstico original. Esta sección distingue las pruebas posteriores de las condiciones que faltan por acreditar. Los ensayos no utilizan el micrófono real ni servicios de pago. Los cambios de datos son aditivos. Reversión de código por versión, sin restaurar SQLite sobre la memoria actual.
+
+| Casos | Cambios y comprobación | Límites pendientes |
+| --- | --- | --- |
+| D01 | Copia externa de estado y completa verificadas. Rechazo de SQLite sin esquema, restauración de diálogo sintético en otro directorio, controles de presencia y huellas. | Sin reinstalación física desde cero. El perfil ausente se declara en copias nuevas. |
+| M01–M02 | Temas exactos para correcciones y olvidos. Pruebas de valor compartido, cambio de tema, retractación, corrección y reinicio. | La comprensión de órdenes sigue siendo por patrones. |
+| A01–A02 | Casos en los bloques 1.874 y 1.875, entradas de hasta 20 min simulados con las cinco pausas y ambas rutas. Espera sin voz en las siete ventanas. | Los 20 min son tramas simuladas. No se han transcrito veinte minutos de habla humana. |
+| A03–A06 | Reserva de captura, ventana fijada durante la toma, aviso de reproducción concurrente, impulso aislado, anotaciones y lecturas parciales. | Falta una prueba física con música simultánea, desconexión de dispositivo y ruido ambiental. |
+| B01–B04 | Bloques acotados, confirmación de progreso, reinicio de flujo y recuperación de fallo en RAM. Ensayo de 85,008 s con 14 repeticiones del marcador. Faster, Surus, Base y Q8 conservaron 14. HiTZ conservó 5 y, tras acortar la ventana con pausas, 14 en otra toma de 75,824 s. Se detuvo una variante anterior de Faster lenta. Se comprobó conservación de PID tras cancelar en ambos motores residentes. | El segundo PCM de HiTZ es distinto. El recuento no mide exactitud. Falta comparar habla espontánea continua y latencia real. Los temporales de trabajo crecen con el audio. |
+| M03–M07 | Pruebas de contexto, subcadenas, memoria anterior, orden de reintento, credencial ausente, pez e historia larga. Se mantienen los hilos relacionados. | La exclusión de datos históricos sin procedencia es heurística. No garantiza retirar paráfrasis arbitrarias. Límite por caracteres del historial reciente, sin cortar el mensaje actual. |
+| R01–R04 | Ensayos de respuesta incompleta, fallo de sintetizador, repetición sin red después de reiniciar, divergencia de puntuación y parada de un flujo bloqueado. | Se conserva el criterio de evitar una segunda llamada automática con texto ya encolado. Faltan apagados reales durante bloqueo de controladores y red. La salida de audio no certifica el estado físico del amplificador. |
+| W01–W04 | Pruebas Python y navegador aislado. Inicio aceptado con respuesta perdida, recuperación de controles, caducidad anunciada, ajuste actualizado al recuperar foco y rechazo por cambio de generación. Fallo de supervisor y segundo intento simulado. | Sin desconexión física de la LAN ni dos usuarios reales. |
+| L01–L02 | Proceso de salida caído con conexión silenciosa, apertura fallida y avisos coherentes mediante dobles. | No se abrió sesión de pago. |
+| D02–D03 | Protocolo de arranque, fallo simulado de carga, prueba de pesos y descripción de la tracción en ambos modos. | Las instrucciones no conceden acceso al movimiento ni confirman hardware conectado. |
+
+Pruebas reproducibles en [casos de conversación](../../tests/pi5/test_conversation_audit.py), [salida](../../tests/pi5/test_latency.py), [Live](../../tests/pi5/test_live.py) y [respaldo](../../tests/character/test_snapshot_audit.py). En Windows, incluir la raíz y luxos/pi5 en PYTHONPATH. El procedimiento de despliegue ejecuta las pruebas de la Pi en la propia placa. Repetir las pruebas de integración pendientes antes de declarar cobertura física completa.

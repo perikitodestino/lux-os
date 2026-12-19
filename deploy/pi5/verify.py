@@ -110,6 +110,29 @@ def check_runtime(folder, workspace):
         require(digest(safe(ROOT, asset)) == expected, f"Asset changed: {asset}")
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", XDG_CACHE_HOME=str(ROOT / "cache"),
                TMPDIR=workspace)
+    if (tools / "stt.sha256").exists():
+        entries = (tools / "stt.sha256").read_text().splitlines()
+        require(len(entries) == 10 and (tools / "stt.lock").is_file(), "Missing STT inventory")
+        for line in entries:
+            expected, path = line.split()
+            model = "models/whisper/stt-v1/" + path.removeprefix("models/")
+            require(digest(safe(ROOT, model)) == expected, "Invalid STT model " + path)
+        probe = """
+from modules.listening.recognition import Engines, ResidentCapture
+for key in ("fast", "surus"):
+    engines = Engines(2)
+    try:
+        capture = ResidentCapture(None, engines, key)
+        capture.samples.write_bytes(bytes(16000))
+        capture.stop()
+        if not isinstance(capture.transcript(), str):
+            raise RuntimeError("Invalid STT response")
+        capture.temp.cleanup()
+    finally:
+        engines.close()
+"""
+        subprocess.run([ROOT / "runtime/python/voice/bin/python", "-B", "-c", probe],
+                       cwd=folder / "pi5", env=env, check=True, timeout=90)
     for name, env_dir, imports in [
         ("voice", "python/voice", "serial, websockets.asyncio.client, modules.conversation.service, modules.conversation.live, modules.sensors.service, modules.movement.read_drive"),
         ("piper", "piper/venv", "piper_tts"),
@@ -166,6 +189,8 @@ def health(expected, prefs):
                     expected_api["pauseMs"] = prefs["pauseMs"]
                 if "def follow_seconds(" in voice_settings:
                     expected_api["follow"] = prefs["follow"]
+                if "def effective_mode(" in (release(current()) / "pi5/main.py").read_text():
+                    expected_api["effective"] = prefs["mode"] if expected["lux-voice"][0] else None
                 require(state == expected_api, "Voice API mismatch")
                 if (release(current()) / "pi5/modules/listening/recognition.py").is_file():
                     stt = get("/api/settings/stt")

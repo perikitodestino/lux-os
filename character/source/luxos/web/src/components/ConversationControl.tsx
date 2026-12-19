@@ -25,7 +25,9 @@ export default function ConversationControl() {
   useEffect(() => {
     const controller = new AbortController();
     void refresh(controller.signal);
-    return () => controller.abort();
+    const focus = () => { if (!controller.signal.aborted) void refresh(controller.signal); };
+    window.addEventListener("focus", focus);
+    return () => { controller.abort(); window.removeEventListener("focus", focus); };
   }, [refresh]);
 
   async function update(change: ConversationChange) {
@@ -49,6 +51,8 @@ export default function ConversationControl() {
 
   const stateLabel = busy ? status ? "Aplicando…" : "Comprobando…"
     : !status ? "Estado no disponible"
+    : status.enabled && status.running && status.effective !== status.mode
+      ? "Modo guardado pendiente · activo " + (status.effective ?? "sin confirmar")
     : status.running === status.enabled ? status.enabled ? "Activada" : "Desactivada"
     : status.enabled ? "Activada en configuración · servicio detenido" : "Desactivada en configuración · servicio aún activo";
 
@@ -60,6 +64,8 @@ export default function ConversationControl() {
           <div>
             <h2 id="conversation-title">Conversación</h2>
             <p id="conversation-state" role="status">{stateLabel}</p>
+            {status?.enabled && (!status.running || status.effective !== status.mode) &&
+              <button className="btn" disabled={busy} onClick={() => void update({mode:status.mode})}>Reintentar aplicación</button>}
           </div>
         </div>
         {status ? (

@@ -9,6 +9,14 @@ Para recuperar el historial, el perfil o el código de voz consulta [la carpeta 
 
 ## En la Pi
 
+**Relatos y recuperación desde el 19 de diciembre.** Se ha retirado el corte automático de un minuto. La ventana entre intervenciones se aplica al esperar que empieces. Una vez hablando cuenta la pausa elegida. El motor procesa fragmentos internos y el diálogo recibe una petición. La duración práctica depende del almacenamiento temporal, la cola de reconocimiento y el contexto del modelo.
+
+Si falla el reconocimiento, «reintenta» puede reutilizar la última petición aceptada durante cinco minutos. Solo permanece en RAM para recuperación, hasta el siguiente turno o el apagado. Quedan fuera el ambiente, las cancelaciones y el modo pez. La captura normal sigue usando ficheros temporales privados que se limpian al terminar. Si falla la generación, el reintento pertenece a la petición actual. Si falló la salida y el texto está completo, se reproduce localmente. Tras oír parte de una respuesta se puede repetir desde el principio. En respuesta única vuelve a invocar a Lux o usa el panel.
+
+Las correcciones y olvidos requieren un tema exacto normalizado. Una conversación nueva mantiene acceso a la memoria histórica. La simulación se selecciona expresamente. La ausencia de credencial no cambia el destino de los recuerdos. El modo efectivo se comprueba por el socket y la configuración permite reintentar un cambio pendiente. Una pantalla desactualizada debe renovarse antes de abrir otra sesión.
+
+[Validación y límites de la auditoría](conversation-audit-2026-12-19.md#seguimiento).
+
 **Pausa al hablar.** En Configuración → Conversación, elige 1 s, 2 s, 3 s, 4 s o 5 s de silencio antes de enviar una petición por voz. El cambio se aplica desde la próxima intervención en ambos modos de invocación. El botón manual sigue terminando la captura al soltarlo.
 
 **Una respuesta o Conversación.** En Configuración → Conversación → Al decir «Lux», el modo inicial pide el nombre por turno. Conversación abre el micro después de cada respuesta automática y espera 15 s por defecto, ajustables entre 5 y 60 s. «Hasta luego», «adiós, Lux» o «terminamos» cierran con despedida local. El silencio cierra sin sonido. Se conserva el historial. Botón manual y Live mantienen su funcionamiento.
@@ -71,4 +79,4 @@ En la Pi 5 se probó con intervalo de un segundo, salida WAV silenciosa, ambas v
 
 ## Reconocimiento de voz · 19 de diciembre de 2026
 
-En Conversación, modo clásico, el selector guarda en la Pi el modelo para la próxima captura. Whisper Base es el original. Base Q8 y HiTZ Q8 español usan whisper.cpp y el procesamiento progresivo. Faster Whisper Base INT8 transcribe al cerrar. Surus Zipformer procesa PCM durante el habla. Solo el motor residente elegido permanece cargado entre turnos. Cambiarlo libera el anterior al quedar libre. Vosk y Silero siguen gestionando la invocación y los silencios. La voz de Piper es independiente. Las pruebas sintéticas no establecen precisión con la voz del propietario. Véase [recuperación](../installation/recovery.md).
+En Conversación, modo clásico, el selector guarda en la Pi el modelo para la próxima captura. Whisper Base es el original. Base Q8 y HiTZ Q8 español usan whisper.cpp y el procesamiento progresivo. Faster Whisper Base INT8 adelanta bloques largos y termina el tramo pendiente al cerrar. Surus Zipformer procesa PCM durante el habla. Solo el motor residente elegido permanece cargado entre turnos. Cambiarlo libera el anterior al quedar libre. Vosk y Silero siguen gestionando la invocación y los silencios. La voz de Piper es independiente. Las pruebas sintéticas no establecen precisión con la voz del propietario. Véase [recuperación](../installation/recovery.md).

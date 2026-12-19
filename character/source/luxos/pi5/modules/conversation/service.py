@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 import logging
+import threading
 from pathlib import Path
 import re
 import subprocess
@@ -27,14 +28,52 @@ def farewell(text):
         r"hasta mañana|nos vemos|terminamos|fin de la conversaci[oó]n|chao)(?: lu[xz])?", words))
 
 
+class FailedAudio:
+    """One explicit, accepted classic request. No ambient or cancelled clips."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.timer = self.audio = None
+
+    def take(self):
+        with self.lock:
+            if self.timer:
+                self.timer.cancel()
+            data = self.audio
+            self.audio = self.timer = None
+            return data
+
+    def keep(self, pcm):
+        self.take()
+        with self.lock:
+            self.audio = pcm
+            def expire():
+                with self.lock:
+                    if self.timer is threading.current_thread():
+                        self.audio = self.timer = None
+            self.timer = threading.Timer(300, expire)
+            self.timer.daemon = True
+            self.timer.start()
+
+
+def clean_phrase(text):
+    return re.sub(r"\[[^\]]*\]|\((?:ruido|voces|música|silencio)\)", " ", text or "", flags=re.I).strip()
+
+
 class TurnWorker:
     def __init__(self, audio_settings, whisper_threads, stop):
+        self.failed_audio = FailedAudio()
+        self.capture_factory = None
         self.dialogue = None
         self.stream = False
         self.sentences = False
         self.audio_settings = speech_options(audio_settings)
         self.whisper_threads = whisper_threads
         self.stop = stop
+
+    def recognize(self, capture):
+        return clean_phrase(capture.transcript() if isinstance(capture, (ProgressiveCapture, ResidentCapture))
+                            else transcribe(capture.path, self.whisper_threads))
 
     def __call__(self, capture, released_at):
         try:
@@ -43,55 +82,81 @@ class TurnWorker:
                 return
             if not has_voice(capture.path):
                 LOG.info("Pulsación sin audio suficiente")
-                return
+                return getattr(capture, "continuous", False) is True
             LOG.info("Captura cerrada +%.3fs", time.monotonic()-released_at)
-            phrase = (capture.transcript() if isinstance(capture, (ProgressiveCapture, ResidentCapture))
-                      else transcribe(capture.path, self.whisper_threads))
+            previous = None
+            retry = None
+            try:
+                phrase = self.recognize(capture)
+                previous = self.failed_audio.take()
+                if previous and re.fullmatch(r"(?:lu[xz][, ]+)?reint[eé]nta(?:lo)?[.!?]*", phrase, re.I):
+                    retry = self.capture_factory(None)
+                    retry.samples.write_bytes(previous)
+                    retry.stop()
+                    phrase = self.recognize(retry)
+                if not phrase:
+                    return getattr(capture, "continuous", False) is True
+            except Exception:
+                if not self.stop.is_set() and not (self.dialogue and self.dialogue.fish):
+                    self.failed_audio.keep(previous if retry else capture.samples.read_bytes())
+                    if self.dialogue:
+                        self.dialogue.retry_id = None
+                LOG.warning("No se pudo transcribir el turno")
+                if not self.stop.is_set():
+                    notice = "Repite la frase." if self.dialogue and self.dialogue.fish else "Puedes decir reintenta."
+                    speak("No he podido transcribirlo. " + notice, capture.path.parent, **self.audio_settings)
+                    return getattr(capture, "continuous", False) is True
+                return
+            finally:
+                previous = None
+                if retry:
+                    retry.temp.cleanup()
             if getattr(capture, "invoked", False) and phrase:
                 phrase = re.sub(r"(?i)^[¿¡ ]*lu[xz]\b[ ,.!:;?…-]*", "", phrase).strip()
             LOG.info("Texto definitivo +%.3fs", time.monotonic()-released_at)
-            if self.stop.is_set() or not phrase or re.fullmatch(r"[\[(].*[\])]", phrase):
+            if self.stop.is_set() or not phrase or re.fullmatch(r"\([^()]*\)", phrase):
                 return
 
             continuing = getattr(capture, "continuous", False) is True
             if continuing and farewell(phrase):
                 speak("Hasta luego.", capture.path.parent, **self.audio_settings)
                 return False
+            if self.dialogue is None:
+                self.dialogue = Dialogue()
             if self.sentences:
-                with Speech(capture.path.parent, released_at, self.stop, **self.audio_settings) as speech:
+                speech = Speech(capture.path.parent, released_at, self.stop, **self.audio_settings)
+                with self.dialogue.delivery(speech), speech:
                     try:
-                        if self.dialogue is None:
-                            self.dialogue = Dialogue()
                         answer = self.dialogue.reply(phrase, speech=speech if self.stream else None)
                         LOG.info("Diálogo completo +%.3fs", time.monotonic()-released_at)
                     except Exception as error:
                         LOG.warning("Diálogo interrumpido (%s), parcial=%s", type(error).__name__, speech.started)
                         if speech.started:
-                            speech.enqueue("Se ha cortado la respuesta. Puedes decir reintenta.")
-                            return
+                            message = "Puedes decir reintenta." if continuing else "En la próxima petición puedes decir reintenta."
+                            speech.enqueue("Se ha cortado la respuesta. " + message)
+                            return continuing and not self.stop.is_set()
                         answer = "No he podido pedir una respuesta. Puedes decir reintenta."
                     if not self.stop.is_set():
                         speech.finish(answer)
                 return continuing and not self.stop.is_set()
-            start = time.monotonic()
-            try:
-                if self.dialogue is None:
-                    self.dialogue = Dialogue()
-                answer = self.dialogue.reply(phrase)
-                LOG.info("Diálogo %.2f s", time.monotonic() - start)
-            except Exception as error:
-                LOG.warning("Diálogo fallido: %s", error)
-                answer = "No he podido pedir una respuesta. Puedes decir reintenta."
-            if self.stop.is_set():
-                return
-            try:
-                speak(answer, capture.path.parent, released_at, **self.audio_settings)
-                return continuing
-            except subprocess.TimeoutExpired as error:
-                program = Path(error.cmd[0]).name
-                raise RuntimeError(f"{program} superó su plazo de {error.timeout:.1f} s") from None
-            except (subprocess.SubprocessError, OSError, EOFError, wave.Error):
-                raise RuntimeError("Falló la síntesis o la salida de audio") from None
+            with self.dialogue.delivery():
+                start = time.monotonic()
+                try:
+                    answer = self.dialogue.reply(phrase)
+                    LOG.info("Diálogo %.2f s", time.monotonic() - start)
+                except Exception as error:
+                    LOG.warning("Diálogo fallido: %s", error)
+                    answer = "No he podido pedir una respuesta. Puedes decir reintenta."
+                if self.stop.is_set():
+                    raise InterruptedError()
+                try:
+                    speak(answer, capture.path.parent, released_at, **self.audio_settings)
+                    return continuing
+                except subprocess.TimeoutExpired as error:
+                    program = Path(error.cmd[0]).name
+                    raise RuntimeError(f"{program} superó su plazo de {error.timeout:.1f} s") from None
+                except (subprocess.SubprocessError, OSError, EOFError, wave.Error):
+                    raise RuntimeError("Falló la síntesis o la salida de audio") from None
         finally:
             capture.temp.cleanup()
 
@@ -172,7 +237,7 @@ def run(settings, config, stop):
     def selection():
         return selected_voice(config.get("playback", {}).get("voice", "es_ES-sharvard-medium"))
 
-    with Engines(settings.get("whisper_threads", 4)) as engines, resident(selection) as render, ThreadPoolExecutor(max_workers=1) as pool:
+    with Engines(settings.get("whisper_threads", 4)) as engines, resident(selection, stop) as render, ThreadPoolExecutor(max_workers=1) as pool:
         worker = TurnWorker(config.get("playback", {}), settings.get("whisper_threads", 4), stop)
         worker.audio_settings["render"] = render
         worker.sentences = settings.get("sentence_playback", False)
@@ -190,6 +255,10 @@ def run(settings, config, stop):
                 return ProgressiveCapture(device, worker.whisper_threads, adaptive, FILES[name])
             return Capture(device)
 
+        worker.capture_factory = capture
         controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at), capture)
         controller.notice = worker.audio_settings
-        run_input("classic", controller, config.get("movement", {}).get("port"), stop)
+        try:
+            run_input("classic", controller, config.get("movement", {}).get("port"), stop)
+        finally:
+            worker.failed_audio.take()

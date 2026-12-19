@@ -3,6 +3,7 @@ export type ConversationMode = "classic" | "live";
 export type WakeMode = "off" | "test" | "on";
 
 export interface ConversationStatus {
+  effective?: ConversationMode | null;
   wake: WakeMode;
   pauseMs: number;
   follow: number;
@@ -16,6 +17,7 @@ export type ConversationChange = { pauseMs: number } | { follow: number } | { wa
 export type VoiceAction = "status" | "start" | "finish" | "cancel" | "keep";
 
 export interface VoiceStatus {
+  generation?: string;
   wakeState?: string;
   detections?: number;
   silent?: boolean;

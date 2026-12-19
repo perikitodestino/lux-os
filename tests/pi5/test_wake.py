@@ -59,6 +59,7 @@ class WakeTests(unittest.TestCase):
                 write_setting(directory / "pause_ms", str(ms))
                 segment = Segment(None, True, pause=lambda: pause_ms(directory))
                 segment.feed(b"", 1)
+                segment.feed(b"", 1)  # Sustained speech rather than a single noise frame.
                 write_setting(directory / "pause_ms", "930")
                 self.assertEqual(pause_ms(directory), 1000)
                 for _ in range(frames - 1):

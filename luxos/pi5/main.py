@@ -27,12 +27,27 @@ def conversation_enabled(config_path):
     return read_preference(config_path) is True
 
 
+def effective_mode():
+    import os
+    import socket
+    try:
+        path = Path(os.environ["XDG_RUNTIME_DIR"]) / "lux-voice/control.sock"
+        with socket.socket(socket.AF_UNIX) as channel:
+            channel.settimeout(.5)
+            channel.connect(str(path))
+            channel.sendall(b'["status",""]\n')
+            with channel.makefile("rb") as stream:
+                return json.loads(stream.readline(4096))["mode"]
+    except (KeyError, OSError, ValueError, AttributeError):
+        return None
+
+
 def control_conversation(config_path, settings, change):
     if change in {"status", "check"}:
         enabled = conversation_enabled(config_path)
         if change == "check":
             raise SystemExit(0 if enabled else 1)
-        print(json.dumps({"enabled": enabled, "mode": read_mode(config_path)}))
+        print(json.dumps({"enabled": enabled, "mode": read_mode(config_path), "effective": effective_mode()}))
         return
 
     import fcntl
@@ -46,14 +61,23 @@ def control_conversation(config_path, settings, change):
             if change != mode:
                 write_mode(config_path, change)
                 mode = change
-                if enabled:
-                    subprocess.run(["systemctl", "--user", "try-restart", "lux-voice.service"], check=True, timeout=30)
+            if enabled and effective_mode() != mode:
+                subprocess.run(["systemctl", "--user", "restart", "lux-voice.service"], check=True, timeout=30)
         else:
             enabled = change == "on"
             write_preference(config_path, enabled)
             command = "start" if enabled else "stop"
             subprocess.run(["systemctl", "--user", command, "lux-voice.service"], check=True, timeout=30)
-    print(json.dumps({"enabled": enabled, "mode": mode}))
+    applied = effective_mode()
+    if enabled and change in MODES:
+        import time
+        until = time.monotonic() + 4
+        while applied != mode and time.monotonic() < until:
+            time.sleep(.1)
+            applied = effective_mode()
+        if applied != mode:
+            raise RuntimeError("No se pudo aplicar el modo solicitado")
+    print(json.dumps({"enabled": enabled, "mode": mode, "effective": applied}))
 
 
 def run_modules(selected, config):

@@ -19,7 +19,10 @@ class Recognition(unittest.TestCase):
 
     def test_unload(self):
         with stt.Engines(4) as engines, patch.object(stt.subprocess, "Popen") as start:
-            with engines.lock:
+            with engines.lock, patch.object(stt.socket, "socketpair") as pair:
+                channel = unittest.mock.MagicMock()
+                channel.recv.return_value = b"ready\n"
+                pair.return_value = channel, unittest.mock.MagicMock()
                 engines.switch("surus")
                 engines.switch("q8")
                 start.return_value.kill.assert_called_once()

@@ -1,4 +1,4 @@
-"""Single-reader speculative STT. Only silence can delimit an accepted block."""
+"""Bounded single-reader STT. Prefer quiet pauses, otherwise cut at minimum energy."""
 from array import array
 import logging
 import re
@@ -15,18 +15,29 @@ RATE = 32000  # bytes/s, mono s16le
 FRAME = RATE // 50
 
 
-def boundary(data):
+def boundary(data, minimum=10):
     """Return a byte offset inside a quiet interval, keeping padding both sides."""
     quiet = 0
     candidate = 0
     for end in range(FRAME, len(data) + 1, FRAME):
         samples = array("h", data[end-FRAME:end])
         quiet = quiet + 1 if max(map(abs, samples)) < 240 else 0
-        if quiet >= 30 and end >= 10 * RATE:
+        if quiet >= 30 and end >= minimum * RATE:
+            if minimum == 4:
+                return end - 15 * FRAME
             candidate = end - 15 * FRAME
-            if end >= 16 * RATE:
+            if end >= (minimum + 6) * RATE:
                 break
     return candidate
+
+
+def window(data, minimum=10):
+    cut = boundary(data, minimum)
+    if cut or len(data) < 25 * RATE:
+        return cut
+    # Prefer the lowest-energy frame in the last five seconds.
+    return min(range(20 * RATE, 25 * RATE, FRAME),
+               key=lambda i: sum(map(abs, array("h", data[i:i+FRAME]))))
 
 
 def recognize(path, threads, seconds, cancel, adaptive=False, model=WHISPER_MODEL):
@@ -49,6 +60,7 @@ def recognize(path, threads, seconds, cancel, adaptive=False, model=WHISPER_MODE
 class ProgressiveCapture(Capture):
     def __init__(self, device, threads, adaptive=False, model=WHISPER_MODEL):
         self.model = model
+        self.minimum = 4 if model.parent.name == "hitz8" else 10
         super().__init__(device)
         self.threads = threads
         self.adaptive = adaptive
@@ -56,7 +68,6 @@ class ProgressiveCapture(Capture):
         self.cancel = threading.Event()
         self.offset = 0
         self.parts = []
-        self.failed = False
         self.worker = threading.Thread(target=self.process_blocks, daemon=True)
         self.worker.start()
 
@@ -71,7 +82,7 @@ class ProgressiveCapture(Capture):
             raise ValueError("Segmento ambiguo")
         start = time.monotonic()
         text = recognize(path, self.threads, len(data)/RATE, self.cancel, self.adaptive, self.model)
-        if not text or re.fullmatch(r"[\[(].*[\])]", text) or re.search(r"(.{10,})\1{2}", text):
+        if not text or re.fullmatch(r"\[[^\]]*\]|\([^()]*\)", text):
             raise ValueError("Transcripción dudosa")
         self.parts.append(text)
         LOG.info("Whisper bloque %.2fs en %.2fs final=%s", len(data)/RATE, time.monotonic()-start, final)
@@ -88,17 +99,15 @@ class ProgressiveCapture(Capture):
                 with self.samples.open("rb") as source:
                     source.seek(self.offset)
                     data = source.read(25 * RATE)
-                cut = boundary(data)
+                cut = window(data, self.minimum)
                 scanned = size
                 if cut:
                     self.block(data[:cut])
                     self.offset += cut
                     scanned = 0
-                elif len(data) >= 25 * RATE:
-                    # No safe boundary: leave the remainder for one final pass.
-                    return
+
         except Exception:
-            self.failed = True
+            LOG.warning("Bloque pendiente de revisión al cierre")
 
     def stop(self):
         released = time.monotonic()
@@ -116,19 +125,16 @@ class ProgressiveCapture(Capture):
         super().cleanup()
 
     def transcript(self):
-        if not self.failed and (self.parts or self.adaptive):
-            try:
-                with self.samples.open("rb") as source:
-                    source.seek(self.offset)
-                    tail = source.read()
-                LOG.info("Whisper cola final %.2fs", len(tail)/RATE)
-                self.block(tail, True)
-                text = " ".join(self.parts)
-                if not re.match(
-                    r"(?i)^(?:[¿¡]?lu[xz][, ]+)?(?:recuerda|olvida|corrige|cambia|he elegido|al final|modo|activa|desactiva|sal del|nueva|empieza|reintenta|int[eé]nta)", text
-                ):
-                    return text
-            except (OSError, ValueError, RuntimeError):
-                pass
-        LOG.info("Whisper pasada completa")
-        return transcribe(self.path, self.threads, self.model)
+        if not self.parts and not self.adaptive and self.samples.stat().st_size <= 25 * RATE:
+            return transcribe(self.path, self.threads, self.model)
+        with self.samples.open("rb") as source:
+            while True:
+                source.seek(self.offset)
+                data = source.read(25 * RATE)
+                if not data:
+                    break
+                cut = window(data, self.minimum) if len(data) == 25 * RATE or self.minimum == 4 else len(data)
+                cut = cut or len(data)
+                self.block(data[:cut], self.offset + cut == self.samples.stat().st_size)
+                self.offset += cut
+        return " ".join(self.parts)

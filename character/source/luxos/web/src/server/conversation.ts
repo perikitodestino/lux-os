@@ -18,10 +18,10 @@ export async function controlConversation(change?: ConversationChange): Promise<
   const { stdout } = await exec("/usr/bin/python3", [launcher, "--conversation", command], {
     timeout: change === undefined ? 2000 : 35_000,
   });
-  const { enabled, mode } = JSON.parse(stdout);
+  const { enabled, mode, effective } = JSON.parse(stdout);
   if (!["off", "test", "on"].includes(wake) || typeof enabled !== "boolean" || (mode !== "classic" && mode !== "live")) throw new Error("Invalid voice preference");
   const { stdout: state } = await exec("systemctl", ["--user", "show", "lux-voice.service", "-p", "ActiveState", "--value"], {
     timeout: 1800,
   });
-  return { enabled, wake, follow, pauseMs, mode, running: state.trim() === "active" };
+  return { enabled, wake, follow, pauseMs, mode, effective, running: state.trim() === "active" };
 }

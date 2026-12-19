@@ -15,6 +15,7 @@ SCOPES = (
     "luxos/pi5/modules/listening/audio.py",
     "luxos/pi5/modules/listening/recognition.py",
     "luxos/pi5/modules/listening/inference.py",
+    "tests/pi5/test_conversation_audit.py",
     "tests/pi5/test_recognition.py",
     "luxos/pi5/modules/playback/audio.py",
     "luxos/pi5/main.py",
