@@ -31,7 +31,7 @@ WEB_SOURCES = (
     "src/components/Devices.tsx", "src/lib/conversation.ts", "src/lib/device.ts",
     "src/lib/updates.ts", "src/lib/observe.ts", "src/lib/status.ts", "src/lib/system.ts",
     "src/pages/conversation.astro", "src/pages/settings.astro",
-    "src/pages/api/conversation.ts", "src/pages/api/settings/conversation.ts", "src/pages/api/settings/voice.ts",
+    "src/pages/api/conversation.ts", "src/pages/api/settings/conversation.ts", "src/pages/api/settings/voice.ts", "src/pages/api/settings/stt.ts",
     "src/server/conversation.ts", "src/server/paths.ts", "src/styles/voice.css", "src/styles/devices.css",
 )
 

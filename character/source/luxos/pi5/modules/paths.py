@@ -12,3 +12,6 @@ PIPER = HOME / "runtime/piper/venv/bin/python"
 VOICES = HOME / "models/piper"
 WHISPER = HOME / "runtime/whisper/bin/whisper-cli"
 WHISPER_MODEL = HOME / "models/whisper/ggml-base.bin"
+
+STT_MODELS = HOME / "models/whisper/stt-v1"
+STT_LIBS = HOME / "runtime/whisper/stt-v1"

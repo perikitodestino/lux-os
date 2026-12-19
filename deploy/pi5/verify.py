@@ -66,6 +66,8 @@ def preferences():
 
     enabled = read("enabled", "off")
     mode = read("mode", "classic")
+    stt = read("stt", "base")
+    require(stt in {"base", "q8", "hitz8", "fast", "surus"}, "Invalid STT setting")
     pause = int(read("pause_ms", "1000"))
     require(pause in (1000, 1500, 1750, 2000), "Invalid speech pause")
     follow = int(read("follow", "0"))
@@ -75,7 +77,7 @@ def preferences():
     voice = read("voice", "es_ES-sharvard-medium")
     require(enabled in {"on", "off"} and mode in {"classic", "live"}, "Invalid voice settings")
     require(voice in {"es_ES-sharvard-medium", "es_ES-carlfm-x_low"}, "Unknown voice")
-    return {"enabled": enabled == "on", "mode": mode, "voice": voice, "wake": wake, "follow": follow, "pauseMs": pause}
+    return {"stt": stt, "enabled": enabled == "on", "mode": mode, "voice": voice, "wake": wake, "follow": follow, "pauseMs": pause}
 
 
 def data():
@@ -165,6 +167,9 @@ def health(expected, prefs):
                 if "def follow_seconds(" in voice_settings:
                     expected_api["follow"] = prefs["follow"]
                 require(state == expected_api, "Voice API mismatch")
+                if (release(current()) / "pi5/modules/listening/recognition.py").is_file():
+                    stt = get("/api/settings/stt")
+                    require(stt["stt"] == prefs["stt"] and len(stt["models"]) == 5, "STT mismatch")
                 require(get("/api/settings/voice")["voice"] == prefs["voice"], "Piper preference mismatch")
                 require("link" in get("/api/drive"), "Invalid drive API")
                 require("playing" in get("/api/player"), "Invalid player API")

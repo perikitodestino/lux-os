@@ -9,6 +9,7 @@ import wave
 from modules.listening.audio import Capture, has_voice, transcribe
 from modules.playback.audio import speak, speech_options, selected_voice
 from .resident import resident
+from modules.listening.recognition import Engines, FILES, ResidentCapture, selected
 from .progressive import ProgressiveCapture
 from .streaming import Speech
 
@@ -44,7 +45,7 @@ class TurnWorker:
                 LOG.info("Pulsación sin audio suficiente")
                 return
             LOG.info("Captura cerrada +%.3fs", time.monotonic()-released_at)
-            phrase = (capture.transcript() if isinstance(capture, ProgressiveCapture)
+            phrase = (capture.transcript() if isinstance(capture, (ProgressiveCapture, ResidentCapture))
                       else transcribe(capture.path, self.whisper_threads))
             if getattr(capture, "invoked", False) and phrase:
                 phrase = re.sub(r"(?i)^[¿¡ ]*lu[xz]\b[ ,.!:;?…-]*", "", phrase).strip()
@@ -171,7 +172,7 @@ def run(settings, config, stop):
     def selection():
         return selected_voice(config.get("playback", {}).get("voice", "es_ES-sharvard-medium"))
 
-    with resident(selection) as render, ThreadPoolExecutor(max_workers=1) as pool:
+    with Engines(settings.get("whisper_threads", 4)) as engines, resident(selection) as render, ThreadPoolExecutor(max_workers=1) as pool:
         worker = TurnWorker(config.get("playback", {}), settings.get("whisper_threads", 4), stop)
         worker.audio_settings["render"] = render
         worker.sentences = settings.get("sentence_playback", False)
@@ -182,8 +183,11 @@ def run(settings, config, stop):
                  progressive, adaptive, worker.stream, worker.sentences)
 
         def capture(device):
-            if progressive:
-                return ProgressiveCapture(device, worker.whisper_threads, adaptive)
+            name = selected()
+            if name not in FILES:
+                return ResidentCapture(device, engines, name)
+            if progressive or name != "base":
+                return ProgressiveCapture(device, worker.whisper_threads, adaptive, FILES[name])
             return Capture(device)
 
         controller = ButtonController(audio_device, lambda clip, at: pool.submit(worker, clip, at), capture)

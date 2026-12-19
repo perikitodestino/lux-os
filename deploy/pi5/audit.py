@@ -92,7 +92,7 @@ def installed():
         if not link.is_symlink() or link.readlink() != reference or not link.exists():
             yield f"Incorrect link {link}"
     for folder, allowed in {
-        "config/conversation": {"enabled", "mode", "voice", "model", "wake", "follow", "pause_ms", "control.lock"},
+        "config/conversation": {"enabled", "mode", "voice", "model", "wake", "follow", "pause_ms", "stt", "control.lock"},
         "config/secrets": {"openai.key", "govee.json", "pico-link.json"},
         "config/sensors": {"claps.json"},
         "character/profile": {"profile.txt"},

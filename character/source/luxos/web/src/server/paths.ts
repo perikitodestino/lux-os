@@ -5,6 +5,8 @@ const home = join(homedir(), "Lux");
 export const paths = {
   player: join(home, "tmp/player"),
   conversation: join(home, "config/conversation"),
+  recognition: join(home, "models/whisper"),
+  inference: join(home, "runtime/whisper/stt-v1"),
   voices: join(home, "models/piper"),
   vision: join(home, "runtime/vision"),
   detectors: join(home, "models/vision"),

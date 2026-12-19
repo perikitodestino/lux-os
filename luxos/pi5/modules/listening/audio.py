@@ -85,10 +85,10 @@ def has_voice(path):
     return False
 
 
-def transcribe(path, threads=4):
+def transcribe(path, threads=4, model=WHISPER_MODEL):
     start = time.monotonic()
     subprocess.run(
-        [str(WHISPER), "-m", str(WHISPER_MODEL),
+        [str(WHISPER), "-m", str(model),
          "-l", "es", "-t", str(threads), "-nt", "-np", "-otxt", "-of",
          str(path.with_suffix("")), "-f", str(path)],
         check=True, timeout=240, stdout=subprocess.DEVNULL,

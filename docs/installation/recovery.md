@@ -19,3 +19,7 @@ Crea en Windows una [copia completa verificada del personaje](../../character/RE
 ## Recursos
 
 Whisper.cpp 1.9.6 se compila desde [la revisión fijada](https://github.com/ggml-org/whisper.cpp/tree/96ec4d9823e9d0211944172da35f9f29134af990). Conserva ggml-base multilingüe. [Piper](https://pypi.org/project/piper-tts/1.9.0/) mantiene las voces previas. Los modelos de visión, voces y [pista de prueba](../../luxos/web/README.md#speaker-test) se verifican con [SHA-256](../../deploy/pi5/model-hashes.txt). Los requisitos Python con hashes corresponden a Linux ARM64 y Python 3.13. La disponibilidad futura de paquetes del sistema y descargas externas no está garantizada.
+
+## Reconocimiento clásico · 19 de diciembre de 2026
+
+El respaldo completo del personaje incluye los pesos en `models/whisper/stt-v1` y las bibliotecas ARM64 en `runtime/whisper/stt-v1`. Conservar la copia externa. Para reinstalar en Pi OS Python 3.13, extraer solo el contenido de esos pesos en `tmp/deployment/stt-import/models/` (subdirectorios q8, hitz8, fast y surus) y ejecutar `python deploy/pi5/send.py stt-assets` desde Windows antes del despliegue. El instalador verifica los diez archivos según stt.sha256 y construye las bibliotecas según stt.lock si faltan. Retirar la importación tras verificar. El paquete HiTZ Q8 es una conversión propia. Conservar su binario exacto. El modelo original sigue en ggml-base.bin.

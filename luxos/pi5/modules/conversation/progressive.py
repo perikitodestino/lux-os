@@ -29,9 +29,9 @@ def boundary(data):
     return candidate
 
 
-def recognize(path, threads, seconds, cancel, adaptive=False):
+def recognize(path, threads, seconds, cancel, adaptive=False, model=WHISPER_MODEL):
     command = [str(WHISPER), "-m",
-               str(WHISPER_MODEL), "-l", "es", "-t", str(threads),
+               str(model), "-l", "es", "-t", str(threads),
                "-nt", "-np", "-otxt", "-of", str(path.with_suffix("")), "-f", str(path)]
     if adaptive and seconds < 27:
         command.extend(["-ac", str(max(400, int(seconds * 50) + 125))])
@@ -47,7 +47,8 @@ def recognize(path, threads, seconds, cancel, adaptive=False):
 
 
 class ProgressiveCapture(Capture):
-    def __init__(self, device, threads, adaptive=False):
+    def __init__(self, device, threads, adaptive=False, model=WHISPER_MODEL):
+        self.model = model
         super().__init__(device)
         self.threads = threads
         self.adaptive = adaptive
@@ -69,7 +70,7 @@ class ProgressiveCapture(Capture):
                 return
             raise ValueError("Segmento ambiguo")
         start = time.monotonic()
-        text = recognize(path, self.threads, len(data)/RATE, self.cancel, self.adaptive)
+        text = recognize(path, self.threads, len(data)/RATE, self.cancel, self.adaptive, self.model)
         if not text or re.fullmatch(r"[\[(].*[\])]", text) or re.search(r"(.{10,})\1{2}", text):
             raise ValueError("Transcripción dudosa")
         self.parts.append(text)
@@ -130,4 +131,4 @@ class ProgressiveCapture(Capture):
             except (OSError, ValueError, RuntimeError):
                 pass
         LOG.info("Whisper pasada completa")
-        return transcribe(self.path, self.threads)
+        return transcribe(self.path, self.threads, self.model)

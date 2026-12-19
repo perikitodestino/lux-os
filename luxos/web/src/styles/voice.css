@@ -64,3 +64,33 @@
   .voice-mode label { gap: 10px; padding: 15px; }
   .audio-title .tile-icon { width: 35px; height: 35px; }
 }
+
+.speech-fields {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,215px),1fr));
+  gap: 18px; border-top: 1px solid #ffffff14; padding-top: 22px;
+}
+.speech-field { min-width: 0; display: grid; align-content: start; gap: 8px; }
+.speech-field label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+.speech-field svg { color: var(--mint-soft); }
+.speech-field small { color: var(--muted); font-size: 12px; min-height: 1.4em; }
+.speech-field select {
+  color-scheme: dark; font: inherit; font-size: 15px; color: var(--text);
+  width: 100%; padding: 12px 14px; cursor: pointer; border: 1px solid #ffffff20;
+  background: var(--inset); border-radius: 12px; transition: border-color .16s;
+}
+.speech-field select:hover { border-color: #ffffff50; }
+.speech-field select:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.speech-field select:disabled { opacity: .65; cursor: wait; }
+@supports (appearance: base-select) {
+  .speech-field select, .speech-field select::picker(select) { appearance: base-select; }
+  .speech-field select::picker-icon { color: var(--mint-soft); }
+  .speech-field select:open { border-color: var(--mint); }
+  .speech-field select::picker(select) {
+    background: #232524; color: var(--text); border-radius: 14px; padding: 5px;
+    margin-block: 5px; border: 1px solid #ffffff20; box-shadow: 0 14px 36px #0007;
+  }
+  .speech-field option { padding: 11px 12px; border-radius: 9px; font-size: 14px; }
+  .speech-field option:checked { color: var(--mint-soft); background: var(--mint-bg); }
+  .speech-field option:is(:hover,:focus-visible) { background: #ffffff12; }
+  .speech-field option::checkmark { order: 1; margin-left: auto; }
+}

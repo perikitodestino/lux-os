@@ -37,33 +37,57 @@ async function send(action: VoiceAction, client: string, keepalive = false): Pro
   return response.json();
 }
 
-function ClassicVoice() {
-  const [voice, setVoice] = useState("");
+const engines = {
+  stt: [
+    ["base", "Whisper Base", "Original · multilingüe"],
+    ["q8", "Whisper Base Q8", "Compacto · multilingüe"],
+    ["hitz8", "HiTZ Q8", "Ajustado al español"],
+    ["fast", "Faster Whisper", "Base INT8 · en memoria"],
+    ["surus", "Surus Zipformer", "Transcribe mientras hablas"],
+  ],
+  voice: [
+    ["es_ES-sharvard-medium", "Sharvard", "Piper · calidad media"],
+    ["es_ES-carlfm-x_low", "CarlFM", "Piper · muy ligera"],
+  ],
+};
+
+function SpeechChoice({kind}: {kind: keyof typeof engines}) {
+  const [value, setValue] = useState("");
+  const [available, setAvailable] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const title = kind === "stt" ? "Reconocimiento de voz" : "Voz de Lux";
+  const Icon = kind === "stt" ? Mic : AudioLines;
+  const options = engines[kind];
   async function load(next?: string) {
     setSaving(true);
     try {
-      const response = await fetch("/api/settings/voice", next ? {
-        method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({voice:next})
+      const response = await fetch("/api/settings/" + kind, next ? {
+        method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({[kind]:next})
       } : {cache:"no-store"});
       if (!response.ok) throw Error();
-      setVoice((await response.json()).voice);
-      setMessage(next ? "Voz guardada en la Pi" : "");
-    } catch { setMessage(next ? "No se pudo guardar la voz" : "No se pudo consultar la voz"); }
+      const data = await response.json();
+      setAvailable(data.models ?? options.map(([key]) => key));
+      setValue(data[kind]);
+      setMessage(next ? "Guardado para el próximo turno" : "");
+    } catch { setMessage(next ? "No se pudo guardar" : "No se pudo consultar"); }
     finally { setSaving(false); }
   }
-  useEffect(() => { void load(); }, []);
-  return <div style={{display:"flex", gap:12, alignItems:"center", flexWrap:"wrap"}}>
-    <label htmlFor="classic-voice">Voz de Lux</label>
-    <select id="classic-voice" className="btn" disabled={saving || !voice} value={voice}
+  useEffect(() => { void load(); }, [kind]);
+  return <div className="speech-field">
+    <label htmlFor={"classic-" + kind}><Icon size={15} aria-hidden="true"/>{title}</label>
+    <select id={"classic-" + kind} disabled={saving || !value} value={value}
       onChange={event => void load(event.target.value)}>
-      {!voice && <option value="">Consultar voz…</option>}
-      <option value="es_ES-sharvard-medium">Sharvard · Medium</option>
-      <option value="es_ES-carlfm-x_low">CarlFM · X-Low</option>
+      {!value && <option value="">{saving ? "Consultando…" : "Sin conexión"}</option>}
+      {options.map(([key,name]) => <option key={key} value={key} disabled={!available.includes(key)}>{name}</option>)}
     </select>
-    <small role="status" className="muted">{saving ? "Consultando…" : message}</small>
+    <small role="status">{message || (value && !available.includes(value) ? "Modelo no disponible" :
+      options.find(([key]) => key === value)?.[2])}</small>
   </div>;
+}
+
+function ClassicVoice() {
+  return <div className="speech-fields"><SpeechChoice kind="stt"/><SpeechChoice kind="voice"/></div>;
 }
 
 export default function TalkControl({ initial }: { initial: HardwareStatus }) {
