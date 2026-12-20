@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, AudioLines, Lock, Mic, MicOff, Send, Settings2, Square } from "lucide-react";
 
 import { useAudio, useSuspended } from "../lib/observe";
+import VoiceMenu from "./VoiceMenu";
 import { missingAudio } from "../lib/device";
 import type { HardwareStatus } from "../lib/status";
 import type { VoiceAction, VoiceStatus } from "../lib/conversation";
@@ -51,28 +52,14 @@ const engines = {
   voice: [], notice: [],
 };
 
-const voiceFamilies = [
-  { id: "mini", label: "Kitten" },
-  { id: "kokoro", label: "Kokoro" },
-] as const;
-
-function voiceFamily(key: string) {
-  return voiceFamilies.find(family => key.startsWith(family.id + "/"));
-}
-
 function SpeechChoice({kind}: {kind: keyof typeof engines}) {
   const [value, setValue] = useState("");
-  const [pendingFamily, setPendingFamily] = useState<(typeof voiceFamilies)[number]["id"]>();
   const [available, setAvailable] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const title = kind === "stt" ? "Reconocimiento de voz" : kind === "notice" ? "Avisos locales" : "Voz de Lux";
   const Icon = kind === "stt" ? Mic : AudioLines;
   const [options,setOptions] = useState<string[][]>(engines[kind]);
-  const grouped = kind === "voice";
-  const family = grouped ? pendingFamily ?? voiceFamily(value)?.id : undefined;
-  const familyOptions = family ? options.filter(([key]) => voiceFamily(key)?.id === family) : [];
-  const mainValue = family ? "family:" + family : value;
 
   async function load(next?: string) {
     setSaving(true);
@@ -90,7 +77,6 @@ function SpeechChoice({kind}: {kind: keyof typeof engines}) {
       }
       setAvailable(data.models ?? options.map(([key]) => key));
       setValue(data[kind]);
-      if (next) setPendingFamily(undefined);
       setMessage(next ? kind !== "stt" ? "Guardado para la próxima síntesis" : "Guardado para el próximo turno" : "");
     } catch { setMessage(next ? "No se pudo guardar" : "No se pudo consultar"); }
     finally { setSaving(false); }
@@ -98,47 +84,22 @@ function SpeechChoice({kind}: {kind: keyof typeof engines}) {
   useEffect(() => {
     void load();
     const update = () => {
-      if (!document.querySelector("#classic-" + kind + ":disabled")) void load();
+      if (!document.querySelector("#classic-" + kind + ":is(:disabled,[aria-disabled=true])")) void load();
     };
     window.addEventListener("focus", update);
     return () => window.removeEventListener("focus", update);
   }, [kind]);
   return <div className="speech-field">
-    <label htmlFor={"classic-" + kind}><Icon size={15} aria-hidden="true"/>{title}</label>
-    <select id={"classic-" + kind} disabled={saving || !value} value={mainValue}
-      onChange={event => {
-        const next = event.target.value;
-        const group = voiceFamilies.find(item => next === "family:" + item.id);
-        if (group) {
-          setPendingFamily(group.id);
-          setMessage("");
-        } else {
-          void load(next);
-        }
-      }}>
-      {!value && <option value="">{saving ? "Consultando…" : "Sin conexión"}</option>}
-      {options.map(([key, name]) => {
-        const group = grouped ? voiceFamily(key) : undefined;
-        if (!group) {
-          return <option key={key} value={key} disabled={!available.includes(key)}>{name}</option>;
-        }
-        const first = options.find(([candidate]) => voiceFamily(candidate)?.id === group.id)?.[0];
-        if (first !== key) return null;
-        const enabled = options.some(([candidate]) =>
-          voiceFamily(candidate)?.id === group.id && available.includes(candidate));
-        return <option key={group.id} value={"family:" + group.id} disabled={!enabled}>{group.label} ›</option>;
-      })}
-    </select>
-    {family && <select aria-label={"Voz de " + voiceFamilies.find(item => item.id === family)?.label}
-      disabled={saving} value={voiceFamily(value)?.id === family ? value : ""}
-      onChange={event => void load(event.target.value)}>
-      <option value="" disabled>Elige una voz</option>
-      {familyOptions.map(([key, name]) =>
-        <option key={key} value={key} disabled={!available.includes(key)}>{name.split(" · ").at(-1)}</option>)}
-    </select>}
-    <small role="status">{message || (pendingFamily && pendingFamily !== voiceFamily(value)?.id
-      ? "Elige una voz para guardar el cambio"
-      : value && !available.includes(value) ? "Modelo no disponible" : options.find(([key]) => key === value)?.[2])}</small>
+    <label id={"classic-" + kind + "-label"} htmlFor={"classic-" + kind}><Icon size={15} aria-hidden="true"/>{title}</label>
+    {kind === "voice" ?
+      <VoiceMenu value={value} available={available} options={options} saving={saving} onChange={load}/> :
+      <select id={"classic-" + kind} disabled={saving || !value} value={value}
+        onChange={event => void load(event.target.value)}>
+        {!value && <option value="">{saving ? "Consultando…" : "Sin conexión"}</option>}
+        {options.map(([key,name]) => <option key={key} value={key} disabled={!available.includes(key)}>{name}</option>)}
+      </select>}
+    <small role="status">{message || (value && !available.includes(value) ? "Modelo no disponible" :
+      options.find(([key]) => key === value)?.[2])}</small>
   </div>;
 }
 

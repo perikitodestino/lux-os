@@ -43,3 +43,7 @@
 ## 18 de diciembre de 2026 · Altavoces
 
 La [prueba de Audio](../../luxos/web/README.md#speaker-test) se desplegó en la Pi 5. Astro y compilación correctos. En una salida virtual de PipeWire se verificó la secuencia 73 % silenciado → 50 % audible → 73 % silenciado al parar. La Unitek permaneció al 70 % durante esa comprobación. Después el usuario oyó la canción en el equipo físico. Queda por verificar en la tarjeta real la restauración al terminar el tema completo.
+
+## 20 de diciembre de 2026 · Menú de voces
+
+En Windows, con la API simulada, se comprobó la apertura lateral de Piper, Kitten y Kokoro entre 320 y 1920 px, el cruce en diagonal hacia la última voz, el cierre al salir y la navegación con flechas y Escape. Se verificaron la selección táctil en móvil emulado, las marcas de grupo y voz y la conservación del valor anterior si falla el guardado. Recorrer grupos no envió cambios. Elegir otra voz envió una sola petición por selección.

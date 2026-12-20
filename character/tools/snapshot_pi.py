@@ -28,6 +28,7 @@ LEGACY_DB = ".local/share/lux-conversacion/dialogo.sqlite3"
 # source mirror and the deployed backup cover exactly the same voice controls.
 WEB_SOURCES = (
     "src/components/ConversationControl.tsx", "src/components/TalkControl.tsx",
+    "src/components/VoiceMenu.tsx",
     "src/components/Devices.tsx", "src/lib/conversation.ts", "src/lib/device.ts",
     "src/lib/updates.ts", "src/lib/observe.ts", "src/lib/status.ts", "src/lib/system.ts",
     "src/pages/conversation.astro", "src/pages/settings.astro",
