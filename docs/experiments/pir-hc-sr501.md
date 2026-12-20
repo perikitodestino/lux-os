@@ -31,4 +31,4 @@ Para Lux se comentó como opción usar el **PIR con el robot parado** para dispa
 
 ## Fuentes históricas
 
-[Lectura en RAM](../../archive/experiments/pir/read_pir.py) de 60 s con muestreo cada 20 ms y [lector USB](../../archive/experiments/pir/run_on_pi.py). Para repetir, adaptar al [banco RP2350](../../experiments/pico2w/README.md). Mantener libre el puerto del robot para telemetría.
+[Lectura en RAM](../../archive/experiments/pir/read_pir.py) de 60 s con muestreo cada 20 ms y [lector USB](../../archive/experiments/pir/run_on_pi.py). Para repetir, adaptar al [banco RP2040](../../experiments/pico-wh/README.md). Mantener libre el puerto del robot para telemetría.

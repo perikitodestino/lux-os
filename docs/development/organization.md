@@ -15,7 +15,7 @@ Pregúntate quién usa el material, dónde se ejecuta y si está integrado. Lux 
 | Instala, actualiza o configura un destino | `deploy/{pi5,pico,web}/` | Clasifica por lo que instala. Un servicio se define una vez. |
 | Ayuda al operador bajo demanda | `tools/` | Una utilidad de escritorio no forma parte del arranque del robot. |
 | Es un plano, esquema, modelo o ficha técnica redistribuible | `hardware/` | El archivo físico se guarda junto a su diseño. La justificación y las medidas comprobadas viven en `docs/hardware/`. |
-| Explora una hipótesis fuera del sistema activo | `experiments/<plataforma>/<tema>/` | Un ensayo puede fallar sin cambiar el programa residente. Para electrónica nueva usa `pico2w/`. |
+| Explora una hipótesis fuera del sistema activo | `experiments/<plataforma>/<tema>/` | Un ensayo puede fallar sin cambiar el programa residente. Para electrónica nueva usa `pico-wh/`. |
 | Comprueba automáticamente el comportamiento esperado | `tests/<destino>/` | Debe poder repetirse sin disponer del robot salvo pruebas de integración explícitas. |
 | Explica un hecho, razón, procedimiento o resultado | `docs/` | El conocimiento se encuentra por tema sin requerir el chat original. |
 | Carece de uso actual pero tiene valor histórico propio | `archive/` | Fuera de instalación, imports y guías operativas. Las versiones ordinarias ya las preserva Git. |
@@ -48,7 +48,7 @@ El cuerpo explica configuración, evidencia fechada y entorno, interpretación, 
 
 1. Busca por modelo o alias en [experimentos](../experiments/README.md). Actualiza la ficha existente si repites la misma prueba.
 2. Para una prueba nueva añade una fila al índice y una ficha. Distingue alimentación, pines, placa y propietario del puerto. Describe por separado datos medidos, lo observado por el usuario y las hipótesis.
-3. Solo el usuario cierra un ensayo interactivo. Registra el cierre, estado restaurado y qué sigue sin verificar. Una prueba antigua de la WH no acredita compatibilidad con la 2 W.
+3. Solo el usuario cierra un ensayo interactivo. Registra el cierre, estado restaurado y qué sigue sin verificar. Identifica la placa usada en cada resultado. Para repetirlo en otra placa, valida de nuevo el montaje.
 4. Si el resultado llega a LuxOS, incorpora su parte mantenida al destino correspondiente, suma una regresión si procede y enlaza desde la ficha. Retira duplicados de trabajo tras cotejarlos. Una demostración en pantalla acredita el cálculo, no el movimiento físico.
 5. Conserva fuera de Git cualquier dato privado o generado. Antes de archivar o retirar material único, comprueba su copia y registra por qué se conserva.
 
@@ -58,3 +58,7 @@ Valida [pruebas y documentación](testing.md). Comprueba enlaces, cambios en ín
 
 
 En los README de componentes aplica también título, alcance y estado. Mantén [el índice de docs](../README.md) por necesidades. Si creas una sección extensa dale su propio índice y ajusta la validación. Evita repetir el catálogo en AGENTS.md.
+
+## Retirar material
+
+Si una ruta pierde su función, quítala de las guías operativas y corrige sus consumidores. Archiva prototipos y material histórico con valor propio. Elimina cachés, compilados regenerables y duplicados ordinarios que Git ya conserva cuando no tengan consumidores. Prepara la recuperación antes de retirar una copia y revisa la rotación del personaje en su guía.

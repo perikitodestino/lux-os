@@ -22,13 +22,13 @@ def source_issues(base):
     if not any(path.startswith("docs/architecture/") and path.endswith(".md") for path in touched):
         yield "Policy change requires architecture documentation in the same commit"
     files = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard",
-        "--", "luxos/pi5", "luxos/web", "deploy", "tools/voice-messenger", "experiments/desktop/voice/lux-dice"],
+        "--", "luxos/pi5", "luxos/web", "deploy", "tools/voice-messenger", "tools/audio/lux-dice"],
         cwd=base).decode().split("\0")
     for name in sorted(set(files) - {""}):
         file = base / name
         if file.suffix not in {".ts", ".tsx", ".astro", ".mjs", ".js", ".py", ".sh", ".service", ""}:
             continue
-        if name in {"deploy/pi5/layout.py", "deploy/pi5/audit.py", "deploy/pi5/migrate_legacy.py"}:
+        if name in {"deploy/pi5/layout.py", "deploy/pi5/audit.py"}:
             continue
         if not file.is_file() or file.resolve() != file:
             yield f"Unexpected path {name}"

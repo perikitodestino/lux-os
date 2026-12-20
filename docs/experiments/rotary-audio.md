@@ -22,4 +22,4 @@ El usuario validó el mando mientras Lux le contaba una historia. Tras su confir
 
 ## Repetición
 
-El lector histórico permitía trazar con --trace y liberaba el puerto compartido con voz. Para nuevos ensayos usar la [Pico 2 W](../../experiments/pico2w/README.md) sin tocar los servicios ni el USB del robot.
+El lector histórico permitía trazar con --trace y liberaba el puerto compartido con voz. Para nuevos ensayos usar la [Pico WH](../../experiments/pico-wh/README.md) sin tocar los servicios ni el USB del robot.

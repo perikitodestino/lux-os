@@ -7,13 +7,13 @@
 
 El panel incluye un botón manual para alternar la bombilla mediante Govee, aunque el sensor esté desconectado. Consulta el estado antes de enviar una sola orden y muestra la confirmación o el error. El interruptor de palmadas sigue siendo independiente.
 
-A0 va a GP26 (ADC0), D0 a GP17 y G a tierra común. El [programa de banco](../../experiments/pico2w/sensors/sound/read_sound.py) registra mínimo, máximo y cambios de D0 cada 50 ms. El panel muestra amplitud pico a pico en unidades del ADC.
+A0 va a GP26 (ADC0), D0 a GP17 y G a tierra común. El [programa de banco](../../experiments/pico-wh/sensors/sound/read_sound.py) registra mínimo, máximo y cambios de D0 cada 50 ms. El panel muestra amplitud pico a pico en unidades del ADC.
 
-El lector de la Pi carga el programa en RAM con la opción `--sound` de [run_on_pi.py](../../experiments/pico2w/sensors/bmp180/run_on_pi.py). Usa el servicio temporal lux-sound con RuntimeDirectory=lux-sound. El modo sonido ocupa el USB del banco durante la prueba. Las primeras medidas se tomaron con A0 y D0 intercambiados. El montaje corregido usa 3V3, A0 en GP26 y D0 en GP17. El panel está en **Experimentos → Sonido y palmadas**.
+El lector de la Pi carga el programa en RAM con la opción `--sound` de [run_on_pi.py](../../experiments/pico-wh/sensors/bmp180/run_on_pi.py). Usa el servicio temporal lux-sound con RuntimeDirectory=lux-sound. El modo sonido ocupa el USB del banco durante la prueba. Las primeras medidas se tomaron con A0 y D0 intercambiados. El montaje corregido usa 3V3, A0 en GP26 y D0 en GP17. El panel está en **Experimentos → Sonido y palmadas**.
 
 ## Repetir el ensayo
 
-Desde una copia de `experiments/pico2w` en la Pi, identifica primero la [placa de banco](../../experiments/pico2w/README.md) y asigna su enlace USB verificado a `PORT`. Con pyserial disponible, arranca el lector cuando el puerto esté libre.
+Desde una copia de `experiments/pico-wh` en la Pi, identifica primero la [placa de banco](../../experiments/pico-wh/README.md) y asigna su enlace USB verificado a `PORT`. Con pyserial disponible, arranca el lector cuando el puerto esté libre.
 
 ```sh
 systemd-run --user --unit=lux-sound --collect \

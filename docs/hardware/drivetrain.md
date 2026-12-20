@@ -498,13 +498,13 @@ Las fases siguientes corresponden al montaje de cuatro canales. La prueba agrupa
 
 ### 16 de diciembre de 2026 · preparación en suelo
 
-Windows, Pico WH identificada por USB y RP2040 confirmado en REPL. Se compararon las cuatro fuentes residentes. Solo wheel_output.py difería del PC. Se cargaron en RAM la versión local de ese módulo y [floor_probe.py](../../deploy/pico/floor_probe.py) con allow_pulse=False. La placa publicó cuatro consignas PWM nulas durante búsqueda BLE. Son valores leídos por software, sin medición eléctrica ni validación de giro.
+Windows, Pico WH identificada por USB y RP2040 confirmado en REPL. Se compararon las cuatro fuentes residentes. Solo wheel_output.py difería del PC. Se cargaron en RAM la versión local de ese módulo y [floor_probe.py](../../archive/experiments/rp2040-drive/floor_probe.py) con allow_pulse=False. La placa publicó cuatro consignas PWM nulas durante búsqueda BLE. Son valores leídos por software, sin medición eléctrica ni validación de giro.
 
 El ensayo se pierde al reiniciar. No pertenece al manifiesto de arranque. Tras neutro, A más stick izquierdo recto hacia delante supera el umbral del ensayo. El modo seco consume el intento con consignas nulas. No habilitar potencia sin coordinarlo con José Antonio. Los límites propuestos de 30 % y 180 ms son provisionales. Falta validar el enlace, el corte y el sentido físico.
 
 ### 16 de diciembre · mando en suelo RC50H
 
-Tras el ensayo de impulso se pasó a control temporal con A mantenido. El usuario confirmó giro correcto y avance invertido en el primer montaje. La fuente [floor_control.py](../../deploy/pico/floor_control.py) invierte traslación conservando giro, limita al 50 % y elimina la caducidad de 1,5 s por petición expresa. Un informe sin cambios sigue vigente hasta nuevo informe o desconexión detectada. El temporizador de bloqueo del bucle es independiente.
+Tras el ensayo de impulso se pasó a control temporal con A mantenido. El usuario confirmó giro correcto y avance invertido en el primer montaje. La fuente [floor_control.py](../../archive/experiments/rp2040-drive/floor_control.py) invierte traslación conservando giro, limita al 50 % y elimina la caducidad de 1,5 s por petición expresa. Un informe sin cambios sigue vigente hasta nuevo informe o desconexión detectada. El temporizador de bloqueo del bucle es independiente.
 
 RC50H usa StickMixer de drive.py. Bloqueo horizontal a 15° hasta salir de 19°, vertical a 10° hasta salir de 14°, transición gradual hacia las diagonales. Siete pruebas de cálculo en Windows. Carga solo en RAM sobre WH identificada, concatenando drive.py, wheel_output.py y floor_control.py sin reimportar drive desde flash. No sustituye main.py ni activa este filtro en el simulador residente.
 
@@ -512,7 +512,7 @@ El usuario informó de una mejora clara al desviarse ligeramente del eje y de at
 
 **Qué se consiguió.** Desde los botones TEST del Cytron se pasó al control por GameSir directo a la Pico 2 W, con la KAVAN para los motores y el USB del PC para la WH. El impulso corto produjo sonido sin desplazamiento claramente observado. Con el ensayo de 1,5 s el usuario sí observó desplazamiento y distinguió el sentido invertido. Después se pasó a conducción sostenida. Queda por confirmar explícitamente cada sentido tras la corrección. La Pi 5 y el panel quedaron fuera de ese recorrido de control.
 
-**Cómo funcionaba el último ensayo.** [RC50H](../../deploy/pico/floor_control.py) requiere enlace, neutro sin botones y A mantenido para conducir. B desarma. Usa PWM a 16 kHz, intervalos nominales de 40 ms, rampa independiente y espera de 80 ms en inversión. El temporizador de 150 ms protege ante bloqueo del bucle. Esos plazos son del código. No se midió la distancia de frenado ni la latencia física ante desconexión. La salida de diagnóstico RC50H no es la trama LUXRC1 del panel.
+**Cómo funcionaba el último ensayo.** [RC50H](../../archive/experiments/rp2040-drive/floor_control.py) requiere enlace, neutro sin botones y A mantenido para conducir. B desarma. Usa PWM a 16 kHz, intervalos nominales de 40 ms, rampa independiente y espera de 80 ms en inversión. El temporizador de 150 ms protege ante bloqueo del bucle. Esos plazos son del código. No se midió la distancia de frenado ni la latencia física ante desconexión. La salida de diagnóstico RC50H no es la trama LUXRC1 del panel.
 
 **Incidencias separadas.** En el [estudio de diagonales](../experiments/stick-sectors.md) se reprodujo la caída de consigna por software con entradas sintéticas. A 45° y recorrido circular completo se pidieron +34 y +10. A 60° se pidieron +18 y 0. La [goma de una rueda](chassis.md) patinó de forma esporádica según el usuario. No atribuirle el defecto del stick. Tampoco se verificó la hipótesis de batería baja.
 

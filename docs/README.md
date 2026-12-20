@@ -6,7 +6,7 @@
 | Pregunta | Destino |
 | --- | --- |
 | ¿Qué es Lux y hacia dónde va? | [Visión](project/vision.md) · [Etapas](project/roadmap.md) |
-| ¿Cómo quedó y qué falta? | [Estado comprobado](project/current-state.md) · [Pendientes](project/backlog.md) · [Agenda del 18 de diciembre](project/agenda-2026-12-18.md) · [Decisiones](project/decisions/README.md) |
+| ¿Cómo quedó y qué falta? | [Estado comprobado](project/current-state.md) · [Pendientes](project/backlog.md) · [Decisiones](project/decisions/README.md) |
 | ¿Dónde se instala en la Pi? | [Distribución](architecture/pi5-layout.md) · [Ajustes](architecture/configuration.md) · [Conservación](architecture/storage-policy.md) · [Despliegue](installation/deployment.md) |
 | ¿Dónde corre cada función? | [Arquitectura](luxos/architecture.md) · [Panel](../luxos/web/README.md) · [Telemetría](luxos/protocols/drive.md) |
 | ¿Cómo diseñar o ampliar el panel? | [Guía de diseño](design/README.md) · [Rutas](design/information-architecture.md) · [Sistema visual](design/design-system.md) · [Impeccable](design/impeccable.md) · [Interacción](design/interaction.md) · [Revisión](design/quality-checklist.md) |
@@ -16,7 +16,7 @@
 | ¿Qué ideas hay para la alimentación y el control térmico a largo plazo? | [Baterías, UPS y recarga](hardware/power.md) · [Sondas y diagnóstico térmico](hardware/thermal-monitoring.md) |
 | ¿Cómo pasa Lux del coche virtual a los cuatro TT? | [Tracción · GameSir, telemetría, Cytron, firmware, puesta en marcha y ajuste por rueda](hardware/drivetrain.md) |
 | ¿Qué alternativas a los TT se estudiaron para futuras versiones de Lux? | [Pololu 25D y 37D · referencias de calidad y coste](hardware/motor-options.md) |
-| ¿Qué se probó? | [Experimentos por alias, componente o GPIO](experiments/README.md) · [Banco RP2040](../experiments/pico2w/README.md) |
+| ¿Qué se probó? | [Experimentos por alias, componente o GPIO](experiments/README.md) · [Banco RP2040](../experiments/pico-wh/README.md) |
 | ¿Cómo reconstruir o actualizar? | [Recuperación](installation/recovery.md) · [Pi 5](installation/pi5.md) · [Pico](installation/pico.md) · [Entorno web](installation/web-environment.md) · [Servicios y retorno](installation/services.md) |
 | ¿Cómo contribuir? | [Organización y documentación](development/organization.md) · [Git](development/git-workflow.md) · [Validaciones](development/testing.md) · [Diagnóstico](development/troubleshooting.md) |
 | ¿Qué se conserva por historia? | [Archivo](../archive/README.md) · [Cotejo de la migración](../archive/documents/migration-2026-12-12.md) |

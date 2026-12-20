@@ -11,7 +11,7 @@ Con un único MDD3A las dos ruedas de cada lado comparten señal. Las tablas dan
 
 ## Reconstrucción de RC50H
 
-Se importa `StickMixer` de [drive.py](../../luxos/pico/drive.py), con el factor 0,5 de [floor_control.py](../../deploy/pico/floor_control.py), suponiendo control habilitado. Se separa la consigna de las rampas y de la corrección de polaridad y orden `(-R, -L)`. El cálculo del residente usa otra ruta. En la tabla cada muestra parte del centro.
+Se importa `StickMixer` de [drive.py](../../luxos/pico/drive.py), con el factor 0,5 de [floor_control.py](../../archive/experiments/rp2040-drive/floor_control.py), suponiendo control habilitado. Se separa la consigna de las rampas y de la corrección de polaridad y orden `(-R, -L)`. El cálculo del residente usa otra ruta. En la tabla cada muestra parte del centro.
 
 El stick simulado describe una circunferencia de radio 127 alrededor de (128, 128). Cada coordenada se redondea a un byte. Los ángulos se miden desde arriba hacia la derecha. Conviene distinguir una diagonal circular de la esquina de un cuadrado. A 45° se obtiene (218, 38). Una entrada (255, 0) en RC50H daría +50 / 0. No se conoce la envolvente exacta del mando en aquella prueba.
 

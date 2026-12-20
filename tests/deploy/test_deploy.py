@@ -7,7 +7,6 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "deploy/pi5"))
 import deploy
 import layout
-from migrate_legacy import convert
 
 
 class Deployment(unittest.TestCase):
@@ -17,17 +16,6 @@ class Deployment(unittest.TestCase):
             self.assertEqual(deploy.affected({}, {path:"abc"}), {target})
             self.assertEqual(deploy.affected({path:"abc"}, {}), {target})
         self.assertEqual(deploy.affected({}, {"pi5/modules/paths.py":"abc"}), set(layout.UNITS))
-
-    def test_legacy_config(self):
-        import tomllib
-        old = ('[modules.conversation]\nenabled=true\npico_port="/dev/serial/by-id/robot"\n'
-               'whisper_threads=4\n[playback]\nvoice="a"\nlive_volume=0.75\n')
-        new = tomllib.loads(convert(old))
-        self.assertEqual(new["movement"]["port"], "/dev/serial/by-id/robot")
-        self.assertEqual(new["modules"]["conversation"], {"whisper_threads":4})
-        self.assertEqual(new["playback"], {"live_volume":0.75})
-        with self.assertRaises(RuntimeError):
-            convert(old + "[movement]\nport='a'\n")
 
     def test_failure_after_switch_restores_previous_software_only(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()

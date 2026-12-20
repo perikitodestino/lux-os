@@ -45,7 +45,7 @@ El control posterior comprueba servicio, preferencias, integridad SQLite, socket
 
 Sigue [verificación](services.md). Guarda en el PC una nueva copia del personaje cuando cambien voz o fuentes. Revisa el informe de conservación. Si queda un temporal por un corte, identifica al propietario y confirma que no está en uso antes de retirarlo. Registra evidencias y límites en la ficha pertinente.
 
-El paso desde la distribución anterior usa [migrate_legacy.py](../../deploy/pi5/migrate_legacy.py) exclusivamente durante la transición inicial. Requiere copia verificada en Windows, cotejo de las bases y perfil, y revisión del inventario exacto antes de archivar. No se incluye en el software activo. Las rutas históricas se conservan dentro del respaldo privado de migración.
+La transición inicial dejó como referencia histórica [migrate_legacy.py](../../archive/tools/pi5/migrate_legacy.py) exclusivamente durante la transición inicial. Requiere copia verificada en Windows, cotejo de las bases y perfil, y revisión del inventario exacto antes de archivar. No se incluye en el software activo. Las rutas históricas se conservan dentro del respaldo privado de migración.
 
 ## Transición del 18 de diciembre de 2026
 

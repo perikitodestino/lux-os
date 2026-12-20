@@ -43,7 +43,7 @@ python character/tools/snapshot_pi.py --verify (Join-Path $copy.FullName 'charac
 1. Identifica el respaldo más reciente con el historial deseado y compruébalo con `--verify`. Guarda la copia que tenga el estado más reciente del personaje y la copia completa con los recursos de voz compatibles.
 2. Sigue [la reinstalación de la Pi](../docs/installation/recovery.md) y deja la voz detenida mientras recuperas el estado. Instala el código y los entornos para la versión de Raspberry Pi OS de destino. Las copias de los entornos originales también quedan disponibles para inspección.
 3. Con las unidades detenidas recupera en una ubicación privada y vacía las bases autocontenidas bajo ~/Lux/character/memory y el perfil en ~/Lux/character/profile/profile.txt. Si ya hay estado, detente, respáldalo y coteja antes de elegir una versión. No mezcles WAL o SHM de distintas copias.
-4. Integra los [ajustes](../docs/architecture/configuration.md) en sus propios destinos. Para copias antiguas consulta el manifiesto y [la migración](../deploy/pi5/migrate_legacy.py) como referencia del mapeo. Nunca reemplaces la instalación completa con una extracción del respaldo.
+4. Integra los [ajustes](../docs/architecture/configuration.md) en sus propios destinos. Para copias antiguas consulta el manifiesto y [la migración](../archive/tools/pi5/migrate_legacy.py) como referencia del mapeo. Nunca reemplaces la instalación completa con una extracción del respaldo.
 5. Comprueba los hashes y la integridad de la base restaurada, así como la identidad cargada para el modo elegido. Activa la voz conforme a la preferencia del usuario. La comprobación de la copia en Windows ya abre SQLite y verifica su integridad. La recuperación de una Pi recién formateada sigue pendiente de un ensayo completo.
 
 ## Mantener el código en las dos ubicaciones
@@ -64,3 +64,7 @@ Las copias nuevas registran presencia del perfil y huellas de los pesos. Para ve
 En el primer uso la base añade de forma compatible las tablas de entrega de respuestas y procedencia de recuerdos. Los turnos anteriores se conservan. La entrega fallida no se incluye como respuesta escuchada. Volver a una versión anterior no requiere eliminar tablas ni restaurar una base antigua. La recuperación de audio fallido vive solo en RAM, con caducidad de cinco minutos. No forma parte de las copias.
 
 La copia completa incluye models/tts-v1 y runtime/tts-v1 cuando están instalados. Para migrar de soporte conservar esa copia además del estado del personaje. Los motores de comparación podrán retirarse tras la elección del usuario. No borrar el perfil ni el historial al limpiar modelos.
+
+## Rotación en Windows
+
+Conservar las tres copias de estado verificadas más recientes y una copia completa verificada. La copia de estado protege el perfil, las conversaciones y la configuración. La completa conserva además los motores necesarios para reconstruir el entorno. Reemplazar la completa después de cambios en modelos o dependencias cuando la nueva supere la verificación. Antes de retirar una copia, comprobar SHA-256 e integridad SQLite de las que quedan y conservar aparte los respaldos singulares de migración. Aplicar esta revisión de forma manual, sin purga automática de datos del personaje.

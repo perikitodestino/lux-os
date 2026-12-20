@@ -12,7 +12,7 @@ import tarfile
 SOURCE = Path(__file__).resolve().parents[2]
 SCOPE = ("luxos/pi5", "luxos/web", "tests/pi5", "tests/web", "tests/deploy",
          "deploy/pi5", "deploy/web/lux-web.service", "deploy/pico/link.py",
-         "experiments/desktop/voice/lux-dice")
+         "tools/audio/lux-dice")
 RECEIVE = """
 import hashlib,io,os,subprocess,sys,tarfile,tempfile
 from pathlib import Path
@@ -43,8 +43,6 @@ with tempfile.TemporaryDirectory(dir=dest,prefix="source-") as work:
             command=["python3","deploy/pi5/wake_assets.py"]
         elif args[0]=="bootstrap":
             command=["bash","deploy/pi5/install-dependencies.sh",*args[1:]]
-        elif args[0] in ("migrate","archive"):
-            command=["python3","deploy/pi5/migrate_legacy.py",*args]
         else:
             command=["python3","deploy/pi5/deploy.py",*args]
         code=subprocess.run(command).returncode
