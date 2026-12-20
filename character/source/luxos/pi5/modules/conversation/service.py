@@ -8,7 +8,7 @@ import time
 import wave
 
 from modules.listening.audio import Capture, has_voice, transcribe
-from modules.playback.audio import speak, speech_options, selected_voice
+from modules.playback.audio import play, speak, speech_options, selected_voice, synthesize
 from .resident import resident
 from modules.listening.recognition import Engines, FILES, ResidentCapture, selected
 from .progressive import ProgressiveCapture
@@ -125,20 +125,31 @@ class TurnWorker:
                 self.dialogue = Dialogue()
             if self.sentences:
                 speech = Speech(capture.path.parent, released_at, self.stop, **self.audio_settings)
-                with self.dialogue.delivery(speech), speech:
-                    try:
-                        answer = self.dialogue.reply(phrase, speech=speech if self.stream else None)
-                        LOG.info("Diálogo completo +%.3fs", time.monotonic()-released_at)
-                    except Exception as error:
-                        LOG.warning("Diálogo interrumpido (%s), parcial=%s", type(error).__name__, speech.started)
-                        if speech.started:
-                            message = "Puedes decir reintenta." if continuing else "En la próxima petición puedes decir reintenta."
-                            speech.enqueue("Se ha cortado la respuesta. " + message)
-                            return continuing and not self.stop.is_set()
-                        answer = "No he podido pedir una respuesta. Puedes decir reintenta."
-                    if not self.stop.is_set():
-                        speech.finish(answer)
-                return continuing and not self.stop.is_set()
+                try:
+                    with self.dialogue.delivery(speech), speech:
+                        try:
+                            answer = self.dialogue.reply(phrase, speech=speech if self.stream else None)
+                            LOG.info("Diálogo completo +%.3fs", time.monotonic()-released_at)
+                        except Exception as error:
+                            LOG.warning("Diálogo interrumpido (%s), parcial=%s", type(error).__name__, speech.started)
+                            if speech.started:
+                                message = "Puedes decir reintenta." if continuing else "En la próxima petición puedes decir reintenta."
+                                speech.enqueue("Se ha cortado la respuesta. " + message)
+                                return continuing and not self.stop.is_set()
+                            answer = "No he podido pedir una respuesta. Puedes decir reintenta."
+                        if not self.stop.is_set():
+                            speech.finish(answer)
+                    return continuing and not self.stop.is_set()
+                except (OSError, EOFError, ValueError, wave.Error, subprocess.SubprocessError):
+                    if self.stop.is_set():
+                        return False
+                    LOG.warning("No se pudo reproducir el turno", exc_info=True)
+                    repair = ("Di reintenta." if self.dialogue.retry_id
+                              else "Repite la petición.")
+                    target = capture.path.parent / "delivery-error.wav"
+                    synthesize("Se ha cortado mi respuesta. " + repair, target)
+                    play(target, volume=self.audio_settings.get("volume", .60))
+                    return continuing and not self.stop.is_set()
             with self.dialogue.delivery():
                 start = time.monotonic()
                 try:

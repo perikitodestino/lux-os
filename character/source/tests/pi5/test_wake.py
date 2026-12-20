@@ -34,6 +34,32 @@ class WakeTests(unittest.TestCase):
         self.assertEqual(self.events(length=70), ["detected", "turn"])
         self.assertEqual(self.events(follow=True), ["turn"])
 
+    def test_wake_then_pause_then_request_keeps_one_capture(self):
+        for milliseconds in (1000, 2000, 3000, 4000, 5000):
+            limit = (milliseconds + 31) // 32
+            for frames in (18, 180, 1250, 3750):
+                for gap in (0, 21, limit - 1):
+                    with self.subTest(pause=milliseconds, speech_frames=frames, gap=gap):
+                        segment = Segment(lambda _: [dict(word="lux", conf=.99, start=.15, end=.56)],
+                                          False, pause=lambda: milliseconds)
+                        feed = lambda levels: [segment.feed(bytes(1024), p) for p in levels]
+                        events = feed([0] * 8 + [1] * 12 + [0] * gap + [1] * frames)
+                        self.assertNotIn("prompt", events)
+                        self.assertNotIn("turn", events)
+                        events.extend(feed([0] * limit))
+                        self.assertEqual([x for x in events if x], ["speech", "detected", "turn"])
+
+    def test_wake_only_waits_for_configured_pause(self):
+        for ms in (1000, 2000, 3000, 4000, 5000):
+            segment = Segment(lambda _: [dict(word="lux", conf=.99, start=.15, end=.56)],
+                              False, pause=lambda: ms)
+            for level in [0] * 8 + [1] * 12:
+                segment.feed(bytes(1024), level)
+            limit = (ms + 31) // 32
+            events = [segment.feed(bytes(1024), 0) for _ in range(limit)]
+            self.assertNotIn("prompt", events[:-1])
+            self.assertEqual(events[-1], "prompt")
+
     def test_negatives(self):
         for word in ("luz", "lucas", "[unk]"):
             self.assertEqual(self.events(word), ["similar" if word == "luz" else "other"])

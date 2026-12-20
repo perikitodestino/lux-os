@@ -138,14 +138,14 @@ class Segment:
             self.end = first["end"]
             return "detected"
         if self.accepted:
-            if self.gap >= 21 and not self.follow and (self.size-self.gap)*.032 <= self.end + .16:
-                return "prompt"
             if self.follow and self.age <= self.gap + 1 and self.gap >= 6:
                 waited = self.wait + self.age - 1
                 self.reset()
                 self.wait = waited
                 return "noise"
             if self.gap >= self.end_frames:
+                if not self.follow and (self.size - self.gap) * .032 <= self.end + .16:
+                    return "prompt"
                 return "turn"
 
 

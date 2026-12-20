@@ -131,6 +131,28 @@ class Audit(unittest.TestCase):
             worker(clip, 0)
             self.assertIsNone(worker.failed_audio.take())
 
+    def test_synthesis_failure_is_announced_and_answer_can_be_retried(self):
+        from modules.conversation.service import TurnWorker
+        from threading import Event
+
+        worker = TurnWorker({}, 4, Event())
+        worker.dialogue = self.lux
+        worker.sentences = True
+        worker.audio_settings["render"] = Mock(side_effect=OSError("test renderer failure"))
+        clip = Mock(path=self.root / "sample.wav", continuous=True, invoked=False)
+        with patch("modules.conversation.service.has_voice", return_value=True), patch.object(
+                worker, "recognize", return_value="Cuéntame una historia"), patch(
+                "modules.conversation.service.synthesize") as warning, patch(
+                "modules.conversation.service.play") as play:
+            self.assertTrue(worker(clip, 0))
+
+        warning.assert_called_once_with("Se ha cortado mi respuesta. Di reintenta.",
+                                        self.root / "delivery-error.wav")
+        play.assert_called_once_with(self.root / "delivery-error.wav", volume=.60)
+        self.assertFalse(self.lux.real.recent())
+        self.assertEqual(self.lux.reply("reintenta"), "OK")
+        self.request.assert_called_once()
+
     def test_all_windows(self):
         for seconds in (5, 10, 15, 20, 30, 45, 60):
             seg = Segment(None, True, seconds)
