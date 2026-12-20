@@ -10,7 +10,7 @@ class Recognition(unittest.TestCase):
     def test_preference(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(stt, "CONVERSATION", Path(temp)):
             self.assertEqual(stt.selected(), "base")
-            for key in ("base", "q8", "hitz8", "fast", "surus"):
+            for key in ("base", "q8", "hitz8", "fast"):
                 (Path(temp) / "stt").write_text(key + "\n")
                 self.assertEqual(stt.selected(), key)
             (Path(temp) / "stt").write_text("../unexpected")
@@ -23,7 +23,7 @@ class Recognition(unittest.TestCase):
                 channel = unittest.mock.MagicMock()
                 channel.recv.return_value = b"ready\n"
                 pair.return_value = channel, unittest.mock.MagicMock()
-                engines.switch("surus")
+                engines.switch("fast")
                 engines.switch("q8")
                 start.return_value.kill.assert_called_once()
                 self.assertIsNone(engines.channel)

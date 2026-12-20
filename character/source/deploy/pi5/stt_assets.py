@@ -19,7 +19,7 @@ def install():
         work = Path(tmp)
         stage = work / "weights"
         entries = (HERE / "stt.sha256").read_text().splitlines()
-        require(len(entries) == 10, "Incomplete STT manifest")
+        require(len(entries) == 6, "Incomplete STT manifest")
         for entry in entries:
             digest, name = entry.split()
             target = safe(models if models.exists() else stage, Path(name).relative_to("models"))
@@ -35,7 +35,7 @@ def install():
                             "--no-cache-dir", "--no-compile", "--target", libs,
                             "-r", HERE / "stt.lock"], check=True)
         subprocess.run(["python3", "-BS", "-c",
-                        "import sys; sys.path.insert(0,sys.argv[1]); import faster_whisper,sherpa_onnx",
+                        "import sys; sys.path.insert(0,sys.argv[1]); import faster_whisper",
                         libs], check=True)
         if not runtime.exists():
             libs.rename(runtime)

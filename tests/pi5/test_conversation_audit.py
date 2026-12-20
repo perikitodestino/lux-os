@@ -310,4 +310,4 @@ class Audit(unittest.TestCase):
         for text in (self.lux.hardware, (dialogue.APP / "live_identity.txt").read_text(encoding="utf8")):
             self.assertIn("ha rodado", text)
             self.assertIn("conectada", text)
-        self.assertIn("Surus", self.lux.hardware)
+        self.assertIn("Whisper", self.lux.hardware)

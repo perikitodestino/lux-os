@@ -163,7 +163,6 @@ La prueba de estrés intercalaba una frase repetida doce veces entre marcadores 
 | Motor | Audio | Resultado observado | Marcadores en el orden indicado |
 | --- | ---: | --- | --- |
 | Faster Whisper INT8 | 85,528 s | Venció la lectura del socket a los 120 s. El trabajador se cerró sin texto. | Sin resultado |
-| Surus | 82,952 s | 207 palabras, 17,46 s de ensayo | 1 / 1 / 1 / 12 |
 | Whisper Base Q8 | 82,952 s | 147 palabras, 13,89 s | 0 / 1 / 1 / 8 |
 | HiTZ Q8 | 82,952 s | 84 palabras, 13,35 s. Cola repetitiva en la salida. | 1 / 0 / 1 / 4 |
 | Whisper Base | 82,952 s | 147 palabras, 28,80 s | 0 / 1 / 1 / 8 |
@@ -225,7 +224,7 @@ El corte natural exige 600 ms con todos los picos por debajo de 240 en las trama
 
 **Corrección propuesta.** Mantener el candidato en un pequeño búfer hasta distinguir la petición o añadir al protocolo una operación para descartar solo el flujo actual. Exigir confirmación de reinicio de flujo y aislamiento de muestras entre turnos. Reservar la muerte del proceso para fallos, cambios de modelo o apagado.
 
-**Validación.** Diez secuencias «Lux → Dime → pregunta» con Faster y Surus. Contar procesos y recargas, confirmar que no se transcribe el aviso, que la primera palabra sigue presente y que cancelar no contamina el turno siguiente.
+**Validación.** Diez secuencias «Lux → Dime → pregunta» con Faster. Contar procesos y recargas, confirmar que no se transcribe el aviso, que la primera palabra sigue presente y que cancelar no contamina el turno siguiente.
 
 <a id="memoria"></a>
 ## M · Diálogo y memoria del personaje
@@ -496,11 +495,11 @@ Son comprobaciones anteriores. La completa corresponde a una versión anterior a
 
 **Ubicación.** C/hardware.txt:1, C/live_identity.txt:5, C/dialogue.py:205–211,283–290, [historial de tracción](../hardware/drivetrain.md) en las líneas 481, 503 y 519 de la revisión.
 
-**Evidencia e impacto.** Los dos modos presentan la tracción física como pendiente. Ya hay ensayos en suelo documentados, aunque quedan validaciones del montaje. Clásico describe la transcripción local únicamente mediante Whisper y permite seleccionar también Surus. Que el robot haya rodado no acredita que esté conectado en ese instante ni que el diálogo pueda controlar las ruedas. El texto fijo puede generar explicaciones contradictorias sobre quién es Lux y qué tiene disponible.
+**Evidencia e impacto.** Los dos modos presentan la tracción física como pendiente. Ya hay ensayos en suelo documentados, aunque quedan validaciones del montaje. Clásico describe la transcripción local únicamente mediante Whisper. Que el robot haya rodado no acredita que esté conectado en ese instante ni que el diálogo pueda controlar las ruedas. El texto fijo puede generar explicaciones contradictorias sobre quién es Lux y qué tiene disponible.
 
 **Corrección propuesta.** Mantener separados la identidad estable aprobada, los hitos ya alcanzados, el equipo actualmente conectado y las acciones que la conversación tiene permiso y capacidad de ejecutar. Aportar solo información comprobable y coherente con la modalidad actual. Preservar el carácter, el perfil privado y el alcance de las herramientas. Sincronizar las fuentes del personaje cuando se autorice el cambio.
 
-**Validación.** Inspeccionar las instrucciones preparadas para ambos modos, con y sin plataforma conectada, y con Whisper o Surus. Deben reconocer las pruebas ya realizadas sin inventar lectura de sensores o capacidad de conducir desde una conversación.
+**Validación.** Inspeccionar las instrucciones preparadas para ambos modos, con y sin plataforma conectada, y con Whisper. Deben reconocer las pruebas ya realizadas sin inventar lectura de sensores o capacidad de conducir desde una conversación.
 
 <a id="plan"></a>
 ## Orden propuesto para corregir, pendiente de autorización
@@ -531,7 +530,7 @@ Esta matriz describe las pruebas **pendientes tras una corrección**. No represe
 | Relato sostenido | 2, 5, 10 y 20 min con frases variadas y marcadores por minuto. Repetir el caso continuo y el de frases repetidas. Comparar en velocidad real y alimentando el detector por bloques. | Secuencia de muestras sin huecos ni duplicados. Registrar por separado errores lingüísticos del STT. Una respuesta por relato. Memoria y cola acotadas, sin crecimiento residual entre turnos. |
 | Pausas | Ajustes de 1, 2, 3, 4 y 5 s. Inyectar un silencio un bloque por debajo y otro justo en el umbral redondeado a 32 ms. | El primero no envía y el segundo cierra una sola vez. La decisión tomada al empezar no cambia a mitad de frase. |
 | Sesión oral | Una respuesta, conversación, nombre aislado, petición unida al nombre, despedida, ruido, silencio y nueva invocación. Probar las siete ventanas positivas. | Un «Dime» local cuando corresponda. Sin consultas por mero silencio. Rearme sin excepción, eco, bucle de avisos o necesidad de repetir el nombre tras cada turno de conversación. |
-| Modelos | Base, Base Q8, HiTZ Q8, Faster y Surus. Alternar arranque en frío, motor listo, cancelación de candidato y error de proceso. | El selector coincide con el proceso que trabajó. Diagnóstico de fallo específico y recuperación del turno permitido. Cero sustituciones ocultas. |
+| Modelos | Base, Base Q8, HiTZ Q8, Faster. Alternar arranque en frío, motor listo, cancelación de candidato y error de proceso. | El selector coincide con el proceso que trabajó. Diagnóstico de fallo específico y recuperación del turno permitido. Cero sustituciones ocultas. |
 | Memoria | Copias artificiales con hechos similares, dos hilos, pendientes antiguos, correcciones, rectificaciones y modo pez. | Comprobar filas, índice y petición final simulada. Ni modificación de temas ajenos ni reaparición de un dato retirado por las rutas acordadas. |
 | Generación y audio | Eventos completos, incompletos, divergentes o lentos. Fallar antes del primer PCM, en medio y al final. | Número de peticiones conocido. Cero duplicados. El estado distingue texto guardado, audio parcialmente enviado y salida terminada. Recuperación local cuando ya hay texto completo. |
 | Web | Mantener pulsado y grabar con bloqueo. Perder confirmaciones, pausar la vista, cambiar de pestaña, navegar y usar dos clientes a la vez. | No hay controles incompatibles con el estado. Se conserva la propiedad válida, se explica la caducidad y no se envía la toma sin la acción prevista. |
@@ -577,7 +576,7 @@ El informe anterior conserva el diagnóstico original. Esta sección distingue l
 | M01–M02 | Temas exactos para correcciones y olvidos. Pruebas de valor compartido, cambio de tema, retractación, corrección y reinicio. | La comprensión de órdenes sigue siendo por patrones. |
 | A01–A02 | Casos en los bloques 1.874 y 1.875, entradas de hasta 20 min simulados con las cinco pausas y ambas rutas. Espera sin voz en las siete ventanas. | Los 20 min son tramas simuladas. No se han transcrito veinte minutos de habla humana. |
 | A03–A06 | Reserva de captura, ventana fijada durante la toma, aviso de reproducción concurrente, impulso aislado, anotaciones y lecturas parciales. | Falta una prueba física con música simultánea, desconexión de dispositivo y ruido ambiental. |
-| B01–B04 | Bloques acotados, confirmación de progreso, reinicio de flujo y recuperación de fallo en RAM. Ensayo de 85,008 s con 14 repeticiones del marcador. Faster, Surus, Base y Q8 conservaron 14. HiTZ conservó 5 y, tras acortar la ventana con pausas, 14 en otra toma de 75,824 s. Se detuvo una variante anterior de Faster lenta. Se comprobó conservación de PID tras cancelar en ambos motores residentes. | El segundo PCM de HiTZ es distinto. El recuento no mide exactitud. Falta comparar habla espontánea continua y latencia real. Los temporales de trabajo crecen con el audio. |
+| B01–B04 | Bloques acotados, confirmación de progreso, reinicio de flujo y recuperación de fallo en RAM. Ensayo de 85,008 s con 14 repeticiones del marcador. Faster, Base y Q8 conservaron 14. HiTZ conservó 5 y, tras acortar la ventana con pausas, 14 en otra toma de 75,824 s. Se detuvo una variante anterior de Faster lenta. Se comprobó conservación de PID tras cancelar en el motor residente. | El segundo PCM de HiTZ es distinto. El recuento no mide exactitud. Falta comparar habla espontánea continua y latencia real. Los temporales de trabajo crecen con el audio. |
 | M03–M07 | Pruebas de contexto, subcadenas, memoria anterior, orden de reintento, credencial ausente, pez e historia larga. Se mantienen los hilos relacionados. | La exclusión de datos históricos sin procedencia es heurística. No garantiza retirar paráfrasis arbitrarias. Límite por caracteres del historial reciente, sin cortar el mensaje actual. |
 | R01–R04 | Ensayos de respuesta incompleta, fallo de sintetizador, repetición sin red después de reiniciar, divergencia de puntuación y parada de un flujo bloqueado. | Se conserva el criterio de evitar una segunda llamada automática con texto ya encolado. Faltan apagados reales durante bloqueo de controladores y red. La salida de audio no certifica el estado físico del amplificador. |
 | W01–W04 | Pruebas Python y navegador aislado. Inicio aceptado con respuesta perdida, recuperación de controles, caducidad anunciada, ajuste actualizado al recuperar foco y rechazo por cambio de generación. Fallo de supervisor y segundo intento simulado. | Sin desconexión física de la LAN ni dos usuarios reales. |

@@ -79,7 +79,7 @@ En la Pi 5 se probó con intervalo de un segundo, salida WAV silenciosa, ambas v
 
 ## Reconocimiento de voz · 19 de diciembre de 2026
 
-En Conversación, modo clásico, el selector guarda en la Pi el modelo para la próxima captura. Whisper Base es el original. Base Q8 y HiTZ Q8 español usan whisper.cpp y el procesamiento progresivo. Faster Whisper Base INT8 adelanta bloques largos y termina el tramo pendiente al cerrar. Surus Zipformer procesa PCM durante el habla. Solo el motor residente elegido permanece cargado entre turnos. Cambiarlo libera el anterior al quedar libre. Vosk y Silero siguen gestionando la invocación y los silencios. La síntesis de voz es independiente. Las pruebas sintéticas no establecen precisión con la voz del propietario. Véase [recuperación](../installation/recovery.md).
+En Conversación, modo clásico, el selector guarda en la Pi el modelo para la próxima captura. Whisper Base es el original. Base Q8 y HiTZ Q8 español usan whisper.cpp y el procesamiento progresivo. Faster Whisper Base INT8 adelanta bloques largos y termina el tramo pendiente al cerrar. Solo el motor residente elegido permanece cargado entre turnos. Cambiarlo libera el anterior al quedar libre. Vosk y Silero siguen gestionando la invocación y los silencios. La síntesis de voz es independiente. Las pruebas sintéticas no establecen precisión con la voz del propietario. Véase [recuperación](../installation/recovery.md).
 
 ## Comparativa personal de voz · 19 de diciembre
 

@@ -118,7 +118,7 @@ Antes de publicar, revisar diferencias entre Windows y Pi, actualizar el espejo 
 
 ## Primera implementación · 18 de diciembre de 2026
 
-[Configuración y vuelta atrás](conversation-usage.md). La [captura](../../luxos/pi5/modules/conversation/progressive.py) de diciembre de 2026 divide preferentemente en silencio. Para whisper.cpp busca desde 10 s o desde 4 s con HiTZ. Si no encuentra pausa a los 25 s elige un mínimo de energía de los últimos 5 s. Faster busca entre 10 y 16 s y confirma cada paquete. Surus procesa el flujo. Una frontera sin silencio puede afectar al reconocimiento de una palabra. Los resultados históricos siguientes corresponden a sus versiones originales.
+[Configuración y vuelta atrás](conversation-usage.md). La [captura](../../luxos/pi5/modules/conversation/progressive.py) de diciembre de 2026 divide preferentemente en silencio. Para whisper.cpp busca desde 10 s o desde 4 s con HiTZ. Si no encuentra pausa a los 25 s elige un mínimo de energía de los últimos 5 s. Faster busca entre 10 y 16 s y confirma cada paquete. Una frontera sin silencio puede afectar al reconocimiento de una palabra. Los resultados históricos siguientes corresponden a sus versiones originales.
 
 [Salida](../../luxos/pi5/modules/conversation/streaming.py). Eventos SSE a frases, un productor Piper y hasta dos bloques de PCM esperando al consumidor pw-cat. La selección de voz se fija por respuesta. El texto completo se guarda una vez en el hilo del diálogo. Tras encolar la primera frase se inhibe el reintento automático por longitud, incluso antes de oírla, para evitar repeticiones. Si se corta el flujo se avisa y el turno normal sigue pendiente. No se ha modificado el esquema SQLite ni se guarda un cursor de audio. Un fallo de salida puede dejar una respuesta completa guardada y solo parcialmente oída.
 
@@ -163,8 +163,6 @@ En una segunda prueba se alimentaron buffers sintéticos de 1,72 s, 5,93 s y 38,
 | HiTZ | 38,14 s | 15,10 s | 15,57 s | 25,89 s | Sí |
 | Faster | 1,72 s | 2,59 s | 2,92 s | 6,20 s | Sí |
 | Faster | 5,93 s | 2,55 s | 3,27 s | 9,27 s | Sí |
-| Surus | 1,72 s | 5,21 s | 5,56 s | 8,84 s | Sí |
-| Surus | 5,93 s | 0,98 s | 1,71 s | 7,71 s | No. Omitió toda la segunda parte. |
 | Base Q8 | 1,72 s | 1,57 s | 1,88 s | 5,16 s | Sí |
 | Base Q8 | 5,93 s | 2,23 s | 2,92 s | 8,92 s | Sí |
 

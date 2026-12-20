@@ -9,21 +9,10 @@ import numpy as np
 
 root = Path(sys.argv[2])
 threads = int(sys.argv[3])
-online = root.name == "surus"
-if online:
-    import sherpa_onnx
-    model = sherpa_onnx.OnlineRecognizer.from_transducer(
-        tokens=str(root / "tokens.txt"), num_threads=threads,
-        **{k: str(root / (k + ".int8.onnx")) for k in ("encoder", "decoder", "joiner")})
-else:
-    from faster_whisper import WhisperModel
-    model = WhisperModel(str(root), device="cpu", cpu_threads=threads,
-                         compute_type="int8", local_files_only=True)
+from faster_whisper import WhisperModel
 
-
-def drain(stream):
-    while model.is_ready(stream):
-        model.decode_stream(stream)
+model = WhisperModel(str(root), device="cpu", cpu_threads=threads,
+                     compute_type="int8", local_files_only=True)
 
 
 def decode(data):
@@ -36,7 +25,6 @@ def run():
     source = sys.stdin.buffer
     print("ready", flush=True)
     while True:
-        stream = model.create_stream() if online else None
         chunks = []
         words = []
         count = 0
@@ -54,30 +42,21 @@ def run():
             if len(pcm) != size:
                 return
             samples = np.frombuffer(pcm, dtype="<i2").astype("float32") / 32768
-            if online:
-                for offset in range(0, len(samples), 512):
-                    stream.accept_waveform(16000, samples[offset:offset+512])
-                    drain(stream)
-            else:
-                chunks.append(samples)
-                count += len(samples)
-                if count >= 16 * 16000:
-                    data = np.concatenate(chunks)
-                    energy = np.abs(data[10*16000:16*16000]).reshape(-1, 320).sum(axis=1)
-                    quiet = np.flatnonzero(energy < .3)
-                    cut = 10*16000 + 320*int(quiet[-1] if quiet.size else energy.argmin())
-                    words.append(decode(data[:cut]))
-                    chunks = [data[cut:].copy()]
-                    count = len(chunks[0])
+            chunks.append(samples)
+            count += len(samples)
+            if count >= 16 * 16000:
+                data = np.concatenate(chunks)
+                energy = np.abs(data[10*16000:16*16000]).reshape(-1, 320).sum(axis=1)
+                quiet = np.flatnonzero(energy < .3)
+                cut = 10*16000 + 320*int(quiet[-1] if quiet.size else energy.argmin())
+                words.append(decode(data[:cut]))
+                chunks = [data[cut:].copy()]
+                count = len(chunks[0])
             sys.stdout.buffer.write(b"+")
             sys.stdout.buffer.flush()
         if size == 0xffffffff:
             continue
-        if online:
-            stream.input_finished()
-            drain(stream)
-            text = model.get_result(stream)
-        elif chunks:
+        if chunks:
             words.append(decode(np.concatenate(chunks)))
             text = " ".join(words)
         else:

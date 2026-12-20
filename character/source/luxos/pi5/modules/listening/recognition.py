@@ -22,7 +22,7 @@ def selected():
         name = (CONVERSATION / "stt").read_text().strip()
     except FileNotFoundError:
         return "base"
-    if name not in FILES and name not in ("fast", "surus"):
+    if name not in FILES and name != "fast":
         raise ValueError("Modelo de escucha desconocido")
     return name
 
@@ -128,7 +128,7 @@ class ResidentCapture(Capture):
                                 offset += len(data)
                     if final:
                         break
-                    self.finished.wait(.032 if self.name == "surus" else .25)
+                    self.finished.wait(.25)
                 channel.sendall(bytes(4))
                 with channel.makefile("rb") as response:
                     self.text = json.loads(response.readline())

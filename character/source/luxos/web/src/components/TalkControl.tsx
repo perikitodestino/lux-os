@@ -47,7 +47,6 @@ const engines = {
     ["q8", "Whisper Base Q8", "Compacto · multilingüe"],
     ["hitz8", "HiTZ Q8", "Ajustado al español"],
     ["fast", "Faster Whisper", "Base INT8 · en memoria"],
-    ["surus", "Surus Zipformer", "Transcribe mientras hablas"],
   ],
   voice: [], notice: [],
 };

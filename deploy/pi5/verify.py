@@ -67,7 +67,7 @@ def preferences():
     enabled = read("enabled", "off")
     mode = read("mode", "classic")
     stt = read("stt", "base")
-    require(stt in {"base", "q8", "hitz8", "fast", "surus"}, "Invalid STT setting")
+    require(stt in {"base", "q8", "hitz8", "fast"}, "Invalid STT setting")
     pause = int(read("pause_ms", "1000"))
     require(pause in (1000, 2000, 3000, 4000, 5000), "Invalid speech pause")
     follow = int(read("follow", "0"))
@@ -115,14 +115,14 @@ def check_runtime(folder, workspace):
                TMPDIR=workspace)
     if (tools / "stt.sha256").exists():
         entries = (tools / "stt.sha256").read_text().splitlines()
-        require(len(entries) == 10 and (tools / "stt.lock").is_file(), "Missing STT inventory")
+        require(len(entries) == 6 and (tools / "stt.lock").is_file(), "Missing STT inventory")
         for line in entries:
             expected, path = line.split()
             model = "models/whisper/stt-v1/" + path.removeprefix("models/")
             require(digest(safe(ROOT, model)) == expected, "Invalid STT model " + path)
         probe = """
 from modules.listening.recognition import Engines, ResidentCapture
-for key in ("fast", "surus"):
+for key in ("fast",):
     engines = Engines(2)
     try:
         capture = ResidentCapture(None, engines, key)

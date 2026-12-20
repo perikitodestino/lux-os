@@ -10,7 +10,6 @@ const resources = new Map([
   ["q8", [root + "q8/ggml-base-q8_0.bin"]],
   ["hitz8", [root + "hitz8/ggml-model.bin"]],
   ["fast", [paths.inference + "/faster_whisper", ...["config.json","model.bin","tokenizer.json","vocabulary.txt"].map(f => root + "fast/" + f)]],
-  ["surus", [paths.inference + "/sherpa_onnx", ...["tokens.txt","encoder.int8.onnx","decoder.int8.onnx","joiner.int8.onnx"].map(f => root + "surus/" + f)]],
 ]);
 
 async function available() {
