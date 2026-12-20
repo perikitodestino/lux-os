@@ -146,3 +146,26 @@ Una pasada por variante con cuatro hilos y los mismos pesos. El barrido usó -ac
 2. **Sentido e historial.** Probar pedidos breves, preguntas con varias condiciones y explicaciones largas. Comprobar qué texto llega a la respuesta, si el modelo necesita aclaración y si conserva el hilo. Distinguir audio que llegó al usuario, fallo y respuesta parcial. «Reintenta» debe recuperar el texto disponible sin pedirlo de nuevo a la API. Una despedida citada no cierra el turno.
 3. **Voz y errores.** Comprobar salida completa y en orden, voz seleccionada, retención de finales, fallos de reconocimiento, API, motor de voz y salida de audio. En el recorrido por frases, el fallo de síntesis conserva el estado de entrega real y se anuncia mediante Piper si el dispositivo sigue disponible. El aviso no se guarda como respuesta conversacional.
 4. **Tiempos.** Medir habla, pausa elegida, cierre STT, primera frase del modelo, primer PCM y final. Con audio sintético y API sustituida, las cifras miden el circuito local. Para validar naturalidad, repetir con habla espontánea y distintas distancias, y escuchar sin ver el texto. Evaluar si se respetó la intención y si la conversación pudo continuar. La rapidez se valora después de esos resultados.
+
+### Resultado en Pi 5
+
+La regresión con la lógica anterior falló en 46 escenarios de la nueva matriz de invocación. Con el cambio pasan 60 combinaciones de pausa y duración tras «Lux», los cinco bordes de nombre solo y la recuperación con «reintenta» tras simular caída del sintetizador. La entrega fallida no entra en el historial empleado para conversar. El aviso Piper se comprobó con salida simulada. La versión 30278af quedó activa con HiTZ, Pocket Lola y la pausa de cinco segundos que ya tenía el usuario.
+
+En una segunda prueba se alimentaron buffers sintéticos de 1,72 s, 5,93 s y 38,14 s con una cola rápida, un segundo de silencio al final y respuesta de texto fija. La salida Phonon se dirigió a un sumidero silencioso. Se mide desde el cierre de la captura. La prueba no incluye GPT, los cinco segundos de espera de la instalación ni salida física. El inicio de un motor y la carga simultánea de la Pi pueden influir. Son muestras individuales.
+
+| STT | Entrada | Cierre STT | Primer PCM | Fin estimado del audio | Conservó el final |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Base | 1,72 s | 6,63 s | 7,81 s | 11,09 s | Sí |
+| Base | 5,93 s | 10,72 s | 11,87 s | 17,87 s | Sí |
+| Base | 38,14 s | 16,87 s | 17,38 s | 27,70 s | Sí |
+| HiTZ | 1,72 s | 1,58 s | 1,89 s | 5,17 s | Sí |
+| HiTZ | 5,93 s | 2,33 s | 2,99 s | 8,99 s | Sí |
+| HiTZ | 38,14 s | 15,10 s | 15,57 s | 25,89 s | Sí |
+| Faster | 1,72 s | 2,59 s | 2,92 s | 6,20 s | Sí |
+| Faster | 5,93 s | 2,55 s | 3,27 s | 9,27 s | Sí |
+| Surus | 1,72 s | 5,21 s | 5,56 s | 8,84 s | Sí |
+| Surus | 5,93 s | 0,98 s | 1,71 s | 7,71 s | No. Omitió toda la segunda parte. |
+| Base Q8 | 1,72 s | 1,57 s | 1,88 s | 5,16 s | Sí |
+| Base Q8 | 5,93 s | 2,23 s | 2,92 s | 8,92 s | Sí |
+
+Conservar el final no equivale a transcripción exacta. La muestra media produjo sustituciones como «ocupa» por «ocurra». La naturalidad del diálogo, las interrupciones durante la propia voz de Lux, las distancias, el ruido real, el acento y los turnos completos con GPT quedan pendientes de comprobar con conversación hablada.
