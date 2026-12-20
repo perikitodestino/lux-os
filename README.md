@@ -1,12 +1,32 @@
 # Lux
 
-**Alcance.** Proyecto físico, software LuxOS y documentación de desarrollo.
-**Estado.** Plataforma en desarrollo. Consulta las últimas comprobaciones enlazadas abajo.
+**Alcance.** Robot físico, personaje conversacional, software de a bordo y banco de desarrollo.
+**Estado.** La plataforma móvil ya rueda con mando. La conversación por voz y el panel web funcionan en la Raspberry Pi 5.
 
-Robot autónomo en desarrollo. LuxOS es el software de a bordo. La primera etapa física es una plataforma de tracción diferencial que se conduce con un GameSir.
+Lux es un proyecto personal de robótica autónoma y un compañero con personalidad propia. La plataforma actual permite aprender y probar la tracción. El objetivo a largo plazo es que Lux perciba el entorno, navegue y tome decisiones por su cuenta. [Visión del proyecto](docs/project/vision.md).
 
-- [Visión](docs/project/vision.md) · [Estado verificado](docs/project/current-state.md) · [Pendientes](docs/project/backlog.md)
-- [Mapa de documentación](docs/README.md) · [Dónde va cada cosa](docs/development/organization.md) · [Guía para agentes](AGENTS.md)
-- [Instalar y recuperar](docs/installation/recovery.md) · [Pruebas](docs/development/testing.md) · [Experimentos](docs/experiments/README.md)
+## Qué funciona hoy
 
-El PC mantiene las fuentes. En la Pi 5 se ejecutan [Python](luxos/pi5/) y el [panel web](luxos/web/). La [Pico 2 W](luxos/pico/) lleva MicroPython. La Pico WH queda para el [banco de trabajo](experiments/pico-wh/README.md).
+| Capacidad | Estado |
+| --- | --- |
+| **Movimiento** | La Pico 2 W recibe el GameSir por Bluetooth y controla la tracción diferencial. Marcha validada en suelo y telemetría por Wi‑Fi comprobada. [Tracción](docs/hardware/drivetrain.md) |
+| **Conversación** | Lux se puede invocar por voz o desde el panel, mantener varios turnos y probar distintos motores de reconocimiento y síntesis. [Conversación](docs/luxos/conversation-usage.md) |
+| **Panel** | Astro, React y TypeScript para movimiento, cámara, audio, conversación y laboratorio. Las funciones de cámara dependen del hardware conectado. [Panel web](luxos/web/README.md) |
+| **Banco** | La Pico WH queda para pruebas aisladas de sensores y prototipos. [Banco de electrónica](experiments/pico-wh/README.md) |
+
+## Dónde está cada cosa
+
+| Ruta | Contenido |
+| --- | --- |
+| [luxos/pi5](luxos/pi5/) | Servicios y módulos de audio, conversación, percepción y telemetría en la Pi 5. |
+| [luxos/pico](luxos/pico/) | Firmware MicroPython de la Pico 2 W de la plataforma. |
+| [luxos/web](luxos/web/) | Aplicación web de LuxOS. |
+| [character](character/README.md) | Identidad, fuentes de voz y herramientas para respaldar y recuperar el perfil y la memoria. |
+| [hardware](hardware/README.md) | Planos y referencias de montaje. |
+| [experiments](docs/experiments/README.md) · [archive](archive/README.md) | Pruebas que se pueden retomar y material histórico fuera del despliegue. |
+
+## Retomar, instalar o recuperar
+
+- [Estado verificado](docs/project/current-state.md) y [trabajo pendiente](docs/project/backlog.md).
+- [Reinstalación y recuperación](docs/installation/recovery.md), [despliegue de la Pi](docs/installation/deployment.md) e [identificación y actualización de las Pico](docs/installation/pico.md).
+- [Mapa de documentación](docs/README.md), [convenciones de organización](docs/development/organization.md) e [instrucciones para agentes](AGENTS.md).
