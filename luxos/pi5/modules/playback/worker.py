@@ -1,6 +1,7 @@
 """One local, Spanish speech engine per child. Keep heavy imports out of Lux."""
 from pathlib import Path
 import json
+import re
 import sys
 import tempfile
 import wave
