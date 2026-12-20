@@ -66,7 +66,3 @@ libs uvicorn==0.58.0
 extra brotli==1.2.1
 extra kitten-text-processing==0.1.0
 extra kittenml==0.9.9
-llama Jinja2==3.1.6
-llama MarkupSafe==3.0.4
-llama diskcache==5.6.4
-llama llama_cpp_python==0.3.38

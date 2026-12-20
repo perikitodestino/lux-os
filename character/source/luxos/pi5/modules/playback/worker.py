@@ -1,7 +1,6 @@
 """One local, Spanish speech engine per child. Keep heavy imports out of Lux."""
 from pathlib import Path
 import json
-import re
 import sys
 import tempfile
 import wave
@@ -54,43 +53,8 @@ def engine(folder, key):
             model = TTSModel.load_model(config=str(config))
         ref = model.get_state_for_audio_prompt(str(root / "lola.safetensors"))
         return model.sample_rate, lambda text: model.generate_audio(ref, text).detach().cpu().numpy()
-    if kind == "neu":
-        return neu(root)
     raise ValueError("Motor desconocido")
 
-
-def neu(root):
-    import numpy as np
-    import onnxruntime as ort
-    import torch
-    from llama_cpp import Llama
-    from phonemizer.backend import EspeakBackend
-    from phonemizer.backend.espeak.wrapper import EspeakWrapper
-    import espeakng_loader
-    EspeakWrapper.set_library(espeakng_loader.get_library_path())
-    EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
-    g2p = EspeakBackend(language="es", preserve_punctuation=True, with_stress=True,
-                        words_mismatch="ignore", language_switch="remove-flags")
-    model = Llama(model_path=str(root / "neutts-nano-spanish-Q4_0.gguf"), n_ctx=2048,
-                  n_threads=4, verbose=False)
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = 3
-    decoder = ort.InferenceSession(str(root / "model.onnx"), options, providers=["CPUExecutionProvider"])
-    ref = torch.load(root / "mateo.pt", weights_only=True, map_location="cpu")
-    tokens = "".join(f"<|speech_{int(x)}|>" for x in torch.as_tensor(ref).flatten())
-    def phones(text):
-        return " ".join(g2p.phonemize([text.strip()])[0].split())
-    reference = phones((root / "mateo.txt").read_text())
-
-    def render(text):
-        prompt = (f"user: Convert the text to speech:<|TEXT_PROMPT_START|>{reference} {phones(text)}"
-                  f"<|TEXT_PROMPT_END|>\nassistant:<|SPEECH_GENERATION_START|>{tokens}")
-        result = model(prompt, max_tokens=1024, stop=["<|SPEECH_GENERATION_END|>"], top_k=50)
-        ids = re.findall(r"<\|speech_(\d+)\|>", result["choices"][0]["text"])
-        if not ids or result["choices"][0]["finish_reason"] == "length":
-            raise ValueError("NeuTTS incomplete")
-        return decoder.run(None, {decoder.get_inputs()[0].name: np.array(ids, dtype=np.int32)[None,None,:]})[0]
-    return 24000, render
 
 
 def synthesize(synth, text, target):

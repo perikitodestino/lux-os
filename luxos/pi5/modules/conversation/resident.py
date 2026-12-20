@@ -70,7 +70,7 @@ class Resident:
             cmd = ["python3", "-BSu", str(RELEASE / "pi5/modules/playback/worker.py"), str(TTS_MODELS), voice]
             # Native phonemizers and Torch leave files when the child is killed.
             self.work = tempfile.TemporaryDirectory(prefix="lux-tts-")
-            env.update(TMPDIR=self.work.name, PYTHONPATH=os.pathsep.join(str(TTS_LIBS / part) for part in ("libs", "llama", "extra")),
+            env.update(TMPDIR=self.work.name, PYTHONPATH=os.pathsep.join(str(TTS_LIBS / part) for part in ("libs", "extra")),
                        HF_HUB_OFFLINE="1", OMP_NUM_THREADS="3", OPENBLAS_NUM_THREADS="1")
         self.process = subprocess.Popen(
             cmd, env=env, stderr=subprocess.DEVNULL,

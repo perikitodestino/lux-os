@@ -72,7 +72,7 @@ function SpeechChoice({kind}: {kind: keyof typeof engines}) {
         const choices: Record<string,[string,string]> = kind === "voice" ? data.voices : data.notices;
         setOptions(Object.entries(choices).map(([key,[engine,name]]) => [key, engine+" · "+name,
           kind === "notice" ? "Invocación, despedida y GPT-Live" :
-          ["Pocket TTS","NeuTTS Nano"].includes(engine) ? "Síntesis lenta en la Pi 5" : "Síntesis local en español"]));
+          engine === "Pocket TTS" ? "Síntesis lenta en la Pi 5" : "Síntesis local en español"]));
       }
       setAvailable(data.models ?? options.map(([key]) => key));
       setValue(data[kind]);

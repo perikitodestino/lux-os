@@ -11,7 +11,6 @@ VOICES = {
     **{"mini/"+v: ["Kitten Mini", v.title()] for v in ("lucia", "carmen", "javier", "diego")},
     **{"kokoro/"+v: ["Kokoro", v[3:].title()] for v in ("ef_dora", "em_alex", "em_santa")},
     "pocket/lola": ["Pocket TTS", "Lola"],
-    "neu/mateo": ["NeuTTS Nano", "Mateo Q4"],
 }
 NOTICES = {"pico/"+v: ["Kitten Pico", v.title()] for v in ("sofia", "elena", "pablo", "mateo")}
 
@@ -24,12 +23,12 @@ def install():
     stage = safe(src, "runtime")
     if not runtime.exists():
         stage.mkdir(exist_ok=True)
-        for part in ("libs", "extra", "llama"):
+        for part in ("libs", "extra"):
             dest = safe(stage, part)
             if not dest.exists():
                 safe(src, part).rename(dest)
     libs = runtime if runtime.exists() else stage
-    actual = [f"{part} {item.name}=={item.version}" for part in ("libs", "extra", "llama")
+    actual = [f"{part} {item.name}=={item.version}" for part in ("libs", "extra")
               for item in importlib.metadata.distributions(path=[str(safe(libs, part))])]
     require(sorted(actual) == sorted((HERE / "tts.lock").read_text().splitlines()), "TTS dependencies")
     files = {}
