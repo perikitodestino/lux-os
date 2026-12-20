@@ -9,7 +9,7 @@ Esta es la carpeta del personaje de Lux en `D:\Lux\character`. Si falla la micro
 | --- | --- |
 | Identidad, comportamiento y lore | [identity.md](identity.md), con los prompts de ambos modos en el espejo de fuentes. |
 | Código versionado | [source/](source), con las rutas del repositorio para localizar la misma pieza en LuxOS. Incluye la memoria clásica, GPT-Live, audio, controles web, dependencias, unidad de voz y pruebas específicas. |
-| Estado privado de la Pi 5 | `private/snapshots/<fecha-UTC>/character.tar.gz`, con su `verification.json`. La carpeta privada se excluye por completo de Git. |
+| Estado privado de la Pi 5 | `private/snapshots/<fecha-UTC>/character.tar.gz`, con su `verification.json`. Hay un [respaldo en el repositorio privado](#respaldo-en-el-repositorio-privado). Las copias nuevas siguen ignoradas por defecto. |
 | Herramientas | [snapshot_pi.py](tools/snapshot_pi.py) para la copia de la Pi. [sync_sources.py](tools/sync_sources.py) para actualizar y comprobar el espejo. |
 
 ## Qué conserva cada respaldo
@@ -36,6 +36,18 @@ $copy = Get-ChildItem 'character/private/snapshots' -Directory |
     Where-Object { $_.Name -match '^\d{8}T' } |
     Sort-Object Name -Descending | Select-Object -First 1
 python character/tools/snapshot_pi.py --verify (Join-Path $copy.FullName 'character.tar.gz')
+~~~
+
+## Respaldo en el repositorio privado
+
+El 20 de diciembre de 2026 José Antonio autorizó incluir las cinco copias verificadas en `perikitodestino/lux-os` sin cifrado. Quien tenga acceso al repositorio puede leer las conversaciones, el perfil y las credenciales presentes en los archivos. La autorización se limita a este envío. Crear una copia local sigue siendo independiente de publicarla.
+
+Para recuperar el estado de ese día desde un clon, usa la copia completa `20261220T142452.394269Z` para los recursos de voz y la de estado `20261220T174821.776591Z` para las bases, el perfil y los ajustes posteriores al despliegue de `ba9a203`. Las cuatro copias de estado y todos los manifiestos están en Git ordinario. La completa requiere Git LFS. Desde la raíz del clon, con Git LFS instalado, ejecuta lo siguiente antes de restaurar.
+
+~~~powershell
+git lfs pull --include="character/private/snapshots/20261220T142452.394269Z/character.tar.gz"
+python -B character/tools/snapshot_pi.py --verify character/private/snapshots/20261220T142452.394269Z/character.tar.gz
+python -B character/tools/snapshot_pi.py --verify character/private/snapshots/20261220T174821.776591Z/character.tar.gz
 ~~~
 
 ## Recuperar el personaje

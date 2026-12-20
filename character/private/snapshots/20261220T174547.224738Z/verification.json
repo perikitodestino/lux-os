@@ -1,0 +1,50 @@
+{
+  "format": 2,
+  "profile_present": true,
+  "weights": {},
+  "release": "20261220-143030-ce3b6d614f57",
+  "scope": "state",
+  "created_utc": "2026-12-20T17:45:46.751017+00:00",
+  "sources": [
+    "Lux/character/memory",
+    "Lux/character/profile",
+    "Lux/config/conversation",
+    "Lux/config/config.toml",
+    "Lux/config/secrets/openai.key",
+    "Lux/luxos/current/services/lux-voice.service",
+    "Lux/luxos/current/manifest.json",
+    "Lux/luxos/current/pi5/main.py",
+    "Lux/luxos/current/pi5/modules/paths.py",
+    "Lux/luxos/current/pi5/modules/conversation",
+    "Lux/luxos/current/pi5/modules/listening",
+    "Lux/luxos/current/pi5/modules/playback"
+  ],
+  "missing_optional": [],
+  "sqlite": [
+    "Lux/character/memory/dialogo-pruebas.sqlite3",
+    "Lux/character/memory/dialogo.sqlite3"
+  ],
+  "verified_local_sqlite": [
+    "Lux/character/memory/dialogo-pruebas.sqlite3",
+    "Lux/character/memory/dialogo.sqlite3"
+  ],
+  "file_entries": 43,
+  "deployed_voice_sha256": {
+    "button.py": "029540b744de89aeae23ba12b83cdf7dcabe5b20cb9aae77b0d6b735f85be6b1",
+    "detector.py": "7138474c3558dfd0328651ff24a836861d8f07c87f9e40c0470cf7c4e68eb655",
+    "dialogue.py": "11cca698020981d89e331ebea759f1de2ee43019513a40c8ada3639d13983440",
+    "hardware.txt": "295877f10dbbbba700cd78b24b3ef95efaf74c3510bb54fa6c0f65a5dbf636cf",
+    "identity.txt": "0d48fe4b8122400e2bafb7f33cdfe5e7e911fc452e1e021ea33b7d63de922302",
+    "input.py": "7113133a5ef0e6dbb4bc32e6dbdbcd234827541e5f07b0f297325d7675012474",
+    "live.py": "358272088cace73c1a90f7d58d9724cfabadb3765aee87d775024d09bfc04305",
+    "live_identity.txt": "8b21711e64307f736537c26c0ef162fd9ec61935e3b3461bcf365a8b8baeab26",
+    "preference.py": "9dfdc4b6e25c175412871d46cf151b61d65b2b986d2d67549375ea2dc70a6fd8",
+    "progressive.py": "b27319bc91ba34c2c8615dd11705f209194ec6b50583ad214f466c650107db9f",
+    "resident.py": "f05996bfc51ab9278c43de956570c3f72163e1819da5090b87089524d97c3a71",
+    "service.py": "2839a9510616c2d6efa9feba25649b9e4a5bda6d2cfc4748650c6235cf4312a9",
+    "streaming.py": "cef9411614d5373454a6e09f929c95efb712fc92435c9eee57f4a4c61630074e",
+    "wake.py": "3602e33416588e3abbe20b80ebc1e922df3467caad97c22967bdb0d8a53b10c2"
+  },
+  "archive_sha256": "e0e1e5c0c8f562f7eab1c88a7b42c8409c3864ec7d95ccec6b9647341e4f46e1",
+  "archive_bytes": 909227
+}
