@@ -197,7 +197,15 @@ def health(expected, prefs):
                 require(state == expected_api, "Voice API mismatch")
                 if (release(current()) / "pi5/modules/listening/recognition.py").is_file():
                     stt = get("/api/settings/stt")
-                    require(stt["stt"] == prefs["stt"] and len(stt["models"]) == 5, "STT mismatch")
+                    manifest = release(current()) / "tools/maintenance/stt.sha256"
+                    expected_models = {"base", "q8", "hitz8", "fast"}
+                    available = set(stt["models"])
+                    if manifest.is_file() and len(manifest.read_text().splitlines()) == 10:
+                        # Accept the previous release during deployment rollback.
+                        models_ok = expected_models < available and len(available) == 5
+                    else:
+                        models_ok = available == expected_models
+                    require(stt["stt"] == prefs["stt"] and models_ok, "STT mismatch")
                 require(get("/api/settings/voice")["voice"] == prefs["voice"], "TTS preference mismatch")
                 require("link" in get("/api/drive"), "Invalid drive API")
                 require("playing" in get("/api/player"), "Invalid player API")
