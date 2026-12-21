@@ -3,7 +3,7 @@
 **Alcance.** Dos niveles, materiales y fijaciones provisionales.
 **Estado.** Arquitectura elegida. Medidas abiertas.
 
-La disposición escogida es de dos niveles ligeros. La primera propuesta de **250 × 160 mm abajo**, **220 × 140 mm arriba** y **50 mm entre pisos** es una referencia de trabajo. El 12 de diciembre de 2026 el usuario mostró un primer motor TT y su rueda atornillados a una tabla de madera. Siguen abiertas las dimensiones definitivas. Véase [alineación y montaje de la tracción](drivetrain.md#montaje).
+La disposición escogida es de dos niveles ligeros. La primera propuesta de **250 × 160 mm abajo**, **220 × 140 mm arriba** y **50 mm entre pisos** es una referencia de trabajo. El 12 de diciembre de 2026 el usuario mostró un primer motor TT y su rueda atornillados a una tabla de madera. Siguen abiertas las dimensiones definitivas. Véase [alineación y montaje de la tracción](four-channel-drive.md#madera-soportes-y-alineación).
 
 ## Prototipo de madera · 16 de diciembre de 2026
 

@@ -11,7 +11,7 @@ Lux debe poder volver a una base y recargarse por sí mismo en el futuro. Una ho
 
 En las [primeras maniobras](drivetrain.md#registro) la KAVAN alimentó la tracción y el PC alimentó la Pico WH por USB. El usuario percibió pérdida de fuerza. No se midió la tensión bajo carga ni se determinó el estado de carga a partir del LED del cargador.
 
-El 17 de diciembre el usuario consiguió alimentar la WH desde el POCO F7 mediante un adaptador OTG USB-C a USB-A hembra y el cable micro-USB. El ajuste del móvil seguía deshabilitado. La placa respondió al ping y se cotejó la MAC con la WH por USB. Duración pendiente de medir. La KAVAN compartida con una rama regulada a VSYS queda como alternativa por estudiar.
+El 17 de diciembre el usuario consiguió alimentar la WH desde el POCO F7 mediante un adaptador OTG USB-C a USB-A hembra y el cable micro-USB. El ajuste del móvil seguía deshabilitado. La placa respondió al ping y se cotejó la MAC con la WH por USB. Queda medir la duración. La prueba OTG corresponde a la WH. Falta confirmarla con la Pico 2 W de la plataforma. La KAVAN compartida con una rama regulada a VSYS queda como alternativa por estudiar.
 
 El usuario no tiene reguladores de alimentación. Para esta compra busca en Amazon España un módulo completamente montado, con cables de fábrica o bornes de entrada y salida ya instalados. Un regulador DC-DC alimenta la placa. Un conversor de nivel lógico adapta señales, como SDA y SCL entre 3,3 V y 5 V, y se elige aparte. No hay un modelo de compra confirmado.
 
@@ -26,7 +26,7 @@ La plataforma inferior ya se movió sin depender de la Pi 5. Retomar este estudi
 | Integración energética | Monitorización de ambas baterías si se mantienen separadas | Conector exterior accesible |
 | Autonomía | Gestión energética desde LuxOS | Estación automática |
 
-El boceto local `prototipo.png` (Base · concepto 02, 280 × 200 mm) sitúa la Pi delante, entre los motores, y la Kavan detrás. Una variante subiría la Pi, refrigeración, cámara, audio, micrófono y futuro HAT de IA al segundo piso. Abajo quedarían los cuatro TT, los dos Cytron, la Pico WH y ambas baterías para mantener bajo el centro de gravedad. La huella liberada de 85 × 56 mm es orientativa. Faltan altura, fijaciones, conectores, radios de cable y reparto de masas.
+El boceto local `prototipo.png` (Base · concepto 02, 280 × 200 mm) sitúa la Pi delante, entre los motores, y la Kavan detrás. Una variante subiría la Pi, refrigeración, cámara, audio, micrófono y futuro HAT de IA al segundo piso. Abajo quedarían los cuatro TT, los dos Cytron, la controladora de tracción (Pico 2 W desde el 19/12) y ambas baterías para mantener bajo el centro de gravedad. La huella liberada de 85 × 56 mm es orientativa. Faltan altura, fijaciones, conectores, radios de cable y reparto de masas.
 
 ## Alimentación de la Pi 5
 

@@ -1,7 +1,7 @@
 # Reducir la espera de Lux en conversación clásica
 
 **Alcance.** Plan de ingeniería para solapar captura, Whisper local, diálogo por texto, Piper y salida en la Pi 5.
-**Estado al 18 de diciembre de 2026.** Primera implementación desplegada en la Pi 5. Validación parcial. Véanse resultados al final. Los criterios del plan son objetivos, no garantías.
+**Estado.** Plan original del 18/12/2026 e [informe de pruebas del 20/12](#pruebas-de-conversación--20-de-diciembre). Los objetivos son históricos. Ver [ajustes observados](conversation-usage.md#respuesta-progresiva) y [medición de captura pendiente](../experiments/usb-audio-piper.md#captura-ganancia-y-agc).
 **Punto de partida.** [Uso y configuración](conversation-usage.md) · [Memoria del personaje](../../character/README.md) · [Incidencias](../project/backlog.md).
 
 ## Resultado que buscamos

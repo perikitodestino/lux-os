@@ -1,7 +1,7 @@
 # Pico Clima
 
 **Alcance.** Panel histórico Pico Clima para Windows.
-**Estado.** Ensayo cerrado. Requiere adaptar el firmware a RP2350 antes de repetir.
+**Estado.** Ensayo cerrado. Para repetirlo se usa la [WH de banco (RP2040)](../../../experiments/pico-wh/README.md). Identificarla y revisar el arranque antes de reutilizar el firmware archivado.
 
 Panel local de temperatura y humedad con Astro, React y un DHT11 conectado a GP16 de una Raspberry Pi Pico WH.
 

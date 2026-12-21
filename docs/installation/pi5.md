@@ -3,7 +3,20 @@
 **Alcance.** Sistema base, fuentes temporales, Whisper, Piper y voz Live.
 **Estado.** Receta para Raspberry Pi OS de 64 bits, Debian 13 y Python 3.13.
 
-Configura SSH y verifica la identidad de la Pi. En una instalación nueva prepara herramientas y permisos.
+## Primer acceso desde Windows
+
+La Pi actual usa el hostname `lux`, el usuario `destino` y publica `lux.local` en la LAN. El 02/12/2026 se generó la clave dedicada de Windows para Imager y se comprobó SSH en `lux.local` al revisar el ventilador. El 20/12 se verificó que `avahi-daemon` estaba activo. Para una instalación nueva, configura esos valores en Raspberry Pi Imager, habilita SSH y añade la clave pública de Windows `$HOME/.ssh/pi5_ed25519.pub`. Si preparas otra Pi mientras la actual sigue encendida, asigna un hostname distinto hasta el relevo.
+
+```powershell
+Test-NetConnection lux.local -Port 22
+ssh -o IdentitiesOnly=yes -i "$HOME/.ssh/pi5_ed25519" destino@lux.local hostname
+```
+
+Si el nombre falla, coteja la IP asignada por el router y, en la consola de la Pi, comprueba `hostname` y `systemctl is-active avahi-daemon`. Si recibes `Permission denied (publickey)`, comprueba el usuario, que pasas la clave privada con `-i` y que la pública correspondiente figura en `~/.ssh/authorized_keys` del destino. Si cambia la huella del host tras reinstalar, coteja la nueva huella en su consola antes de actualizar la entrada en Windows.
+
+## Paquetes y permisos
+
+En una instalación nueva prepara herramientas y permisos.
 
 ```sh
 sudo apt update

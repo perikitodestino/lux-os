@@ -57,21 +57,21 @@ En `[playback]` de `~/Lux/config/config.toml`, `live_volume` ajusta solo la voz 
 
 La integración inicial cefc072 se probó con controladores y audio simulados. El usuario validó Live en la Pi. La corrección 9297be9 de clásico completó un turno sintético. Se conserva pendiente un turno específico de regresión con micrófono real. La grabación bloqueada aa5bc4c se probó en navegador con ratón, tacto emulado y API simulada, incluyendo envío y cancelación. La pestaña mantiene el control renovando su turno. En f4008ab se comprobó que la preferencia apagada impedía arrancar voz incluso mediante systemd.
 
-### Voz del modo clásico · 18 de diciembre de 2026
+### Histórico de las dos primeras voces · 18 de diciembre de 2026
 
-En Conversación, Voz de Lux elige Sharvard Medium (inicial) o CarlFM X-Low para la siguiente síntesis clásica. La Pi conserva la preferencia en ~/Lux/config/conversation/voice mediante GET y PATCH de /api/settings/voice. Se mantiene al reiniciar y al alternar modos. GPT Live y sus avisos conservan sus voces. El instalador descarga ambos modelos. La copia privada incluye la preferencia desde el próximo respaldo.
+La primera versión permitía elegir Sharvard Medium o CarlFM X-Low. La preferencia persistía entre reinicios y modos. La [comparativa personal](#comparativa-personal-de-voz--19-de-diciembre) recoge el catálogo y los avisos actuales.
 
 Probado en la Pi con configuración aislada y reproducción silenciada. Ambas selecciones se guardaron y Piper generó WAV a 22 050 y 16 000 Hz respectivamente. Queda la comparación de escucha.
 
 [Plan de reducción de latencia](conversation-latency.md) con mediciones, pruebas y criterios de aceptación.
 
-### Respuesta progresiva · 18 de diciembre de 2026
+### Respuesta progresiva
 
-En la Pi, dentro de [modules.conversation] de ~/Lux/config/config.toml, progressive_stt = true adelanta bloques por pausas, sentence_playback = true reproduce por frases y stream_text = true permite enviarlas a Piper durante la generación si está activa la salida por frases. Con stream_text = false se espera el texto entero. Con sentence_playback = false se usa el recorrido anterior de texto y WAV completos. adaptive_context = false conserva el contexto acústico habitual. Requiere pw-cat de PipeWire además de pw-play.
+En la Pi, dentro de [modules.conversation] de ~/Lux/config/config.toml, progressive_stt = true adelanta bloques por pausas, sentence_playback = true reproduce por frases y stream_text = true permite enviarlas a la síntesis elegida durante la generación si está activa la salida por frases. Con stream_text = false se espera el texto entero. Con sentence_playback = false se usa el recorrido anterior de texto y WAV completos. adaptive_context = false conserva el contexto acústico habitual. Requiere pw-cat de PipeWire además de pw-play.
 
-Para recuperar el comportamiento anterior con Piper residente, poner los cuatro ajustes a false y usar systemctl --user try-restart lux-voice.service en reposo. Las instalaciones nuevas parten con las opciones apagadas. [Mediciones y límites](conversation-latency.md).
+El TOML de ejemplo parte con los cuatro ajustes a false. Al comprobar la Pi el 21/12 estaban activos `progressive_stt`, `sentence_playback` y `stream_text`, con `adaptive_context` desactivado. Su efecto depende del motor y la ruta de captura. Comparar con las [mediciones y límites](conversation-latency.md) de la versión correspondiente.
 
-### Piper residente · 18 de diciembre de 2026
+### Histórico de la primera implementación de Piper residente · 18 de diciembre de 2026
 
 El modo clásico precarga una sola voz en un subproceso del entorno lux-tts. Cada síntesis consulta la preferencia del panel y reemplaza el proceso si cambia la voz. Al salir del modo se libera. Cada tres horas se renueva solo el hijo de Piper, esperando a que termine cualquier síntesis en curso. El WAV ya generado puede seguir sonando. La renovación limita la memoria retenida por precaución, sin evidencia de fuga sostenida. Si falla el proceso, se intenta síntesis individual y en el turno siguiente se vuelve a intentar la carga.
 
@@ -89,4 +89,6 @@ En Conversación → Voz de Lux, pasa el ratón por Piper, Kitten o Kokoro para 
 
 Pocket puede tardar más que la duración del audio. «Avisos locales» permite elegir Kitten Pico para Dime, Hasta luego, Activado y Desactivado. Automático conserva Piper para avisos, con la voz clásica de Piper cuando corresponde. La voz remota de Live sigue independiente.
 
-**Verificación en Pi 5, versión b0f07fc.** El 19 de diciembre se generó PCM mono de 16 bits con las 12 voces en serie, verificando el cierre del hijo anterior. Para «Buenos días, Sevilla» con carga en frío se midieron Piper 0,94–1,10 s, Phonon 2,13 s, Kokoro 2,44–2,61 s, Kitten Mini 4,25–4,54 s, y Pocket 20,63 s. Son tiempos de arranque y generación de un WAV corto, no latencias de conversación en caliente. La API con configuración aislada guardó y releyó 17 opciones y rechazó cinco entradas inválidas. El panel activo devolvió las 17 como disponibles. Se probaron los 16 avisos generados con Kitten Pico sin salida física. Queda valorar la calidad a oído y el uso en conversaciones reales.
+El catálogo de conversación conserva Piper (Sharvard y CarlFM), Phonon, Kitten Mini, Kokoro y Pocket TTS. Kitten Pico se usa para avisos locales. El reconocimiento ofrece Base, Base Q8, HiTZ Q8 y Faster Whisper. NeuTTS y Surus se retiraron.
+
+**Medición histórica en Pi 5, versión b0f07fc.** El 19 de diciembre se generó PCM mono de 16 bits con las 12 voces en serie, verificando el cierre del hijo anterior. Para «Buenos días, Sevilla» con carga en frío se midieron Piper 0,94–1,10 s, Phonon 2,13 s, Kokoro 2,44–2,61 s, Kitten Mini 4,25–4,54 s, y Pocket 20,63 s. Son tiempos de arranque y generación de un WAV corto, no latencias de conversación en caliente. La API con configuración aislada guardó y releyó 17 opciones y rechazó cinco entradas inválidas. El panel activo devolvió las 17 como disponibles. Se probaron los 16 avisos generados con Kitten Pico sin salida física. Queda valorar la calidad a oído y el uso en conversaciones reales.

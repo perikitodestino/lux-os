@@ -1,6 +1,6 @@
 # BMP180 y DHT11 · Sensores de banco
 
-**Alcance.** Comparar temperatura entre BMP180 y DHT11, con humedad, presión local y altura relativa en la Pico 2 W.
+**Alcance.** Temperatura, humedad, presión y altura relativa. Prueba original en Pico 2 W. Repetición en WH (RP2040).
 **Estado.** Validado el 12 de diciembre de 2026. Ambos módulos quedan montados en la protoboard y desconectados eléctricamente.
 
 > **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
@@ -26,12 +26,12 @@ El lector también admite el [juego del sensor táctil](touch-flight.md). Con `-
 
 ## Repetir y cerrar
 
-Copia la carpeta del ensayo a la Pi 5. Identifica el puerto USB de la Pico WH según la [guía del banco](../../experiments/pico-wh/README.md) antes de abrirlo. Con pyserial instalado, desde esa carpeta y con PORT apuntando al enlace by-id verificado:
+Desde una copia completa de `experiments/pico-wh/` en la Pi, comprueba los [requisitos del banco](../../experiments/pico-wh/README.md#requisitos-para-el-lector-de-banco-en-la-pi). Son necesarios pyserial, el UID del robot emparejado para excluirlo y `PORT` con el enlace `by-id` de la WH previamente identificada. Ejecuta desde la raíz de la copia. Para Chispa añade `--touch` al final. Para `--sound` usa la [unidad de sonido](sound-sensor.md#repetir-el-ensayo) con el lector de clima parado.
 
-§§§sh
+```sh
 systemd-run --user --unit=lux-bmp180 --collect \
   --property=RuntimeDirectory=lux-bmp180 --property=RuntimeDirectoryMode=0700 \
-  /usr/bin/python3 -u "$PWD/run_on_pi.py" "$PORT"
-§§§
+  /usr/bin/python3 -u "$PWD/sensors/bmp180/run_on_pi.py" "$PORT"
+```
 
-Cuando el usuario cierre el ensayo, detén lux-bmp180 con systemctl --user stop lux-bmp180. El lector finaliza el código en RAM y devuelve la consola. La web vuelve a indicar que no hay lecturas recientes.
+Cuando el usuario cierre el ensayo, detén `systemctl --user stop lux-bmp180`. El lector finaliza la prueba de RAM, sale de REPL y solicita un reinicio de MicroPython. El arranque residente puede reanudarse. Mantén el driver aislado. La web vuelve a indicar que no hay lecturas recientes.

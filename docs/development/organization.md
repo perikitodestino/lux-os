@@ -28,7 +28,7 @@ Si una función abarca varios destinos, separa sus responsabilidades. Por ejempl
 - Pendientes recoge una cuestión abierta y el próximo paso observable. Distingue aplazado, propuesto y aprobado. Al resolver, retira el pendiente y conserva el resultado en su sitio.
 - Una decisión estable incluye fecha, estado, contexto, elección, razones y consecuencias. Añade una nueva ficha si cambia el criterio, marca la anterior como sustituida y enlaza ambas.
 - Inventario recoge piezas y función. Compras distingue favorito, pedido, envío, recepción y montaje. GPIO describe el cableado aprobado. Una ficha de banco conserva el montaje que realmente se probó.
-- Personalidad recoge identidad, criterios y lore aprobado. El texto exacto que recibe el modelo pertenece a las fuentes de LuxOS. Los recuerdos privados quedan en la Pi.
+- Personalidad recoge identidad, criterios y lore aprobado. El texto exacto que recibe el modelo pertenece a las fuentes de LuxOS. La Pi mantiene los recuerdos activos. Los respaldos se rigen por la [política del personaje](../../character/README.md#respaldo-en-el-repositorio-privado).
 - Instalación explica cómo reconstruir, qué se respalda, qué comprobar y cómo volver atrás. Si cambian rutas, revisa servicios, rutas relativas del panel, herramientas Windows, empaquetado y documentación en el mismo cambio.
 
 ## Escribir para consultas selectivas
@@ -50,11 +50,13 @@ El cuerpo explica configuración, evidencia fechada y entorno, interpretación, 
 2. Para una prueba nueva añade una fila al índice y una ficha. Distingue alimentación, pines, placa y propietario del puerto. Describe por separado datos medidos, lo observado por el usuario y las hipótesis.
 3. Solo el usuario cierra un ensayo interactivo. Registra el cierre, estado restaurado y qué sigue sin verificar. Identifica la placa usada en cada resultado. Para repetirlo en otra placa, valida de nuevo el montaje.
 4. Si el resultado llega a LuxOS, incorpora su parte mantenida al destino correspondiente, suma una regresión si procede y enlaza desde la ficha. Retira duplicados de trabajo tras cotejarlos. Una demostración en pantalla acredita el cálculo, no el movimiento físico.
-5. Conserva fuera de Git cualquier dato privado o generado. Antes de archivar o retirar material único, comprueba su copia y registra por qué se conserva.
+5. Conserva fuera de Git los artefactos generados y los datos privados ajenos al [respaldo autorizado](../../character/README.md#respaldo-en-el-repositorio-privado). Antes de archivar o retirar material único, comprueba su copia y registra por qué se conserva.
 
 ## Cierre
 
-Valida [pruebas y documentación](testing.md). Comprueba enlaces, cambios en índices, instrucciones de instalación y vigencia de los ejemplos. Sigue el [flujo Git](git-workflow.md). Actualiza `AGENTS.md` solo si cambia una regla transversal o la forma de encontrar un tema.
+Cuando añadas, muevas o retires un documento o recurso, revisa su índice temático y actualiza la entrada de [llms.txt](../../llms.txt). Marca al principio de la ficha su alcance, fecha y vigencia. Mantén en la memoria general los motivos y el enlace operativo para evitar dos recetas divergentes.
+
+Valida [pruebas y documentación](testing.md#comprobación-documental). Comprueba enlaces, cambios en índices, instrucciones de instalación y vigencia de los ejemplos. Sigue el [flujo Git](git-workflow.md). Actualiza `AGENTS.md` solo si cambia una regla transversal o la forma de encontrar un tema.
 
 
 En los README de componentes aplica también título, alcance y estado. Mantén [el índice de docs](../README.md) por necesidades. Si creas una sección extensa dale su propio índice y ajusta la validación. Evita repetir el catálogo en AGENTS.md.

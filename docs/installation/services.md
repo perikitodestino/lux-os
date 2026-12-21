@@ -23,4 +23,8 @@ python3 -B backup.py report
 
 Contrasta los servicios activos con los esperados antes del cambio. La verificación consulta por HTTP las rutas de páginas Astro registradas en el manifiesto. Una comprobación independiente desconoce qué estaba encendido anteriormente. La activación automatizada sí compara el estado anterior y posterior. Para diagnosticar un servicio usa el journal del usuario sin compartir texto personal. Las consultas de control no activan el micrófono, cámara, motores ni altavoces. No se prueba una conversación facturable.
 
-Las copias de estado locales pueden crearse con `python3 -B backup.py character` y `python3 -B backup.py config`. El informe de cuotas propone candidatos sin retirarlos. Para el respaldo externo usa [la carpeta del personaje](../../character/README.md). [Diagnóstico](../development/troubleshooting.md).
+## Respaldos y comprobación exterior
+
+En `~/Lux/tools/maintenance`, `python3 -B backup.py character` protege las bases y el perfil en la Pi. `python3 -B backup.py config` guarda el árbol de ajustes con un inventario SHA-256 e imprime el identificador de su directorio. Ambos siguen en la misma tarjeta. El informe de cuotas propone candidatos sin retirarlos.
+
+Para recuperar el conjunto hacen falta la [copia completa y la de estado del personaje](../../character/README.md#actualizar-la-copia-privada) y [una copia externa de configuración](recovery.md#guardar-un-corte-antes-de-una-migración). El emparejamiento, Govee y el umbral de palmadas viajan en esta última. Ejecutar el [ensayo sin conexión](recovery.md#ensayo-sin-conexión) antes de migrar. Para fallos concretos consultar [diagnóstico](../development/troubleshooting.md).

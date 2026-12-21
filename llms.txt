@@ -1,0 +1,235 @@
+# Lux
+
+> Lux es un robot autónomo en desarrollo y un personaje conversacional. LuxOS es el software embarcado. Este mapa explica dónde está cada documento del proyecto y cuándo consultarlo. Las rutas son relativas a este archivo.
+
+## Primeros pasos
+
+- Lee [AGENTS.md](AGENTS.md) para saber cómo trabajar en el repositorio y qué comprobar antes de actuar. Este mapa amplía la navegación.
+- Abre [el estado](docs/project/current-state.md) para saber qué se comprobó, [el backlog](docs/project/backlog.md) para saber qué falta y [la memoria técnica](docs/project/operational-memory.md) para recuperar decisiones y contexto entre sesiones. Para una tarea concreta, entra directamente en su ficha.
+- Windows (`D:\Lux`) contiene las fuentes. La Pi 5 sirve el panel en `http://lux.local:4321/` y aloja voz, datos y servicios. La Pico 2 W (RP2350) controla la plataforma y la Pico WH (RP2040) queda para banco. Comprueba identidad, puerto y revisión efectiva antes de intervenir. Los ensayos antiguos conservan su cableado y placa originales.
+- Git registra el software y la documentación. La versión desplegada en la Pi, la flash instalada y las compras recibidas requieren comprobaciones independientes. Los registros de experimentos describen una observación fechada, con sus límites.
+- El nombre Lux designa al robot y al personaje. La plataforma con mando es una etapa hacia la autonomía. Personaje, perfil y memoria tienen su propia guía y recuperación. Los respaldos y sus manifiestos se localizan abajo.
+
+## Dónde vive el software
+
+- `luxos/pi5/` contiene el lanzador Python y los módulos de conversación, escucha, reproducción, visión, sensores y movimiento. [Arquitectura](docs/luxos/architecture.md) y [unidades y verificación](docs/installation/services.md).
+- `luxos/pico/` contiene el firmware persistente del robot. `deploy/pico/` aloja instalación y transferencia. [Identificación y actualización](docs/installation/pico.md) y [protocolo](docs/luxos/protocols/drive.md).
+- `luxos/web/` contiene el panel Astro, React y TypeScript. `src/pages/` reúne vistas y API, `src/components/` los controles React, `src/server/` la integración del servidor, `src/lib/` las utilidades y `src/styles/` los estilos. [Manual web](luxos/web/README.md).
+- `deploy/pi5/` contiene empaquetado, activación, comprobaciones y recursos declarados. Las pruebas en `tests/` se dividen en `character/`, `deploy/`, `pi5/`, `pico/` y `web/`. [Despliegue](docs/installation/deployment.md) y [pruebas](docs/development/testing.md).
+- `experiments/` reúne código de banco y simulación. `archive/` conserva variantes retiradas. `hardware/` reúne planos y referencias. `character/source/` conserva el espejo de las fuentes del personaje y `character/tools/` las herramientas de sincronización y respaldo.
+
+## Cómo conservar este mapa
+
+En cada alta, traslado o retirada, actualiza la ficha y su índice. Debajo del marcador de inventario escribe una sola fila por documento o recurso con el formato `- [Título](ruta/desde/raíz) — Qué aporta.`. Se admiten enlaces de orientación adicionales en la introducción y en el texto sin formato de fila.
+
+Desde la raíz, ejecuta `python -B tools/check_docs.py`. Comprueba [índices, fragmentos y cobertura](docs/development/testing.md#comprobación-documental) del inventario de Git y de los archivos nuevos sin ignorar. Los respaldos locales opcionales se identifican con ruta entre comillas de código, sin enlace obligatorio. No es necesario abrir documentos privados para recorrer el mapa.
+
+<!-- Inventario de documentos y recursos de referencia -->
+
+## Orientación, estado y continuidad
+
+- [README de Lux](README.md) — Presentación para quien llega al proyecto, capacidades disponibles y reparto entre Pi 5, Pico, panel, personaje y banco.
+- [AGENTS.md](AGENTS.md) — Instrucciones de trabajo. Alcance, lectura selectiva, identificación física, pruebas, despliegue y publicación.
+- [Índice de documentación](docs/README.md) — Versión breve para localizar una guía según la pregunta.
+- [llms.txt](llms.txt) — Este mapa de relevo. Incluye puntos de entrada del software y una descripción individual de cada documento.
+- [Estado actual](docs/project/current-state.md) — Última evidencia consolidada por componente y punto de reanudación. Consultar antes de dar un ajuste o montaje por vigente.
+- [Backlog](docs/project/backlog.md) — Preguntas abiertas, comprobaciones que faltan y trabajos aplazados. Consultar antes de retomar algo que parezca pendiente.
+- [Memoria técnica](docs/project/operational-memory.md) — Razones, lecciones y episodios recuperados del chat, la memoria de trabajo y Git. Incluye «Actualizar la memoria por fecha» para cotejar decisiones, cambios locales y revisiones publicadas e instaladas.
+- [Auditoría de memoria técnica](docs/project/memory-audit-2026-12-20.md) — Diagnóstico de cobertura, coherencia, redundancia y vigencia para el relevo. Incluye cierre de las doce incidencias y comprobaciones del relevo.
+- [Auditoría documental del 20 de diciembre](docs/project/documentation-audit-2026-12-20.md) — Contradicciones encontradas, fuentes que se cotejaron y alcance de la corrección. Sirve para interpretar referencias de distintas generaciones.
+- [Visión](docs/project/vision.md) — Alcance del robot y del personaje. Sitúa el control con mando dentro de la transición hacia percepción y autonomía.
+- [Hoja de ruta](docs/project/roadmap.md) — Orden orientativo de las capacidades que se quieren sumar, sin comprometer fechas.
+
+## Decisiones adoptadas y sus motivos
+
+- [Índice de decisiones](docs/project/decisions/README.md) — Catálogo numerado de elecciones. Usar antes de reabrir una preferencia o un límite del proyecto.
+- [001 · Funciones de las Pico](docs/project/decisions/001-controller-roles.md) — Asignación vigente de RP2350 al robot y RP2040 al banco, con el reparto anterior conservado como historial.
+- [002 · Dos Cytron](docs/project/decisions/002-dual-cytron.md) — Un MDD3A instalado y el segundo recibido y guardado. Cuándo reconsiderar los cuatro canales.
+- [003 · Modos de conversación](docs/project/decisions/003-conversation-modes.md) — Por qué la persona elige el modo y conserva el control del encendido de voz.
+- [004 · Rearme y cambios de sentido](docs/project/decisions/004-drive-safety.md) — Respuesta a pérdida de BLE, paso por neutro y protección de las inversiones. Los resultados físicos van en tracción.
+- [005 · Organización del repositorio](docs/project/decisions/005-project-layout.md) — Motivo de separar firmware, software de la Pi, panel, experimentos y memoria en una misma fuente de trabajo.
+- [006 · Panel y navegación](docs/project/decisions/006-dashboard.md) — Decisión de reemplazar la portada de seis tarjetas, distribuir las funciones y adoptar la referencia Gantry.
+- [007 · Instalación Pi por versiones](docs/project/decisions/007-pi5-releases.md) — Decisión de aislar versiones, configuración y personaje, y preservar una ruta de retorno.
+
+## Arquitectura, instalación y recuperación
+
+- [Arquitectura de LuxOS](docs/luxos/architecture.md) — Lanzadores y propiedad de audio, serie, sensores y cámara. Útil cuando un cambio cruza Python, Astro o Pico.
+- [Distribución en la Pi](docs/architecture/pi5-layout.md) — Mapa de `~/Lux`. Identifica la versión activa, directorios de ejecución, modelos, configuración, datos y backups.
+- [Configuración en Linux](docs/architecture/configuration.md) — Fuente de cada ajuste, distinción entre TOML y preferencias gestionadas por el panel, y ubicación de secretos.
+- [Conservación de datos](docs/architecture/storage-policy.md) — Qué se limpia, qué debe sobrevivir a una actualización y cómo se rotan copias, temporales y versiones.
+- [Guía rápida en la Pi](deploy/pi5/README.md) — Qué mirar en una sesión SSH bajo `~/Lux`, con comprobaciones de versión y unidades de usuario.
+- [Sistema base y primer SSH](docs/installation/pi5.md) — Preparación de Raspberry Pi OS, usuario, hostname, `lux.local`, clave de Windows y diagnóstico de conexión.
+- [Entorno Node de la Pi](docs/installation/web-environment.md) — Instalación y verificación de Node, npm y pnpm para compilar y servir el panel en ARM64.
+- [Despliegue por versiones](docs/installation/deployment.md) — Construcción desde Windows, preparación, activación, verificaciones y vuelta a una versión anterior. Incluye el registro de la primera migración.
+- [Servicios y verificación](docs/installation/services.md) — Consultas de systemd y diagnóstico que se pueden ejecutar sin activar audio, tracción ni llamadas de conversación.
+- [Identificar y actualizar la Pico](docs/installation/pico.md) — Identificación inequívoca, USB de datos, Wi-Fi emparejado, instalador y restauración del firmware. Incluye el registro del cambio a RP2350.
+- [Recuperación tras un fallo o cambio de tarjeta](docs/installation/recovery.md) — Cobertura de los respaldos, ensayo local con `tools/check_recovery.py`, importación STT/TTS, bases y primer arranque. Solo probar en tarjeta nueva cuando el propietario lo decida.
+
+## Personaje, conversación y audio
+
+- [Carpeta del personaje](character/README.md) — Entrada para fuentes, perfil, memoria, respaldo y restauración. Explica el espejo de código, la verificación SQLite y la política del repositorio privado.
+- [Identidad y lore](character/identity.md) — Cómo debe sonar Lux y qué se acordó sobre identidad, trato y evaluación de ambos modos.
+- [Ubicación histórica de la identidad](docs/personality/identity.md) — Enlace conservado para encontrar la ficha que se trasladó a `character/`.
+- [Contexto de hardware para conversar](luxos/pi5/modules/conversation/hardware.txt) — Capacidades del robot que se presentan al modelo. Consultar al cambiar lo que Lux puede afirmar que hace.
+- [Identidad del modo clásico](luxos/pi5/modules/conversation/identity.txt) — Prompt operativo del modo de texto y síntesis local.
+- [Identidad del modo Live](luxos/pi5/modules/conversation/live_identity.txt) — Prompt operativo de la modalidad de voz Legacy.
+- [Uso de conversación](docs/luxos/conversation-usage.md) — Modos, turnos, grabación web, memoria, recuperación, catálogo de STT/TTS y selección persistente.
+- [Invocación por nombre](docs/luxos/voice-activation.md) — Detección local de «Lux», avisos, pruebas silenciosas, respuesta única y conversación de seguimiento.
+- [Plan y mediciones de latencia](docs/luxos/conversation-latency.md) — Solapamiento de captura, reconocimiento, generación y reproducción. Distingue intentos históricos, mediciones y condiciones de cada prueba.
+- [Auditoría funcional de conversación](docs/luxos/conversation-audit-2026-12-19.md) — Casos de captura, transcripción, memoria, síntesis y entrega. Incluye el seguimiento de las correcciones y lo que queda por confirmar con voz real.
+- [Montaje de audio con PAM8403 y Unitek](docs/experiments/usb-audio-piper.md) — Micrófono BlackShark, jack a Dupont, pines y alimentación del ampli, dos altavoces y comprobación desde el panel. Incluye ganancia, AGC, cuatro tomas sin recorte y límites de la prueba y ensayos de Piper.
+- [Mensajero de voz Windows](tools/voice-messenger/README.md) — Grabación, envío por SSH y reproducción desde el PC, independiente de la conversación y del TTS.
+- [Dependencias del mensajero](tools/voice-messenger/requirements.txt) — Paquetes para la herramienta Windows.
+
+Para localizar código, sigue `luxos/pi5/modules/listening/` para captura y STT, `luxos/pi5/modules/conversation/` para turnos, modos, diálogo y preferencias, y `luxos/pi5/modules/playback/` para síntesis y reproducción. En web, `TalkControl.tsx` maneja el turno, `VoiceMenu.tsx` el selector lateral, `ConversationControl.tsx` los ajustes y `src/pages/api/settings/` las preferencias persistentes. Para copias y sincronización, parte de `character/tools/snapshot_pi.py` y `character/tools/sync_sources.py`.
+
+## Tracción, electrónica, compras y recursos físicos
+
+- [Tracción del GameSir a los motores](docs/hardware/drivetrain.md) — Pico 2 W con un MDD3A, seis módulos, PWM, prueba física pendiente e historial separado de la WH.
+- [Ampliación de tracción a cuatro canales](docs/hardware/four-channel-drive.md) — Plan con dos Cytron, anclajes, cableado, futuras salidas y telemetría por rueda, calibración e incorporación de encoders.
+- [Protocolo de movimiento](docs/luxos/protocols/drive.md) — Formato LUXRC1, campos de telemetría, caducidad en pantalla, límite de potencia y transportes USB y Wi-Fi.
+- [Mapa GPIO del chasis](docs/hardware/gpio.md) — Asignación física de pines, GND, Cytron e IMU. Distingue el cableado vigente del esquema opcional de dos drivers.
+- [Inventario de uso](docs/hardware/inventory.md) — Piezas instaladas o usadas en pruebas. Útil para saber qué material se ha utilizado y en qué papel.
+- [Compras y montaje](docs/hardware/purchases.md) — Criterios de elección, excepciones de proveedor, pedidos y confirmaciones de entrega.
+- [Chasis de dos pisos](docs/hardware/chassis.md) — Prototipo de madera, motor debajo de la base, encaje de fijaciones y propuesta para Yahboom.
+- [Motores para futuras versiones](docs/hardware/motor-options.md) — Comparación Pololu 25D y 37D con encoders, montaje, alimentación y costes. Útil si se retoma la compra fuera de la etapa TT.
+- [Alimentación y autonomía](docs/hardware/power.md) — KAVAN, alimentación de la controladora, reguladores, ideas de UPS, futuro dock y mediciones todavía pendientes.
+- [Monitorización térmica](docs/hardware/thermal-monitoring.md) — Propuestas para medir baterías, motores y electrónica. Punto de partida para estudiar sondas cuando exista montaje definitivo.
+- [Índice de recursos físicos](hardware/README.md) — Dónde guardar y encontrar planos y referencias. Punto de entrada para revisar la propuesta A.
+- [Detalle del motor Yahboom TT](hardware/chassis/yahboom-tt/motor-mount-detail.avif) — Imagen de referencia de motor y escuadra para cotejar orientación y medidas.
+- [Plantilla de montaje en PDF](hardware/chassis/yahboom-tt/proposal-a/assembly-template.pdf) — Dos hojas A4 de comprobación de la propuesta A. Útil para presentar físicamente los soportes antes de pedir el corte.
+- [Borrador de base en SVG](hardware/chassis/yahboom-tt/proposal-a/base-draft.svg) — Geometría editable de contorno y taladros de la propuesta A. Revisar contra el montaje real antes de fabricar.
+- [Simulador de sectores](experiments/desktop/stick-sectors/template.html) — Plantilla de la vista interactiva del stick, las maniobras y las consignas. Su ficha describe cómo generarla y qué se cotejó.
+
+En firmware, `gamepad.py` recibe BLE, `drive.py` traduce el stick, `wheel_output.py` representa las salidas y `main.py` coordina el arranque. `luxos/pi5/modules/movement/read_drive.py` enlaza la telemetría con la API `luxos/web/src/pages/api/drive.ts` y la vista de Movimiento.
+
+## Panel, diseño y desarrollo
+
+- [Manual del panel](luxos/web/README.md) — Uso y desarrollo de la web. Documenta cámara, audio, conversación, pausa, reproductor temporal y prueba de altavoces.
+- [Índice de diseño](docs/design/README.md) — Punto de entrada para estilo, interacción, ampliaciones y proceso de revisión.
+- [Sistema visual](docs/design/design-system.md) — Reglas de composición, tipografía, menta, modo oscuro y adaptación de Gantry.
+- [Referencia visual Gantry](docs/design/references/overview.webp) — Imagen de referencia para interpretar la composición y el acabado acordados.
+- [Criterios Impeccable aplicados a Lux](docs/design/impeccable.md) — Pautas de revisión y acabado adaptadas al panel. Consultar para evitar patrones repetitivos y pulir una vista.
+- [Arquitectura de información](docs/design/information-architecture.md) — Dónde encajan Robot, Laboratorio, Juegos y Sistema. Consultar al añadir una ruta o mover una función.
+- [Interacción y accesibilidad](docs/design/interaction.md) — Foco, teclado, señales, pausa, visibilidad de pestaña, transiciones y limpieza al navegar.
+- [Lista de calidad del panel](docs/design/quality-checklist.md) — Pruebas visuales, tamaños, accesibilidad, navegación y evidencia de entregas anteriores.
+- [Símbolo de Lux](luxos/web/public/lux.svg) — Recurso vectorial que sirve el panel para la identidad visual.
+- [Manifiesto del panel](luxos/web/package.json) — Dependencias y comandos de desarrollo, comprobación y compilación.
+- [Lockfile del panel](luxos/web/pnpm-lock.yaml) — Versiones resueltas para repetir la instalación con pnpm.
+- [Configuración TypeScript del panel](luxos/web/tsconfig.json) — Opciones del comprobador TypeScript y JSX.
+- [Organización y documentación](docs/development/organization.md) — Decide dónde va cada artefacto y cómo registrar una decisión, prueba o estado sin duplicar la fuente.
+- [Flujo Git](docs/development/git-workflow.md) — Revisión del índice, commits, comparación local/remota y publicación dentro del alcance solicitado.
+- [Pruebas y documentación](docs/development/testing.md) — Selección de comprobaciones por destino, comandos locales y límites de las pruebas con datos sintéticos.
+- [Diagnóstico por síntoma](docs/development/troubleshooting.md) — Registro de averías conocidas de web, USB, cámara y voz. Punto de partida cuando falla una integración.
+- [Atributos de Git](.gitattributes) — Finales de línea, preservación de archivos y reglas Git LFS de los respaldos grandes.
+- [Exclusiones de Git](.gitignore) — Salidas regenerables, dependencias locales, copias y datos que se mantienen fuera del seguimiento automático.
+
+La navegación nace de `luxos/web/src/layouts/Shell.astro`, `src/components/Navigation.tsx` y `src/lib/catalog.ts` dentro del panel. Para cámara cruza `luxos/web/src/server/camera.ts`, las rutas de `src/pages/api/camera/` y `luxos/pi5/modules/vision/`. Para audio y reproductor empieza por `src/pages/audio.astro` o `src/pages/player.astro` y sus respectivos controladores. Los experimentos tienen sus entradas en `src/pages/experiments/` y las vistas específicas enlazadas desde allí.
+
+## Banco, sensores y pruebas de integración
+
+- [Índice de experimentos](docs/experiments/README.md) — Busca por modelo, GPIO, objetivo o alias. Los estados de un ensayo antiguo deben leerse con su fecha y su placa.
+- [Banco de electrónica](experiments/pico-wh/README.md) — Identificación RP2040, pruebas en RAM, estructura de experimentos y nota histórica de la RP2350 que hoy está en la plataforma.
+- [Integración de sensores en la Pi](luxos/pi5/modules/sensors/README.md) — Requisitos del lector de sonido, módulo de palmadas y Govee en el panel. Útil para seguir el camino entre el banco y la API.
+- [Entorno Astro de prueba](docs/experiments/astro-web-environment.md) — Primera validación temporal del SSR de Astro y React en la Pi. La receta mantenida vive en instalación.
+- [BMP180 y DHT11](docs/experiments/bmp180-barometer.md) — Comparativa de temperatura, humedad, presión, altura relativa, I²C y modo de servir lecturas al panel.
+- [DHT11 con palanca y panel Pico Clima](docs/experiments/dht11-climate-dashboard.md) — Prototipo Wi-Fi con colector SQLite y gráfica de clima. El código de esa estación está archivado.
+- [Tono de conversación](docs/experiments/conversation-tone.md) — Ensayos iniciales de saludo, identidad y locución con datos de prueba. Consultar al ajustar el personaje.
+- [Vídeo CSI](docs/experiments/csi-camera.md) — Primer directo MJPEG, foto y comprobaciones de la cámara CSI. Para el selector y detección actual, empezar por el manual web.
+- [Seguimiento facial USB](docs/experiments/usb-face-tracking.md) — Logitech MX Brio, recuadro y desvío de cara. Registra pruebas de continuidad y recuperación. Sirve para retomar visión, previa a cualquier movimiento físico.
+- [Gestos de mano USB](docs/experiments/usb-hand-gestures.md) — Detección de peinetas, contador por pestaña, reinicio y gestos de control. Consultar antes de añadir gestos o reacciones.
+- [Servo y montura de cámara](docs/experiments/servo-camera-mount.md) — Alimentación de banco, ensayo del microservo y límites de calibración. Mantiene separado lo solicitado por PWM del recorrido observado.
+- [Motor paso a paso Freenove](docs/experiments/freenove-stepper.md) — Prueba ULN2003, secuencias de giro y resultado observado. Punto de entrada si se reutiliza el kit para un eje.
+- [GameSir por BLE en la WH](docs/experiments/gamesir-ble-input.md) — Ensayo original de HID, botones, sticks y reconexión. Véase tracción para el firmware RP2350 vigente.
+- [Sectores y diagonales del GameSir](docs/experiments/stick-sectors.md) — Hipótesis de mezcla, respuesta en diagonales, histéresis y simulación que precedieron al control persistente.
+- [GPT-Live 1.1 en la Pi](docs/experiments/gpt-live-voice.md) — Prueba de sesión voz a voz, controles y diferencia de nivel entre Live y avisos. Historial del modo hoy etiquetado Legacy.
+- [Ensayo inicial de palabra de activación](docs/experiments/voice-wake-word.md) — Primera prueba retirada y restauración del botón. Para la implementación posterior, consultar la guía de invocación por voz.
+- [Pulsador de voz y LED](docs/experiments/push-to-talk-button.md) — Montaje histórico GP14/GP15, entrada flotante, comparación de resistencias internas y restauración.
+- [Encoder de volumen](docs/experiments/rotary-audio.md) — Prueba validada del HW-040 para subir, bajar y silenciar el audio. Conserva el cableado y la restauración del firmware.
+- [Prototipo Rust para texto a voz](docs/experiments/rust-desktop-tts.md) — Prueba de envío de texto por SSH, distinta de las notas de voz actuales. Enlaza con el código Rust archivado.
+- [IMU MPU-6500](docs/experiments/imu-mpu6050.md) — Pruebas de acelerómetro y giroscopio, escala, giro manual y deriva. Punto de partida para una prueba real de corrección de rumbo.
+- [LCD1602 I²C](docs/experiments/lcd1602-i2c.md) — PCF8574, pines, alimentación y resultado visible del ensayo. Útil antes de reutilizar la pantalla Freenove.
+- [GPIO, LED y Morse](docs/experiments/pico-led-morse.md) — Primeras salidas en GP16/GP20 e identificación de indicadores de la placa.
+- [PIR HC-SR501](docs/experiments/pir-hc-sr501.md) — Montaje, masa común, tiempo de salida y transiciones observadas. Consultar para distinguir movimiento, permanencia y problemas de alimentación.
+- [Sonido HW-484 y luz Govee](docs/experiments/sound-sensor.md) — A0 por ADC, D0, umbral digital, doble palmada y control de Govee H6008 desde el experimento.
+- [Chispa con sensor táctil](docs/experiments/touch-flight.md) — Juego web, entrada física por USB y diagnóstico del cableado SIG/GND.
+- [Distancia por ultrasonidos](docs/experiments/ultrasonic-distance.md) — Trigger, Echo, divisor y lecturas al mover un objeto. Conserva el alcance real de la validación.
+
+## Manifiestos de instalación y configuración
+
+- [Configuración de ejemplo de LuxOS](luxos/pi5/config.example.toml) — Esquema de ajustes y módulos de arranque. La configuración efectiva se consulta en la Pi.
+- [Unidad general](deploy/pi5/lux-os.service) — Arranca los módulos principales de LuxOS con conversación excluida.
+- [Unidad de voz](deploy/pi5/lux-voice.service) — Carga conversación por separado mediante su entorno de Python. Su encendido depende de la preferencia del usuario.
+- [Unidad de tracción](deploy/pi5/lux-drive.service) — Arranca el lector de telemetría y gestiona el enlace de la Pi con la Pico del robot.
+- [Unidad del panel](deploy/web/lux-web.service) — Ejecuta el servidor de Astro con Node desde la versión seleccionada.
+- [Política de instalación Pi](deploy/pi5/layout.toml) — Rutas permitidas, nombres, ubicaciones persistentes y reglas de conservación que usa el despliegue.
+- [Dependencias de construcción](deploy/pi5/build-requirements.txt) — Bibliotecas Python fijadas para preparar la instalación.
+- [Dependencias de conversación](deploy/pi5/voice-requirements.txt) — Paquetes del entorno Python de voz.
+- [Dependencias de Piper](deploy/pi5/piper-requirements.txt) — Paquetes fijados del entorno de síntesis Piper.
+- [Dependencias OpenCV](deploy/pi5/opencv-requirements.txt) — Versiones que consume el entorno de visión.
+- [Dependencias MediaPipe](deploy/pi5/mediapipe-requirements.txt) — Versiones para el detector de manos.
+- [Huellas comunes de modelos](deploy/pi5/model-hashes.txt) — Valores de verificación para recursos de voz y detección preparados por el instalador.
+- [Versiones del entorno STT](deploy/pi5/stt.lock) — Dependencias fijadas para motores de reconocimiento instalados en la Pi.
+- [Huellas de recursos STT](deploy/pi5/stt.sha256) — Inventario verificable de los recursos de reconocimiento.
+- [Versiones del entorno TTS](deploy/pi5/tts.lock) — Bibliotecas fijadas para los motores de síntesis locales adicionales.
+- [Huellas de recursos TTS](deploy/pi5/tts.sha256) — Inventario verificable de modelos y voces del paquete de síntesis.
+
+## Documentos y manifiestos del espejo del personaje
+
+Estos archivos se sincronizan desde sus homólogos operativos. Usar el espejo para localizar lo que se conserva al respaldar el personaje.
+
+- [Contexto de hardware en el espejo](character/source/luxos/pi5/modules/conversation/hardware.txt) — Copia del estado de capacidades que se presenta al diálogo.
+- [Identidad clásica en el espejo](character/source/luxos/pi5/modules/conversation/identity.txt) — Copia del prompt clásico para comparar o recuperar.
+- [Identidad Live en el espejo](character/source/luxos/pi5/modules/conversation/live_identity.txt) — Copia del prompt de voz Legacy.
+- [Ejemplo de configuración en el espejo](character/source/luxos/pi5/config.example.toml) — Copia del esquema de módulos y ajustes relevantes para reproducir el entorno.
+- [Unidad de voz en el espejo](character/source/deploy/pi5/lux-voice.service) — Definición de arranque de conversación conservada con las fuentes del personaje.
+- [Layout en el espejo](character/source/deploy/pi5/layout.toml) — Copia de la política de rutas que usaban las fuentes respaldadas.
+- [Construcción en el espejo](character/source/deploy/pi5/build-requirements.txt) — Dependencias de preparación del entorno de la Pi.
+- [Voz en el espejo](character/source/deploy/pi5/voice-requirements.txt) — Dependencias fijadas del servicio conversacional.
+- [Piper en el espejo](character/source/deploy/pi5/piper-requirements.txt) — Dependencias fijadas del entorno Piper.
+- [OpenCV en el espejo](character/source/deploy/pi5/opencv-requirements.txt) — Lista de dependencias de visión que acompaña el respaldo.
+- [MediaPipe en el espejo](character/source/deploy/pi5/mediapipe-requirements.txt) — Lista de dependencias del detector de manos que acompaña el respaldo.
+- [Huellas comunes en el espejo](character/source/deploy/pi5/model-hashes.txt) — Copia para verificar modelos comunes al reconstruir la instalación.
+- [Versiones de STT en el espejo](character/source/deploy/pi5/stt.lock) — Dependencias de reconocimiento que acompañan las fuentes.
+- [Huellas de STT en el espejo](character/source/deploy/pi5/stt.sha256) — Copia del inventario de integridad de reconocimiento.
+- [Versiones de TTS en el espejo](character/source/deploy/pi5/tts.lock) — Bibliotecas de síntesis que acompañan las fuentes.
+- [Huellas de TTS en el espejo](character/source/deploy/pi5/tts.sha256) — Copia del inventario de integridad de síntesis.
+
+## Archivo histórico
+
+- [Índice del archivo](archive/README.md) — Qué se retiró, por qué sigue guardado y dónde quedó su sucesor. Entrada para localizar los ensayos antiguos de encoder, IMU, PIR, paso a paso, tracción en RAM y el migrador.
+- [Agenda de trabajo del 18 de diciembre](archive/documents/agenda-2026-12-18.md) — Plan original sobre voz, configuración, luz y apagado. Para comprobar qué se hizo, consultar el estado y las fichas actuales.
+- [Plan del prototipo de conversación](archive/documents/conversation-prototype-plan.md) — Muestra cómo se planteó inicialmente la cadena de voz, memoria y preferencias.
+- [Alternativas iniciales de tracción](archive/documents/drivetrain-options.md) — Cuatro configuraciones comparadas antes de definir el montaje inicial. Útil para reconstruir decisiones de compra.
+- [Inventario inicial](archive/documents/initial-inventory.md) — Foto histórica del material y posibilidades tempranas; la ficha operativa de inventario recoge el uso posterior.
+- [Consolidación de repositorio y retirada de Engram](archive/documents/migration-2026-12-12.md) — Trazabilidad del traslado a la estructura de Lux y de la transición a memoria técnica en Markdown.
+- [README de Pico Clima](archive/experiments/pico-climate/README.md) — Arranque histórico del panel independiente de temperatura y humedad. Leer junto a la ficha DHT11 si se recupera.
+- [Manifiesto Node de Pico Clima](archive/experiments/pico-climate/package.json) — Dependencias y scripts de ese prototipo archivado.
+- [Lockfile de Pico Clima](archive/experiments/pico-climate/pnpm-lock.yaml) — Resolución de paquetes de aquella versión.
+- [Icono de Pico Clima](archive/experiments/pico-climate/public/favicon.png) — Recurso gráfico del panel archivado.
+- [Exclusiones de Pico Clima](archive/experiments/pico-climate/.gitignore) — Artefactos y salidas que ignoraba el prototipo.
+- [README de la conversación original](archive/prototypes/conversation/README.md) — Uso y recuperación del programa anterior al lanzador modular. Sus rutas y servicios corresponden a aquella etapa.
+- [Hardware del prototipo de conversación](archive/prototypes/conversation/hardware.txt) — Texto histórico sobre capacidades del robot usado por el prototipo.
+- [Identidad del prototipo de conversación](archive/prototypes/conversation/identidad.txt) — Prompt original conservado para comparar la evolución del personaje.
+- [Unidad del prototipo de conversación](archive/prototypes/conversation/lux-conversacion.service) — Servicio histórico de la etapa con pulsador y rutas anteriores. Usar la unidad actual para desplegar.
+- [Manifiesto de la interfaz Rust](archive/prototypes/desktop-rust-tts/Cargo.toml) — Dependencias y metadatos de la antigua aplicación para enviar texto.
+- [Lockfile de la interfaz Rust](archive/prototypes/desktop-rust-tts/Cargo.lock) — Versiones resueltas de aquella interfaz.
+- [Exclusiones de la interfaz Rust](archive/prototypes/desktop-rust-tts/.gitignore) — Salidas de compilación y archivos locales omitidos por el prototipo.
+
+## Respaldos publicados y referencias locales
+
+Consultar la [guía del personaje](character/README.md) para decidir qué restaurar y verificar el archivo. Estas entradas sirven para localizar las copias sin leer datos personales al navegar por el proyecto.
+
+- [Copia completa de las 14:24 UTC](character/private/snapshots/20261220T142452.394269Z/character.tar.gz) — Estado y recursos de voz del 20 de diciembre, almacenados mediante Git LFS.
+- [Verificación de la copia completa](character/private/snapshots/20261220T142452.394269Z/verification.json) — Manifiesto de alcance, versión, recursos, SHA-256 e integridad SQLite de esa copia.
+- [Copia de estado de las 14:25 UTC](character/private/snapshots/20261220T142509.763422Z/character.tar.gz) — Respaldo de estado con la misma versión activa que la copia completa, identificada por `e69776d`.
+- [Verificación de las 14:25 UTC](character/private/snapshots/20261220T142509.763422Z/verification.json) — Manifiesto y verificación de la copia de estado asociada.
+- [Copia de estado de las 14:30 UTC](character/private/snapshots/20261220T143029.897227Z/character.tar.gz) — Respaldo que precede a la activación del primer selector agrupado. El manifiesto todavía identifica `e69776d` como versión activa.
+- [Verificación de las 14:30 UTC](character/private/snapshots/20261220T143029.897227Z/verification.json) — Identificación de la versión y comprobaciones de la copia asociada.
+- [Copia de estado de las 17:45 UTC](character/private/snapshots/20261220T174547.224738Z/character.tar.gz) — Respaldo anterior a la activación del menú lateral de voces.
+- [Verificación de las 17:45 UTC](character/private/snapshots/20261220T174547.224738Z/verification.json) — Manifiesto para identificar y comprobar ese respaldo previo al despliegue.
+- [Copia de estado de las 17:48 UTC](character/private/snapshots/20261220T174821.776591Z/character.tar.gz) — Estado posterior al despliegue de `ba9a203`. Es la última copia de estado del lote publicado ese día.
+- [Verificación de las 17:48 UTC](character/private/snapshots/20261220T174821.776591Z/verification.json) — Versión, hash e integridad de la copia posterior al despliegue.
+- Copia local `backups/pi5/20261218T093616Z-migration/legacy.tar.gz` — Material de recuperación de la estructura anterior de la Pi. Su `verification.json` registra versión, inventario y verificación. Solo está disponible donde se conservó el respaldo.
+- Configuración externa `backups/pi5/20261220T174652.576609Z-config/backup.json` — Inventario de la copia privada de Windows con ajustes del robot, palmadas, Govee y conversación. Se comprueba junto al personaje. No viaja en el clon.
+- Manifiesto local `backups/pico/pico2w/pico-20261219-234757-453522/backup.json` — Registro del instalador de la Pico 2 W durante la migración. Usar con la identificación y verificación previstas en la guía de la Pico.

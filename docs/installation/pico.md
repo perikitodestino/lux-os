@@ -9,9 +9,23 @@ En Windows cruza `Get-PnpDevice -PresentOnly`, `Get-CimInstance Win32_SerialPort
 
 Lux requiere Pico 2 W con RP2350. Banco requiere WH con RP2040. Una unidad BOOTSEL puede indicar la familia sin identificar por sí sola el modelo exacto. Si hay desajuste detén el trabajo y avisa. Si hay ambigüedad, pregunta antes de parar servicios, abrir la consola o escribir. Con placa ya identificada y consola autorizada, `import os; print(os.uname().machine)` sirve como segunda comprobación.
 
+## Preparar el cliente en Windows
+
+En un clon sin `.venv-pico`, desde la raíz con Python 3.11 o posterior, crea el entorno local. Si ya existe, comprueba su versión antes de reutilizarlo. Estos comandos preparan herramientas y comprueban su ayuda sin abrir puertos.
+
+```powershell
+python -m venv .venv-pico
+.\.venv-pico\Scripts\python.exe -m pip install pyserial==3.5
+.\.venv-pico\Scripts\python.exe -c "import serial; print(serial.VERSION)"
+.\.venv-pico\Scripts\python.exe deploy/pico/link.py --help
+.\.venv-pico\Scripts\python.exe deploy/pico/deploy_pico.py --help
+```
+
+El entorno y el emparejamiento tienen ciclos distintos. El clon no instala la identidad local. Para consultas reales confirma primero placa y puerto, reposo sin tracción y existencia de la configuración de emparejamiento correcta. Las consultas por USB reinician el bucle.
+
 ## Transferir archivos a la Pico 2 W · 19 de diciembre de 2026
 
-En Windows, desde la raíz, usar [link.py](../../deploy/pico/link.py) con Python y pyserial. En la Pi 5 el mismo cliente está instalado como `~/.local/bin/lux-pico.py`. Cada equipo busca primero el número de serie emparejado en su propio USB. Si falta, consulta la IP conocida y después intenta descubrimiento por difusión en la LAN. El móvil OTG puede alimentar la placa mientras ambos equipos usan Wi-Fi. Un USB ocupado o una identidad incorrecta detienen la operación. `--wifi` fuerza la red para diagnóstico.
+En Windows, desde la raíz, usar [link.py](../../deploy/pico/link.py) con Python y pyserial. En la Pi 5 el mismo cliente está instalado como `~/.local/bin/lux-pico.py`. Cada equipo busca primero el número de serie emparejado en su propio USB. Si falta, consulta la IP conocida y después intenta descubrimiento por difusión en la LAN. El ensayo de alimentación OTG con el POCO F7 se hizo con la WH. En la RP2350 se confirmó Wi-Fi mientras estaba conectada al PC. Un USB ocupado o una identidad incorrecta detienen la operación. `--wifi` fuerza la red para diagnóstico.
 
 ```powershell
 .\.venv-pico\Scripts\python.exe deploy/pico/link.py info
@@ -28,7 +42,7 @@ python3 ~/.local/bin/lux-pico.py hash transfer.py
 - Solo para pruebas puntuales, `run ruta/al/ensayo.py` ejecuta en RAM. Por red la respuesta confirma la aceptación, la salida va a la consola serie. Ejecutar tareas cortas porque comparten el bucle con la telemetría. Un bloqueo requiere recuperar por USB.
 - Mantener [boot.py](../../luxos/pico/boot.py), [transfer.py](../../luxos/pico/transfer.py) y las llamadas a start y poll de [main.py](../../luxos/pico/main.py). El instalador de seis módulos requiere reponer aparte las dos credenciales privadas de la placa. Desde el 17 de diciembre el arranque incluye PWM real. Soltar A y desconectar tracción antes del mantenimiento. El servidor rechaza transferencias durante la marcha habilitada y desarma durante la carga. El lector se instala con el [despliegue](deployment.md). Conserva la configuración de emparejamiento.
 
-El cliente usa `~/.config/lux-os/pico-link.json` en Windows y `~/Lux/config/secrets/pico-link.json` en la Pi. Contiene uid, host y key. La Pico 2 W tiene los 32 bytes de la clave en `.transfer-key` y los datos de red en `wifi_config.py` (SSID y PASSWORD). Mantener ambos archivos privados fuera del repositorio. Para recuperar tras un borrado, identificar primero la Pico 2 W, reponer por USB esos dos archivos privados y las fuentes de arranque junto a la versión de movimiento elegida. La clave binaria corresponde a la decodificación hexadecimal de key. El protocolo UDP 48320 autentica solicitudes y respuestas con HMAC-SHA256, identificador de arranque y secuencia. El contenido circula en claro dentro de la red local.
+El cliente usa `~/.config/lux-os/pico-link.json` en Windows y `~/Lux/config/secrets/pico-link.json` en la Pi. Contiene uid, host y key. La Pico 2 W tiene los 32 bytes de la clave en `.transfer-key` y los datos de red en `wifi_config.py` (SSID y PASSWORD). Mantén ambos archivos fuera del seguimiento automático. Su respaldo sigue el alcance de publicación que autorice el propietario. Para recuperar tras un borrado, identificar primero la Pico 2 W, reponer por USB esos dos archivos privados y las fuentes de arranque junto a la versión de movimiento elegida. La clave binaria corresponde a la decodificación hexadecimal de key. El protocolo UDP 48320 autentica solicitudes y respuestas con HMAC-SHA256, identificador de arranque y secuencia. El contenido circula en claro dentro de la red local.
 
 ## Histórico de la WH anterior a la migración
 

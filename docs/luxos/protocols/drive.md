@@ -1,7 +1,7 @@
 # GameSir → Pico 2 W → lux-drive → panel
 
 **Alcance.** Telemetría LUXRC1, PWM del Cytron y límite de potencia.
-**Estado.** 17 de diciembre de 2026. Firmware persistente. Ver [ensayo y cableado](../../hardware/drivetrain.md#registro).
+**Estado.** Migración a RP2350 verificada el 19 de diciembre de 2026. Firmware persistente. Ver [ensayo y cableado](../../hardware/drivetrain.md#registro).
 
 La Pico 2 W recibe el GameSir G7 Pro 8K en modo Android por BLE. [gamepad.py](../../../luxos/pico/gamepad.py) gestiona el enlace. [main.py](../../../luxos/pico/main.py) emite aproximadamente cada 40 ms una línea con el prefijo `LUXRC1 ` y un objeto JSON.
 

@@ -45,7 +45,7 @@ El control posterior comprueba servicio, preferencias, integridad SQLite, socket
 
 Sigue [verificación](services.md). Guarda en el PC una nueva copia del personaje cuando cambien voz o fuentes. Revisa el informe de conservación. Si queda un temporal por un corte, identifica al propietario y confirma que no está en uso antes de retirarlo. Registra evidencias y límites en la ficha pertinente.
 
-La transición inicial dejó como referencia histórica [migrate_legacy.py](../../archive/tools/pi5/migrate_legacy.py) exclusivamente durante la transición inicial. Requiere copia verificada en Windows, cotejo de las bases y perfil, y revisión del inventario exacto antes de archivar. No se incluye en el software activo. Las rutas históricas se conservan dentro del respaldo privado de migración.
+El antiguo [migrate_legacy.py](../../archive/tools/pi5/migrate_legacy.py) queda como referencia de la transición inicial. Las rutas históricas se conservan dentro del respaldo privado de migración. Para otra tarjeta se utiliza [recuperación](recovery.md).
 
 ## Transición del 18 de diciembre de 2026
 
@@ -56,6 +56,6 @@ La entrega ordinaria 20261218-095535-f55fbd467bb2 activó la segunda versión. S
 ### Dónde quedó el material anterior
 
 - Pi, ~/Lux/backups/migration/20261218-094955-fcd173c2e515/. Archivo privado de transición de unos 4 GiB con 42 rutas revisadas y las unidades y comandos originales. Conserva rutas relativas al directorio personal, incluidos directorios ocultos. Para verlos usa ls -la. La variante de transfer.py guardada en .config/lux-os y las antiguas copias de firmware están aquí, fuera de la aplicación activa. No se escribió en ninguna Pico.
-- PC, backups/pi5/20261218T093616Z-migration dentro de la raíz del proyecto. Paquete privado de software, configuración y material histórico con verification.json. Las bases activas están en las copias específicas del personaje. La copia anterior completa verificada está en character/private/snapshots/20261218T093535.928807Z. La posterior queda en [estado](../project/current-state.md). Las dos conservan el mismo contenido lógico de las bases, clave, perfil y preferencias de conversación. Las copias del PC están excluidas de Git.
+- PC, `backups/pi5/20261218T093616Z-migration` dentro de la raíz del proyecto. Paquete privado de software, configuración y material histórico con `verification.json`. El 18/12 se cotejaron las copias de personaje anterior y posterior a la transición. Coincidieron los contenidos lógicos de las bases, clave, perfil y preferencias. Para saber qué copias se conservan hoy, consultar [estado](../project/current-state.md) y [respaldo privado](../../character/README.md#respaldo-en-el-repositorio-privado).
 - Excepción solicitada por José Antonio. Los dos archivos antiguos player.mp3 y player.mp3.json siguen en ~/.local/share/lux-media/ para retirada manual por el propietario. Están excluidos del respaldo y del reproductor. La auditoría solo admite esos dos nombres en esa ubicación histórica.
 - El archivo de transición se conserva para rescate de material histórico. La primera versión verificada en releases es el retorno ordinario. Nunca restaures en bloque la distribución antigua sobre la nueva ni sus bases sobre datos recientes.

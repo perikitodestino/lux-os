@@ -1,6 +1,6 @@
 # Chispa al vuelo · Sensor táctil
 
-**Alcance.** Juego web controlado por el sensor táctil del banco Pico 2 W.
+**Alcance.** Juego web controlado por el sensor táctil del banco original Pico 2 W. Para repetirlo se usa la WH.
 **Estado.** Juego desplegado y probado el 12 de diciembre de 2026. Entrada física validada por USB tras corregir el cableado.
 
 > **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.

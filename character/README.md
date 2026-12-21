@@ -14,7 +14,9 @@ Esta es la carpeta del personaje de Lux en `D:\Lux\character`. Si falla la micro
 
 ## Qué conserva cada respaldo
 
-La copia actual de estado contiene ambas bases SQLite, el perfil, preferencias de conversación, clave de acceso, TOML, unidad de voz y código Python. El manifiesto de la versión identifica las fuentes Windows y la aplicación compilada. El código web de conversación está en el espejo versionado del PC. La copia completa añade instalaciones, modelos y voces de Whisper y Piper. Las rutas son relativas al directorio personal de la Pi. La verificación comprueba la huella SHA-256, la presencia de ficheros obligatorios y cada base SQLite. El formato anterior continúa siendo verificable.
+**«Completa» se refiere al personaje y a los recursos de voz.** Para conservar también Govee, palmadas y el enlace del robot hace falta [sacar de la Pi una copia de configuración](../docs/installation/recovery.md#guardar-un-corte-antes-de-una-migración). El [mapa de cobertura](../docs/installation/recovery.md#qué-necesita-cada-parte) distingue los dos respaldos del personaje, el resto de ajustes, el sistema y la Pico.
+
+La copia actual de estado contiene ambas bases SQLite, el perfil, preferencias de conversación, clave de acceso, TOML, unidad de voz y código Python. El manifiesto de la versión identifica las fuentes Windows y la aplicación compilada. El código web de conversación está en el espejo versionado del PC. La copia completa añade instalaciones y modelos de voz, incluidos los recursos de reconocimiento, invocación y síntesis presentes en el respaldo. Para saber cuáles incluye una copia concreta, consulta su manifiesto. Las rutas son relativas al directorio personal de la Pi. La verificación comprueba la huella SHA-256, la presencia de ficheros obligatorios y cada base SQLite. El formato anterior continúa siendo verificable.
 
 GPT-Live mantiene su contexto durante la sesión. La configuración, el perfil, el prompt y el código de ese modo quedan respaldados. Los turnos anteriores que GPT-Live mantuvo en memoria de sesión carecen de un historial local del que sacar copia. Véase [uso de conversación](../docs/luxos/conversation-usage.md).
 
@@ -40,7 +42,7 @@ python character/tools/snapshot_pi.py --verify (Join-Path $copy.FullName 'charac
 
 ## Respaldo en el repositorio privado
 
-El 20 de diciembre de 2026 José Antonio autorizó incluir las cinco copias verificadas en `perikitodestino/lux-os` sin cifrado. Quien tenga acceso al repositorio puede leer las conversaciones, el perfil y las credenciales presentes en los archivos. La autorización se limita a este envío. Crear una copia local sigue siendo independiente de publicarla.
+El propietario autoriza que los pushes completos solicitados a `perikitodestino/lux-os`, su repositorio privado, incluyan el personaje, recuerdos, configuración y credenciales sin cifrado adicional. Los cinco respaldos del 20 de diciembre fueron el primer envío con esta política. Crear una copia local sigue siendo independiente de publicarla. Usa Git LFS para los archivos grandes.
 
 Para recuperar el estado de ese día desde un clon, usa la copia completa `20261220T142452.394269Z` para los recursos de voz y la de estado `20261220T174821.776591Z` para las bases, el perfil y los ajustes posteriores al despliegue de `ba9a203`. Las cuatro copias de estado y todos los manifiestos están en Git ordinario. La completa requiere Git LFS. Desde la raíz del clon, con Git LFS instalado, ejecuta lo siguiente antes de restaurar.
 
@@ -52,11 +54,9 @@ python -B character/tools/snapshot_pi.py --verify character/private/snapshots/20
 
 ## Recuperar el personaje
 
-1. Identifica el respaldo más reciente con el historial deseado y compruébalo con `--verify`. Guarda la copia que tenga el estado más reciente del personaje y la copia completa con los recursos de voz compatibles.
-2. Sigue [la reinstalación de la Pi](../docs/installation/recovery.md) y deja la voz detenida mientras recuperas el estado. Instala el código y los entornos para la versión de Raspberry Pi OS de destino. Las copias de los entornos originales también quedan disponibles para inspección.
-3. Con las unidades detenidas recupera en una ubicación privada y vacía las bases autocontenidas bajo ~/Lux/character/memory y el perfil en ~/Lux/character/profile/profile.txt. Si ya hay estado, detente, respáldalo y coteja antes de elegir una versión. No mezcles WAL o SHM de distintas copias.
-4. Integra los [ajustes](../docs/architecture/configuration.md) en sus propios destinos. Para copias antiguas consulta el manifiesto y [la migración](../archive/tools/pi5/migrate_legacy.py) como referencia del mapeo. Nunca reemplaces la instalación completa con una extracción del respaldo.
-5. Comprueba los hashes y la integridad de la base restaurada, así como la identidad cargada para el modo elegido. Activa la voz conforme a la preferencia del usuario. La comprobación de la copia en Windows ya abre SQLite y verifica su integridad. La recuperación de una Pi recién formateada sigue pendiente de un ensayo completo.
+1. Identifica el corte con el historial deseado y la completa compatible. Ejecuta el [ensayo sin conexión](../docs/installation/recovery.md#ensayo-sin-conexión). En un clon sin copia independiente de configuración se puede verificar solo el personaje mediante `--character-only`.
+2. Para una tarjeta de destino autorizada, sigue la [secuencia única de recuperación](../docs/installation/recovery.md#preparar-el-destino-nuevo). Prepara STT y TTS antes de validar la versión. Mantén detenidas las unidades hasta comprobar los datos y las preferencias.
+3. Usa únicamente bases autocontenidas y el perfil del corte elegido. Si ya hay datos, detente, respáldalos y coteja antes de elegir una versión. Para copias antiguas consulta el manifiesto y [la migración](../archive/tools/pi5/migrate_legacy.py) como referencia del mapeo. Comprueba el perfil, la identidad y el modo antes de reactivar la voz según las preferencias del propietario.
 
 ## Mantener el código en las dos ubicaciones
 

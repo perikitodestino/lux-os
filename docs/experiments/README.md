@@ -22,8 +22,8 @@ Busca una prueba por su nombre, componente o GPIO. Cada ficha empieza con su alc
 | Pico | [LCD1602 I²C de Freenove](lcd1602-i2c.md) | LCD1602, 1602IIC, PCF8574, 0x27, GP4, GP5, SDA, SCL, SDL, VBUS | Escritura y lectura de dos filas a distintas tensiones. |
 | Sensores | [DHT11 y panel de temperatura · Pico Clima](dht11-climate-dashboard.md) | DHT11, Pico Clima, GP16, GP17, SQLite, Astro, humedad | Muestreo, palanca y panel web con histórico. |
 | Movimiento | [Servo de plástico y montura para cámara](servo-camera-mount.md) | servo, PWM, SG92R, paleta, pan/tilt, cámara | Alimentación y pruebas de centro y recorrido. |
-| Voz | [Pulsador y LED de grabación](push-to-talk-button.md) | pulsador, botón, LED verde, GP14, GP15, USB | Control físico de la captura. |
-| Audio | [Altavoces, entrada USB y Piper](usb-audio-piper.md) | Unitek Y-247A, USB, altavoces, micrófono, Piper, Whisper, Sharvard | Pruebas de entrada, salida y selección de voz. |
+| Voz | [Pulsador y LED de grabación](push-to-talk-button.md) | pulsador, botón, LED verde, GP14, GP15, USB, entrada flotante | Control histórico, lecturas con y sin resistencias internas y restauración. |
+| Audio | [Altavoces, entrada USB y Piper](usb-audio-piper.md) | Unitek Y-247A, USB, altavoces, micrófono, PAM8403, Piper, Whisper, Sharvard, AGC, ganancia | Montaje, mezclador, cuatro tomas sin recorte y pruebas de voz. |
 | Audio | [Encoder HW-040 como mando de audio](rotary-audio.md) | encoder, HW-040, GP10, GP11, GP12, volumen, silencio | Prueba temporal de giro y clic con actualización del panel. |
 | Audio | [Voz de escritorio en Rust](rust-desktop-tts.md) | Rust, TTS, SSH, lux-dice, Windows | Envío de texto desde Windows para sintetizar en la Pi. |
 | Voz | [Conversación y activación por nombre](voice-wake-word.md) | wake word, activación por nombre, Lux, Whisper, ALSA, botón | Prototipo conversacional e intento de activación por nombre. |

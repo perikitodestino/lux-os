@@ -1,6 +1,6 @@
 # Sensor de sonido HW-484
 
-**Alcance.** Medición relativa de sonido con el módulo HW-484 V0.2 en el banco Pico 2 W.
+**Alcance.** Medición relativa de sonido con el módulo HW-484 V0.2 en el banco original Pico 2 W. Para repetirlo se usa la WH.
 **Estado.** Validado el 12 de diciembre de 2026 con lecturas reales en la web. Doble palmada y cambio de estado de la Govee H6008 confirmados por la API.
 
 > **Cambio del 19/12/2026.** Plataforma Pico 2 W (RP2350), banco Pico WH (RP2040). Las pruebas anteriores conservan la placa original. Verificar identidad y puerto antes de repetirlas.
@@ -13,7 +13,7 @@ El lector de la Pi carga el programa en RAM con la opción `--sound` de [run_on_
 
 ## Repetir el ensayo
 
-Desde una copia de `experiments/pico-wh` en la Pi, identifica primero la [placa de banco](../../experiments/pico-wh/README.md) y asigna su enlace USB verificado a `PORT`. Con pyserial disponible, arranca el lector cuando el puerto esté libre.
+Desde la raíz de una copia de `experiments/pico-wh` en la Pi, verifica [los requisitos del banco](../../experiments/pico-wh/README.md#requisitos-para-el-lector-de-banco-en-la-pi), incluido el UID emparejado del robot. Con el enlace `by-id` de la WH identificado en `PORT` y el puerto libre, arranca la unidad. Las opciones `--sound` y `--touch` se excluyen.
 
 ```sh
 systemd-run --user --unit=lux-sound --collect \
