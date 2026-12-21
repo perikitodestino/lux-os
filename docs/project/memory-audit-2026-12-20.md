@@ -7,7 +7,7 @@
 
 | Hallazgo | Corrección y comprobación |
 | --- | --- |
-| M01 | Reunidos instrucciones, índices, memoria, guías, herramientas y pruebas para el relevo. Comprobar la [publicación](../development/git-workflow.md) por hash y clon nuevo. |
+| M01 | [Publicación](../development/git-workflow.md) comprobada desde un clon nuevo del commit `3df0ac1` de GitHub. Se verificaron instrucciones, memoria, guías, índices, fuentes y respaldos. |
 | M02 | [Un driver en servicio](../hardware/drivetrain.md) separado de [cuatro canales opcionales](../hardware/four-channel-drive.md). Se cotejaron los seis archivos, cuatro sentidos, neutro, rampa y grupos PWM con las fuentes. |
 | M03 | [Recuperación ordenada](../installation/recovery.md) con importación STT y TTS antes de preparar la entrega. Con los respaldos reales se reconstruyó el catálogo y se leyeron HiTZ Q8 y Pocket Lola. |
 | M04 | [Procedimiento por fecha](operational-memory.md#actualizar-la-memoria-por-fecha) probado con el 20/12. Se distinguieron 13 commits, material local, decisiones por chat y versión instalada. |
@@ -19,6 +19,8 @@
 | M10 | [GP14](../experiments/push-to-talk-button.md#gp14-sin-pulsador) con método, fecha, lecturas y estado al terminar. La lección sobre continuidad de masa quedó en banco sin atribuir a Lux un ensayo externo. |
 | M11 | Reparadas las dos anclas y ampliado el [validador](../development/testing.md#comprobación-documental). Las regresiones cubren fragmentos, índices, ausencias, duplicados y respaldos opcionales. |
 | M12 | Se acortó la memoria y se comprobaron rutas directas a audio, placa, pedidos, recuperación y actualización por fecha. El [segundo Cytron](decisions/002-dual-cytron.md) ya está en casa y permanece guardado. |
+
+**Prueba de relevo del 21/12.** El clon de GitHub contenía los 94 Markdown, 147 fragmentos válidos y 162 entradas del catálogo. Coincidieron las 67 fuentes del espejo. Se verificaron las cuatro copias de estado y se materializó la completa con `git lfs checkout`, reutilizando el objeto de caché local tras cotejar su SHA-256 con el puntero remoto. El [ensayo](../installation/recovery.md#ensayo-sin-conexión) con `--character-only` terminó con las dos bases, el perfil, 65 recursos y las preferencias esperadas. El clon quedó limpio. Esta pasada no prueba la descarga en frío de los 1,74 GB. Para recuperar los ajustes de Govee, palmadas y enlace Pico sigue haciendo falta la copia externa independiente.
 
 En Windows se verificaron las bases, perfil, preferencias, modelos e inventarios. En Linux pasaron diez pruebas de preparación y cotejo con datos ficticios en un directorio aislado. La construcción temporal en Pi 5 pasó ocho pruebas de despliegue y 84 de aplicación, comprobaciones del panel e integridad. Se mantuvieron versión, cuatro procesos y preferencias. No se reinstaló la Pi ni se actuó sobre la Pico.
 
